@@ -151,6 +151,48 @@ notes:
 
 # BEGIN EXAMPLES: generated from meta/areas.yml by make docs
 EXAMPLES = r"""
+- name: Add a user
+  routerops.opnsense.item:
+    url: https://fw.example
+    api_key: "{{ opnsense_api_key }}"
+    api_secret: "{{ opnsense_api_secret }}"
+    path: "auth/user"
+    key: "user"
+    lookup: ["name"]
+    actions:
+      add: "add"
+      del: "del"
+      get: "get"
+      search: "search"
+      set: "set"
+    secret_fields: ["password", "otp_seed"]
+    items:
+      - fields:
+          name: "rt-example"
+          descr: "routerops example"
+        write_only:
+          password: "EXAMPLE_PASSWORD"
+
+- name: Remove a user
+  routerops.opnsense.item:
+    url: https://fw.example
+    api_key: "{{ opnsense_api_key }}"
+    api_secret: "{{ opnsense_api_secret }}"
+    path: "auth/user"
+    key: "user"
+    lookup: ["name"]
+    actions:
+      add: "add"
+      del: "del"
+      get: "get"
+      search: "search"
+      set: "set"
+    secret_fields: ["password", "otp_seed"]
+    items:
+      - fields:
+          name: "rt-example"
+        state: "absent"
+
 - name: Send a domain to another server
   routerops.opnsense.item:
     url: https://fw.example
