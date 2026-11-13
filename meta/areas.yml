@@ -1655,7 +1655,8 @@ opnsense_areas:
       Every update sends `name`, because OPNsense syncs the system account only when the name is in the request.
       Never send `uid` or `apikeys`.
       `group_memberships` takes group GIDs.
-      Never use `purge`: the list holds `root` and the API user, and OPNsense refuses to delete them.
+      Never use `purge`: the list holds `root` and the API user, OPNsense refuses to delete them,
+      and `purge` stops with an error there after deleting any user the search lists before them.
       The OTP seed is readable through the API.
     examples:
       - name: Add a user
@@ -1697,6 +1698,7 @@ opnsense_areas:
     stage: v0
     note: >-
       `command` is a configd action; `cron/settings/getJob` lists the ones allowed.
+      A job whose `command` a firmware update removes fails every later write with a validation error on `job.command`.
       Jobs other parts of OPNsense register (an `origin` other than `cron`) keep their `command` and `parameters` and cannot be deleted; never use `purge`.
       Descriptions identify a job; keep them unique.
       The apply answers `ok` even when cron fails to restart.
