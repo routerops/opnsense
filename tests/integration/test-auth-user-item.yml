@@ -156,6 +156,7 @@
         - name: Assert the results
           ansible.builtin.assert:
             that:
+              - "'name' in opnsense_test_area['always_send'] | default([])"
               - opnsense_test_check_add['changed']
               - opnsense_test_check_add['outcomes'][0]['uuid'] is none
               - opnsense_test_add['changed']

@@ -14,7 +14,7 @@
 | Apply | - |
 | Write-only fields | `password` |
 | Ordered fields | - |
-| Always sent | - |
+| Always sent | `name` |
 | Secret fields | `password`, `otp_seed` |
 | Separators | - |
 | Privileges | `page-system-usermanager` ("System: Access: Management", `api/auth/user/*`) |
@@ -23,7 +23,7 @@
 | Plugin | - |
 | Stage | v0 |
 
-`password` is never returned, so it is set when the user is created; rotate it with `update_write_only: always`. Never send `uid` or `apikeys`. `group_memberships` takes group GIDs. Never use `purge`: the list holds `root` and the API user, and OPNsense refuses to delete them. The OTP seed is readable through the API.
+`password` is never returned, so it is set when the user is created; rotate it with `update_write_only: always`. Every update sends `name`, because OPNsense syncs the system account only when the name is in the request. Never send `uid` or `apikeys`. `group_memberships` takes group GIDs. Never use `purge`: the list holds `root` and the API user, and OPNsense refuses to delete them. The OTP seed is readable through the API.
 
 ### Fields
 
@@ -71,6 +71,7 @@ Read from `opnsense/core@26.7.9:src/opnsense/mvc/app/models/OPNsense/Auth/User.x
       search: "search"
       set: "set"
     secret_fields: ["password", "otp_seed"]
+    always_send: ["name"]
     items:
       - fields:
           name: "rt-example"
@@ -93,6 +94,7 @@ Read from `opnsense/core@26.7.9:src/opnsense/mvc/app/models/OPNsense/Auth/User.x
       search: "search"
       set: "set"
     secret_fields: ["password", "otp_seed"]
+    always_send: ["name"]
     items:
       - fields:
           name: "rt-example"
