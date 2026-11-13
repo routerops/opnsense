@@ -99,14 +99,15 @@ BW_ITEM := routerops-opnsense-test
 .PHONY: integration-local integration-reset integration-gui bw-unlock
 
 bw-unlock:
-	@bw unlock --raw | pbcopy && echo "session key in the clipboard; make integration-local reads it from there"
+	@key="$$(bw unlock --raw)" && printf %s "$$key" | pbcopy && echo "session key in the clipboard; the next make integration-local reads it, clears the clipboard and locks the vault"
 
 integration-local: collection-tree
 	@test -n "$(PROXMOX_HOST)" || { echo "set PROXMOX_HOST, for example in integration.local.mk" >&2; exit 1; }
-	@bw status | grep -q '"status":"unlocked"' || { BW_SESSION="$$(pbpaste 2>/dev/null)"; export BW_SESSION; }; \
+	@lock=; bw status | grep -q '"status":"unlocked"' || { BW_SESSION="$$(pbpaste 2>/dev/null)"; export BW_SESSION; \
+		bw status | grep -q '"status":"unlocked"' && { pbcopy </dev/null; lock=1; }; }; \
 	bw status | grep -q '"status":"unlocked"' || { echo "Bitwarden vault is locked; run make bw-unlock in your own terminal" >&2; exit 1; }; \
 	socat TCP-LISTEN:$(TUNNEL_PORT),bind=127.0.0.1,reuseaddr,fork EXEC:"ssh -o BatchMode=yes -o ControlMaster=auto -o ControlPath=$(TUNNEL_CONTROL) -o ControlPersist=60 root@$(PROXMOX_HOST) nc 10.250.1.1 443" </dev/null 2>>$(TUNNEL_LOG) & \
-	pid=$$!; trap 'kill $$pid 2>/dev/null; ssh -o ControlPath=$(TUNNEL_CONTROL) -O exit root@$(PROXMOX_HOST) 2>/dev/null' EXIT; \
+	pid=$$!; trap 'kill $$pid 2>/dev/null; ssh -o ControlPath=$(TUNNEL_CONTROL) -O exit root@$(PROXMOX_HOST) 2>/dev/null; [ -z "$$lock" ] || bw lock >/dev/null' EXIT; \
 	for i in $$(seq 60); do curl -sk -o /dev/null https://127.0.0.1:$(TUNNEL_PORT)/ && break; sleep 2; done; \
 	bw sync >/dev/null; \
 	OPNSENSE_INTEGRATION=1 OPNSENSE_URL=https://127.0.0.1:$(TUNNEL_PORT) OPNSENSE_VALIDATE_CERTS=false \

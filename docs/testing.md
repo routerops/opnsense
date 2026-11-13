@@ -42,9 +42,9 @@ A new check counts only after it failed once against a real fault: copy the test
 |---|---|
 | `PROXMOX_HOST` | set in the untracked `integration.local.mk` (gitignored), which the Makefile includes |
 | Tunnel | `socat` on `127.0.0.1:18443` (`TUNNEL_PORT`) forwarding through `ssh -o BatchMode=yes root@$PROXMOX_HOST nc 10.250.1.1 443`; the connections share one SSH master (`ControlMaster=auto`, socket `~/.ssh/routerops-%C`, closed when the run ends); the tunnel's error output goes to `build/tunnel.log`, so the run also works without a terminal |
-| API key and secret | the Bitwarden login item `routerops-opnsense-test` (username = key, password = secret), read with `bw get` in a silent recipe line; `bw` must be unlocked, either through `BW_SESSION` or through the session key `make bw-unlock` puts in the macOS clipboard |
+| API key and secret | the Bitwarden login item `routerops-opnsense-test` (username = key, password = secret), read with `bw get` in a silent recipe line; `bw` must be unlocked, either through `BW_SESSION` or through the session key `make bw-unlock` puts in the macOS clipboard; `make integration-local` then clears the clipboard and locks the vault when the run ends, so each run needs a new `make bw-unlock` |
 
-Nothing is printed or written to a file; the values exist only in the environment of the test run.
+Nothing is printed or written to a file; the values exist only in the environment of the test run. The session key from `make bw-unlock` unlocks the whole vault and sits in the clipboard until the next run reads it, where clipboard managers and other apps can read it.
 
 ## API privileges
 
