@@ -1389,6 +1389,50 @@ EXAMPLES = r"""
           name: "RT_EXAMPLE_GW"
         state: "absent"
 
+- name: Send firewall logs to a collector
+  routerops.opnsense.item:
+    url: https://fw.example
+    api_key: "{{ opnsense_api_key }}"
+    api_secret: "{{ opnsense_api_secret }}"
+    path: "syslog/settings"
+    key: "destination"
+    lookup: ["description"]
+    actions:
+      add: "addDestination"
+      del: "delDestination"
+      get: "getDestination"
+      search: "searchDestinations"
+      set: "setDestination"
+    apply: "syslog/service/reconfigure"
+    items:
+      - fields:
+          description: "routerops example"
+          transport: "udp4"
+          hostname: "10.250.1.42"
+          port: "514"
+          facility: ["local0"]
+          level: ["info", "notice", "warn", "err", "crit", "alert", "emerg"]
+
+- name: Remove a destination
+  routerops.opnsense.item:
+    url: https://fw.example
+    api_key: "{{ opnsense_api_key }}"
+    api_secret: "{{ opnsense_api_secret }}"
+    path: "syslog/settings"
+    key: "destination"
+    lookup: ["description"]
+    actions:
+      add: "addDestination"
+      del: "delDestination"
+      get: "getDestination"
+      search: "searchDestinations"
+      set: "setDestination"
+    apply: "syslog/service/reconfigure"
+    items:
+      - fields:
+          description: "routerops example"
+        state: "absent"
+
 - name: Create an internal CA
   routerops.opnsense.item:
     url: https://fw.example

@@ -1711,3 +1711,48 @@ opnsense_areas:
           - fields:
               description: routerops example
             state: absent
+  syslog_destination:
+    area: syslog
+    title: Syslog destination
+    module: item
+    path: syslog/settings
+    key: destination
+    lookup: [description]
+    actions:
+      search: searchDestinations
+      get: getDestination
+      add: addDestination
+      set: setDestination
+      del: delDestination
+    apply: syslog/service/reconfigure
+    model:
+      repo: core
+      file: src/opnsense/mvc/app/models/OPNsense/Syslog/Syslog.xml
+      node: destinations.destination
+    privileges:
+      - name: page-diagnostics-logs-settings-targets
+        title: "System: Settings: Logging"
+        pattern: api/syslog/*
+        acl: opnsense-core/src/opnsense/mvc/app/models/OPNsense/Syslog/ACL/ACL.xml
+    tested: ["26.7.9"]
+    stage: v0
+    note: >-
+      Always send `transport`: the model default `udp` is not a valid option.
+      TLS transports need `certificate`, the refid of a Trust certificate.
+      An IP address in `hostname` must match the transport's address family.
+      Descriptions identify a destination; keep them unique.
+    examples:
+      - name: Send firewall logs to a collector
+        items:
+          - fields:
+              description: routerops example
+              transport: udp4
+              hostname: 10.250.1.42
+              port: "514"
+              facility: [local0]
+              level: [info, notice, warn, err, crit, alert, emerg]
+      - name: Remove a destination
+        items:
+          - fields:
+              description: routerops example
+            state: absent
