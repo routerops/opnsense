@@ -112,11 +112,11 @@
               - fields: "{{ opnsense_test_one | combine({'descr': 'routerops test changed'}) }}"
           register: opnsense_test_update_again
 
-        - name: Rotate the password of the first user
+        - name: Rotate the password and change the description of the first user
           routerops.opnsense.item:
             update_write_only: always
             items:
-              - fields: "{{ opnsense_test_one | combine({'descr': 'routerops test changed'}) }}"
+              - fields: "{{ opnsense_test_one | combine({'descr': 'routerops test rotated'}) }}"
                 write_only:
                   password: "{{ opnsense_test_passwords[2] }}"
           diff: true
@@ -170,6 +170,7 @@
               - not opnsense_test_update_again['changed']
               - opnsense_test_rotate['changed']
               - opnsense_test_rotate['outcomes'][0]['action'] == 'updated'
+              - opnsense_test_rotate['diff']['after'] | length == 1
               - opnsense_test_passwords[0] not in (opnsense_test_rotate | to_json)
               - opnsense_test_passwords[2] not in (opnsense_test_rotate | to_json)
               - opnsense_test_member['changed']

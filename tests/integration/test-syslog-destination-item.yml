@@ -113,6 +113,7 @@
               - opnsense_test_no_transport['failed']
               - "'destination.transport' in opnsense_test_no_transport['validations']"
               - opnsense_test_family['failed']
+              - "'destination.hostname' in opnsense_test_family['validations']"
 
         - name: Run each catalog example twice in a row
           routerops.opnsense.item:
