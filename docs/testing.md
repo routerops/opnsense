@@ -53,6 +53,7 @@ The API user gets only the privileges the tests need, read from each area's `ACL
 <!-- BEGIN privileges: generated from meta/areas.yml by make docs -->
 | Test | Privilege | Source |
 |---|---|---|
+| `test-auth-user-item` | `page-system-usermanager` ("System: Access: Management", `api/auth/user/*`) | `opnsense-core/src/opnsense/mvc/app/models/OPNsense/Core/ACL/ACL.xml` |
 | `test-dnsmasq-domain-override-item` | `page-services-dnsforwarder` ("Services: Dnsmasq DNS/DHCP: Settings", `api/dnsmasq/*`) | `opnsense-core/src/opnsense/mvc/app/models/OPNsense/Dnsmasq/ACL/ACL.xml` |
 | `test-dnsmasq-general-settings` | `page-services-dnsforwarder` ("Services: Dnsmasq DNS/DHCP: Settings", `api/dnsmasq/*`) | `opnsense-core/src/opnsense/mvc/app/models/OPNsense/Dnsmasq/ACL/ACL.xml` |
 | `test-dnsmasq-host-item` | `page-services-dnsforwarder` ("Services: Dnsmasq DNS/DHCP: Settings", `api/dnsmasq/*`) | `opnsense-core/src/opnsense/mvc/app/models/OPNsense/Dnsmasq/ACL/ACL.xml` |
@@ -169,3 +170,4 @@ The API user gets only the privileges the tests need, read from each area's `ACL
 | 12.11.2026 | 26.7.7 | `scenario-ipsec-connection` | passed (`failed=0`); a rerun of the connection with computed `local_ts` and `remote_ts` shows `changed=0`; deleting only the connection removes its local and remote authentications and its child; a copy that updates the connection instead of deleting it failed on the "gone" assert, as intended |
 | 12.11.2026 | 26.7.7 | all `test-*` and `scenario-*` in one `make integration-local` after `make integration-reset`, closing plan 4d | all 45 plays passed (`failed=0`) |
 | 12.11.2026 | 26.7.9_1 | all `test-*` and `scenario-*` in one `make integration` after `make integration-reset`, with `tested` raised to 26.7.9 and the fields regenerated | all 45 plays passed (`failed=0`) |
+| 13.11.2026 | 26.7.9_1 | `test-auth-user-item` | passed (`failed=0`, one ignored expected failure: `name: RT Test` answers "A username must contain alphanumeric characters or a valid email address." on `user.name`); a rerun with the same password and a rerun of a user in `admins` show `changed=0`; `update_write_only: always` reports `changed` and the result holds neither password; a copy with a changed rerun value and a copy with `password` in `fields` both failed on the rerun assert |

@@ -1,0 +1,3 @@
+---
+minor_changes:
+  - Documentation - catalog entries, field tables and integration tests for the Auth user, the cron job and the syslog destination.

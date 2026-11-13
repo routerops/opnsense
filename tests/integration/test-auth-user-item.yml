@@ -1,0 +1,222 @@
+# SPDX-FileCopyrightText: routerops.opnsense contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+---
+- name: Test the item module against Auth users
+  hosts: localhost
+  gather_facts: false
+  vars_files:
+    - ../../meta/areas.yml
+  module_defaults:
+    group/routerops.opnsense.opnsense:
+      path: "{{ opnsense_test_area['path'] }}"
+      key: "{{ opnsense_test_area['key'] }}"
+      lookup: "{{ opnsense_test_area['lookup'] }}"
+      actions: "{{ opnsense_test_area['actions'] | default({}) }}"
+      separators: "{{ opnsense_test_area['separators'] | default({}) }}"
+      secret_fields: "{{ opnsense_test_area['secret_fields'] | default([]) }}"
+      ordered_fields: "{{ opnsense_test_area['ordered_fields'] | default([]) }}"
+      always_send: "{{ opnsense_test_area['always_send'] | default([]) }}"
+      apply: "{{ opnsense_test_area['apply'] | default(none) }}"
+    ansible.builtin.uri:
+      url_username: "{{ lookup('ansible.builtin.env', 'OPNSENSE_API_KEY') }}"
+      url_password: "{{ lookup('ansible.builtin.env', 'OPNSENSE_API_SECRET') }}"
+      force_basic_auth: true
+      validate_certs: "{{ lookup('ansible.builtin.env', 'OPNSENSE_VALIDATE_CERTS') | default('true', true) | bool }}"
+  vars:
+    opnsense_test_area: "{{ opnsense_areas['auth_user'] }}"
+    opnsense_test_url: "{{ lookup('ansible.builtin.env', 'OPNSENSE_URL') }}/api"
+    opnsense_test_one:
+      name: rt-test-one
+      descr: routerops test one
+    opnsense_test_two:
+      name: rt-test-two
+      descr: routerops test two
+    opnsense_test_admins_gid: "{{ (opnsense_test_groups['json']['rows'] | selectattr('name', '==', 'admins') | first)['gid'] }}"
+    opnsense_test_two_admin: "{{ opnsense_test_two | combine({'group_memberships': opnsense_test_admins_gid}) }}"
+  tasks:
+    - name: Create the test passwords
+      ansible.builtin.set_fact:
+        opnsense_test_passwords:
+          - "{{ lookup('ansible.builtin.password', '/dev/null length=24 chars=ascii_letters,digits') }}"
+          - "{{ lookup('ansible.builtin.password', '/dev/null length=24 chars=ascii_letters,digits') }}"
+          - "{{ lookup('ansible.builtin.password', '/dev/null length=24 chars=ascii_letters,digits') }}"
+          - "{{ lookup('ansible.builtin.password', '/dev/null length=24 chars=ascii_letters,digits') }}"
+      no_log: true
+
+    - name: Create the catalog examples with a real password
+      ansible.builtin.set_fact:
+        opnsense_test_examples: >-
+          {{ opnsense_test_area['examples'] | to_json
+             | replace('EXAMPLE_PASSWORD', opnsense_test_passwords[3]) | from_json }}
+      no_log: true
+
+    - name: Read the groups
+      ansible.builtin.uri:
+        url: "{{ opnsense_test_url }}/auth/group/search"
+      register: opnsense_test_groups
+
+    - name: Run the user tests
+      block:
+        - name: Add the first user in check mode
+          routerops.opnsense.item:
+            items:
+              - fields: "{{ opnsense_test_one }}"
+                write_only:
+                  password: "{{ opnsense_test_passwords[0] }}"
+          check_mode: true
+          register: opnsense_test_check_add
+
+        - name: Add both users
+          routerops.opnsense.item:
+            items:
+              - fields: "{{ opnsense_test_one }}"
+                write_only:
+                  password: "{{ opnsense_test_passwords[0] }}"
+              - fields: "{{ opnsense_test_two }}"
+                write_only:
+                  password: "{{ opnsense_test_passwords[1] }}"
+          register: opnsense_test_add
+
+        - name: Add both users again
+          routerops.opnsense.item:
+            items:
+              - fields: "{{ opnsense_test_one }}"
+                write_only:
+                  password: "{{ opnsense_test_passwords[0] }}"
+              - fields: "{{ opnsense_test_two }}"
+                write_only:
+                  password: "{{ opnsense_test_passwords[1] }}"
+          register: opnsense_test_again
+
+        - name: Add both users again in check mode
+          routerops.opnsense.item:
+            items:
+              - fields: "{{ opnsense_test_one }}"
+                write_only:
+                  password: "{{ opnsense_test_passwords[0] }}"
+              - fields: "{{ opnsense_test_two }}"
+                write_only:
+                  password: "{{ opnsense_test_passwords[1] }}"
+          check_mode: true
+          register: opnsense_test_again_check
+
+        - name: Change the description of the first user
+          routerops.opnsense.item:
+            items:
+              - fields: "{{ opnsense_test_one | combine({'descr': 'routerops test changed'}) }}"
+          register: opnsense_test_update
+
+        - name: Change the description of the first user again
+          routerops.opnsense.item:
+            items:
+              - fields: "{{ opnsense_test_one | combine({'descr': 'routerops test changed'}) }}"
+          register: opnsense_test_update_again
+
+        - name: Rotate the password of the first user
+          routerops.opnsense.item:
+            update_write_only: always
+            items:
+              - fields: "{{ opnsense_test_one | combine({'descr': 'routerops test changed'}) }}"
+                write_only:
+                  password: "{{ opnsense_test_passwords[2] }}"
+          diff: true
+          register: opnsense_test_rotate
+
+        - name: Add the second user to the admins group
+          routerops.opnsense.item:
+            items:
+              - fields: "{{ opnsense_test_two_admin }}"
+          register: opnsense_test_member
+
+        - name: Add the second user to the admins group again
+          routerops.opnsense.item:
+            items:
+              - fields: "{{ opnsense_test_two_admin }}"
+          register: opnsense_test_member_again
+
+        - name: Add a user whose name holds a space
+          routerops.opnsense.item:
+            items:
+              - fields:
+                  name: RT Test
+                write_only:
+                  password: "{{ opnsense_test_passwords[0] }}"
+          register: opnsense_test_invalid
+          ignore_errors: true
+
+        - name: Remove both users
+          routerops.opnsense.item:
+            items:
+              - fields: "{{ opnsense_test_one }}"
+                state: absent
+              - fields: "{{ opnsense_test_two }}"
+                state: absent
+          register: opnsense_test_delete
+
+        - name: Assert the results
+          ansible.builtin.assert:
+            that:
+              - opnsense_test_check_add['changed']
+              - opnsense_test_check_add['outcomes'][0]['uuid'] is none
+              - opnsense_test_add['changed']
+              - opnsense_test_add['outcomes'] | map(attribute='action') | list == ['added', 'added']
+              - opnsense_test_add['outcomes'] | map(attribute='uuid') | select | list | length == 2
+              - not opnsense_test_again['changed']
+              - not opnsense_test_again_check['changed']
+              - opnsense_test_update['changed']
+              - opnsense_test_update['outcomes'][0]['action'] == 'updated'
+              - opnsense_test_update['outcomes'][0]['uuid'] == opnsense_test_add['outcomes'][0]['uuid']
+              - not opnsense_test_update_again['changed']
+              - opnsense_test_rotate['changed']
+              - opnsense_test_rotate['outcomes'][0]['action'] == 'updated'
+              - opnsense_test_passwords[0] not in (opnsense_test_rotate | to_json)
+              - opnsense_test_passwords[2] not in (opnsense_test_rotate | to_json)
+              - opnsense_test_member['changed']
+              - not opnsense_test_member_again['changed']
+              - opnsense_test_invalid['failed']
+              - "'user.name' in opnsense_test_invalid['validations']"
+              - opnsense_test_delete['outcomes'] | map(attribute='action') | list == ['deleted', 'deleted']
+
+        - name: Run each catalog example twice in a row
+          routerops.opnsense.item:
+            return_fields: "{{ item[0]['return_fields'] | default([]) }}"
+            items: "{{ item[0]['items'] }}"
+          loop: "{{ opnsense_test_examples | product([1, 2]) | list }}"
+          loop_control:
+            label: "{{ item[0]['name'] }} ({{ item[1] }})"
+          register: opnsense_test_example_runs
+
+        - name: Assert that no second example run changed anything
+          ansible.builtin.assert:
+            that:
+              - opnsense_test_example_runs['results'] | selectattr('item.1', '==', 2) | selectattr('changed') | list | length == 0
+      always:
+        - name: Remove both test users
+          routerops.opnsense.item:
+            items:
+              - fields: "{{ opnsense_test_one }}"
+                state: absent
+              - fields: "{{ opnsense_test_two }}"
+                state: absent
+
+        - name: Remove the catalog examples
+          routerops.opnsense.item:
+            items: >-
+              {{ ((item['items'] | rejectattr('state', 'defined') | list)
+                  + (item['items'] | selectattr('state', 'defined') | rejectattr('state', 'equalto', 'query') | list))
+                 | map('combine', {'state': 'absent'}) | list }}
+          loop: "{{ opnsense_test_area['examples'] }}"
+          loop_control:
+            label: "{{ item['name'] }}"
+
+        - name: Look up the users after the cleanup
+          routerops.opnsense.item:
+            items: >-
+              {{ ([{'fields': opnsense_test_one}, {'fields': opnsense_test_two}] + opnsense_test_area['examples'][0]['items'])
+                 | map('combine', {'state': 'query'}) | list }}
+          register: opnsense_test_left
+
+        - name: Assert that the cleanup removed every user
+          ansible.builtin.assert:
+            that:
+              - opnsense_test_left['outcomes'] | map(attribute='uuid') | select | list | length == 0
