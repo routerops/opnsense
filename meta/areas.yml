@@ -1668,3 +1668,46 @@ opnsense_areas:
           - fields:
               name: rt-example
             state: absent
+  cron_job:
+    area: cron
+    title: Cron job
+    module: item
+    path: cron/settings
+    key: job
+    lookup: [description]
+    actions:
+      search: searchJobs
+      get: getJob
+      add: addJob
+      set: setJob
+      del: delJob
+    apply: cron/service/reconfigure
+    model:
+      repo: core
+      file: src/opnsense/mvc/app/models/OPNsense/Cron/Cron.xml
+      node: jobs.job
+    privileges:
+      - name: page-system-cron
+        title: "System: Settings: Cron"
+        pattern: api/cron/*
+        acl: opnsense-core/src/opnsense/mvc/app/models/OPNsense/Cron/ACL/ACL.xml
+    tested: ["26.7.9"]
+    stage: v0
+    note: >-
+      `command` is a configd action; `cron/settings/getJob` lists the ones allowed.
+      Jobs other parts of OPNsense register (an `origin` other than `cron`) keep their `command` and `parameters` and cannot be deleted; never use `purge`.
+      Descriptions identify a job; keep them unique.
+      The apply answers `ok` even when cron fails to restart.
+    examples:
+      - name: Run a job every night
+        items:
+          - fields:
+              description: routerops example
+              command: firmware changelog cron
+              minutes: "30"
+              hours: "3"
+      - name: Remove a job
+        items:
+          - fields:
+              description: routerops example
+            state: absent

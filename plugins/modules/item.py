@@ -193,6 +193,48 @@ EXAMPLES = r"""
           name: "rt-example"
         state: "absent"
 
+- name: Run a job every night
+  routerops.opnsense.item:
+    url: https://fw.example
+    api_key: "{{ opnsense_api_key }}"
+    api_secret: "{{ opnsense_api_secret }}"
+    path: "cron/settings"
+    key: "job"
+    lookup: ["description"]
+    actions:
+      add: "addJob"
+      del: "delJob"
+      get: "getJob"
+      search: "searchJobs"
+      set: "setJob"
+    apply: "cron/service/reconfigure"
+    items:
+      - fields:
+          description: "routerops example"
+          command: "firmware changelog cron"
+          minutes: "30"
+          hours: "3"
+
+- name: Remove a job
+  routerops.opnsense.item:
+    url: https://fw.example
+    api_key: "{{ opnsense_api_key }}"
+    api_secret: "{{ opnsense_api_secret }}"
+    path: "cron/settings"
+    key: "job"
+    lookup: ["description"]
+    actions:
+      add: "addJob"
+      del: "delJob"
+      get: "getJob"
+      search: "searchJobs"
+      set: "setJob"
+    apply: "cron/service/reconfigure"
+    items:
+      - fields:
+          description: "routerops example"
+        state: "absent"
+
 - name: Send a domain to another server
   routerops.opnsense.item:
     url: https://fw.example
