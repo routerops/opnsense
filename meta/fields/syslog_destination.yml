@@ -1,0 +1,115 @@
+# SPDX-FileCopyrightText: routerops.opnsense contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Generated from the OPNsense model XML by make fields; do not edit.
+---
+version: "26.7.9"
+source: "opnsense/core@26.7.9:src/opnsense/mvc/app/models/OPNsense/Syslog/Syslog.xml#destinations.destination"
+fields:
+  - name: "enabled"
+    type: "BooleanField"
+    required: true
+    default: "1"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "transport"
+    type: "OptionField"
+    required: true
+    default: "udp"
+    multiple: false
+    volatile: false
+    options:
+      - "udp4"
+      - "tcp4"
+      - "udp6"
+      - "tcp6"
+      - "tls4"
+      - "tls6"
+  - name: "program"
+    type: "JsonKeyValueStoreField"
+    required: false
+    multiple: true
+    volatile: false
+    options: []
+  - name: "level"
+    type: "OptionField"
+    required: false
+    multiple: true
+    volatile: false
+    options:
+      - "debug"
+      - "info"
+      - "notice"
+      - "warn"
+      - "err"
+      - "crit"
+      - "alert"
+      - "emerg"
+  - name: "facility"
+    type: "OptionField"
+    required: false
+    multiple: true
+    volatile: false
+    options:
+      - "kern"
+      - "user"
+      - "mail"
+      - "daemon"
+      - "auth"
+      - "syslog"
+      - "lpr"
+      - "news"
+      - "uucp"
+      - "cron"
+      - "authpriv"
+      - "ftp"
+      - "ntp"
+      - "security"
+      - "console"
+      - "local0"
+      - "local1"
+      - "local2"
+      - "local3"
+      - "local4"
+      - "local5"
+      - "local6"
+      - "local7"
+  - name: "hostname"
+    type: "HostnameField"
+    required: true
+    multiple: false
+    volatile: false
+    options: []
+  - name: "certificate"
+    type: "CertificateField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "port"
+    type: "PortField"
+    required: true
+    default: "514"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "rfc5424"
+    type: "BooleanField"
+    required: true
+    default: "0"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "suppress"
+    type: "BooleanField"
+    required: true
+    default: "0"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "description"
+    type: "DescriptionField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []

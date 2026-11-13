@@ -34,6 +34,7 @@
 | [openvpn](openvpn.md) | [OpenVPN static key](openvpn.md#openvpn-static-key) | `item` | `openvpn/instances` | - | - | v0 | 26.7.9 |
 | [routes](routes.md) | [Static route](routes.md#static-route) | `item` | `routes/routes` | - | - | v0 | 26.7.9 |
 | [routing](routing.md) | [Gateway](routing.md#gateway) | `item` | `routing/settings` | - | - | v0 | 26.7.9 |
+| [syslog](syslog.md) | [Syslog destination](syslog.md#syslog-destination) | `item` | `syslog/settings` | - | - | v0 | 26.7.9 |
 | [trust](trust.md) | [Certificate authority](trust.md#certificate-authority) | `item` | `trust/ca` | - | - | v0 | 26.7.9 |
 | [trust](trust.md) | [Certificate](trust.md#certificate) | `item` | `trust/cert` | - | - | v0 | 26.7.9 |
 | [unbound](unbound.md) | [ACL](unbound.md#acl) | `item` | `unbound/settings` | - | - | v0 | 26.7.9 |

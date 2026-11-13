@@ -26,6 +26,7 @@ Each area page lists the path, key, actions, lookup and apply path a call needs,
 | [openvpn](docs/areas/openvpn.md) | [OpenVPN client-specific override](docs/areas/openvpn.md#openvpn-client-specific-override), [OpenVPN instance](docs/areas/openvpn.md#openvpn-instance), [OpenVPN static key](docs/areas/openvpn.md#openvpn-static-key) |
 | [routes](docs/areas/routes.md) | [Static route](docs/areas/routes.md#static-route) |
 | [routing](docs/areas/routing.md) | [Gateway](docs/areas/routing.md#gateway) |
+| [syslog](docs/areas/syslog.md) | [Syslog destination](docs/areas/syslog.md#syslog-destination) |
 | [trust](docs/areas/trust.md) | [Certificate authority](docs/areas/trust.md#certificate-authority), [Certificate](docs/areas/trust.md#certificate) |
 | [unbound](docs/areas/unbound.md) | [ACL](docs/areas/unbound.md#acl), [Query forward](docs/areas/unbound.md#query-forward), [Unbound general](docs/areas/unbound.md#unbound-general), [Host alias](docs/areas/unbound.md#host-alias), [Host override](docs/areas/unbound.md#host-override) |
 | [wireguard](docs/areas/wireguard.md) | [WireGuard peer](docs/areas/wireguard.md#wireguard-peer), [WireGuard server](docs/areas/wireguard.md#wireguard-server) |
