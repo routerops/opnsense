@@ -103,7 +103,7 @@ bw-unlock:
 
 integration-local: collection-tree
 	@test -n "$(PROXMOX_HOST)" || { echo "set PROXMOX_HOST, for example in integration.local.mk" >&2; exit 1; }
-	@lock=; bw status | grep -q '"status":"unlocked"' || { BW_SESSION="$$(pbpaste 2>/dev/null)"; export BW_SESSION; \
+	@lock=; bw status | grep -q '"status":"unlocked"' || { BW_SESSION="$$(pbpaste 2>/dev/null | grep -xE '[A-Za-z0-9+/=]{20,}')"; export BW_SESSION; \
 		bw status | grep -q '"status":"unlocked"' && { pbcopy </dev/null; lock=1; }; }; \
 	bw status | grep -q '"status":"unlocked"' || { echo "Bitwarden vault is locked; run make bw-unlock in your own terminal" >&2; exit 1; }; \
 	socat TCP-LISTEN:$(TUNNEL_PORT),bind=127.0.0.1,reuseaddr,fork EXEC:"ssh -o BatchMode=yes -o ControlMaster=auto -o ControlPath=$(TUNNEL_CONTROL) -o ControlPersist=60 root@$(PROXMOX_HOST) nc 10.250.1.1 443" </dev/null 2>>$(TUNNEL_LOG) & \
