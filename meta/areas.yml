@@ -1637,6 +1637,7 @@ opnsense_areas:
       set: set
       del: del
     write_only: [password]
+    always_send: [name]
     secret_fields: [password, otp_seed]
     model:
       repo: core
@@ -1651,6 +1652,7 @@ opnsense_areas:
     stage: v0
     note: >-
       `password` is never returned, so it is set when the user is created; rotate it with `update_write_only: always`.
+      Every update sends `name`, because OPNsense syncs the system account only when the name is in the request.
       Never send `uid` or `apikeys`.
       `group_memberships` takes group GIDs.
       Never use `purge`: the list holds `root` and the API user, and OPNsense refuses to delete them.

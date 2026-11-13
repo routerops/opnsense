@@ -166,6 +166,7 @@ EXAMPLES = r"""
       search: "search"
       set: "set"
     secret_fields: ["password", "otp_seed"]
+    always_send: ["name"]
     items:
       - fields:
           name: "rt-example"
@@ -188,6 +189,7 @@ EXAMPLES = r"""
       search: "search"
       set: "set"
     secret_fields: ["password", "otp_seed"]
+    always_send: ["name"]
     items:
       - fields:
           name: "rt-example"
