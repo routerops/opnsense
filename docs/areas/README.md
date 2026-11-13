@@ -4,6 +4,7 @@
 | Area | Item type | Module | Path | Plugin | Minimum OPNsense | Stage | Tested on |
 |---|---|---|---|---|---|---|---|
 | [auth](auth.md) | [Auth user](auth.md#auth-user) | `item` | `auth/user` | - | - | v0 | 26.7.9 |
+| [cron](cron.md) | [Cron job](cron.md#cron-job) | `item` | `cron/settings` | - | - | v0 | 26.7.9 |
 | [dnsmasq](dnsmasq.md) | [Dnsmasq domain override](dnsmasq.md#dnsmasq-domain-override) | `item` | `dnsmasq/settings` | - | - | v0 | 26.7.9 |
 | [dnsmasq](dnsmasq.md) | [Dnsmasq general](dnsmasq.md#dnsmasq-general) | `settings` | `dnsmasq/settings` | - | - | v0 | 26.7.9 |
 | [dnsmasq](dnsmasq.md) | [Dnsmasq host](dnsmasq.md#dnsmasq-host) | `item` | `dnsmasq/settings` | - | - | v0 | 26.7.9 |
