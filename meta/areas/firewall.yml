@@ -45,6 +45,29 @@ opnsense_areas:
               name: bogons
             state: query
 
+  firewall_alias_geoip:
+    area: firewall
+    title: Firewall alias GeoIP URL
+    module: settings
+    path: firewall/alias
+    key: alias.geoip
+    apply: firewall/alias/reconfigure
+    model:
+      file: Firewall/Alias.xml
+      node: geoip
+    privileges:
+      - name: page-firewall-alias-edit
+        title: "Firewall: Alias: Edit"
+        pattern: api/firewall/alias/*
+        acl: Core
+    note: >-
+      OPNsense downloads the country database for GeoIP aliases from `url`.
+      A download URL containing a licence key is a secret, so add `secret_fields: [url]` to the task.
+    examples:
+      - name: Set the GeoIP database URL
+        fields:
+          url: https://geoip.example.test/GeoLite2-Country-CSV.zip
+
   firewall_destination_nat:
     area: firewall
     title: Firewall destination NAT
