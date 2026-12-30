@@ -30,6 +30,10 @@ fault() {
         elif ! grep -qF "\"assertion\": \"$assertion\"" "$log"; then
             echo "FAILED  $(basename "$test"): the fault in '$task' failed elsewhere, see $log"
             failed=1
+        elif [[ $file == settings-* ]] && ! grep -A3 -F "TASK [Assert that the original settings are back]" "$log" | grep -q "All assertions passed" &&
+            [ "$file" != settings-restore.yml ]; then
+            echo "FAILED  $(basename "$test"): after the fault in '$task' the original settings are not back, see $log"
+            failed=1
         else
             echo "ok      $(basename "$test"): '$task'"
         fi
@@ -54,4 +58,17 @@ fault item-cleanup.yml 'Remove the catalog examples' "$module.items = \"{{ item[
     "opnsense_test_examples_left['results'] | map(attribute='outcomes') | flatten | map(attribute='uuid') | select | list | length == 0"
 fault item-cleanup.yml 'Remove both test items' "$module.items[0].state = \"present\"" \
     "opnsense_test_left['outcomes'] | map(attribute='uuid') | select | list | length == 0"
+
+module='.["routerops.opnsense.settings"]'
+change='"{{ opnsense_test_change }}"'
+original="\"{{ opnsense_test_original['settings'] }}\""
+
+fault settings-change.yml 'Change the settings in check mode' 'del(.check_mode)' "not opnsense_test_after_check['changed']"
+fault settings-change.yml 'Change the settings' "$module.fields = $original" "opnsense_test_changed['changed']"
+fault settings-change.yml 'Change the settings again' "$module.fields = $original" "not opnsense_test_again['changed']"
+fault settings-change.yml 'Change the settings again in check mode' "$module.fields = $original" "not opnsense_test_again_check['changed']"
+fault settings-examples.yml 'Run each catalog example twice in a row' \
+    "$module.fields = \"{{ item[0]['fields'] if item[1] == 1 else opnsense_test_original['settings'] }}\"" \
+    "opnsense_test_example_runs['results'] | selectattr('item.1', '==', 2) | selectattr('changed') | list | length == 0"
+fault settings-restore.yml 'Restore the original settings' "$module.fields = $change" "not opnsense_test_restored['changed']"
 exit "$failed"

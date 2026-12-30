@@ -120,7 +120,7 @@ integration: collection-tree
 	@for v in OPNSENSE_URL OPNSENSE_API_KEY OPNSENSE_API_SECRET; do \
 		if [ -z "$${!v}" ]; then echo "set $$v" >&2; exit 1; fi; \
 	done
-	@rc=0; for f in tests/integration/$(or $(TARGET),test-*).yml $(if $(TARGET),,$(wildcard tests/integration/scenario-*.yml)); do \
+	@rc=0; for f in $(foreach t,$(or $(TARGET),test-* scenario-*),tests/integration/$(t).yml); do \
 		ANSIBLE_COLLECTIONS_PATH=$(CURDIR)/build $(BIN)/ansible-playbook "$$f" || { rc=1; [ -n "$(KEEP_GOING)" ] || break; }; \
 	done; exit $$rc
 
@@ -166,11 +166,11 @@ integration-full:
 	@$(MAKE) --no-print-directory integration-local TARGET="$(TARGET)"
 
 fault:
-	@$(MAKE) --no-print-directory integration-local RUN=fault-run TARGET="$(or $(TARGET),test-cron-job-item)"; rc=$$?; \
+	@$(MAKE) --no-print-directory integration-local RUN=fault-run TARGET="$(or $(TARGET),test-cron-job-item test-unbound-general-settings)"; rc=$$?; \
 	$(MAKE) --no-print-directory integration-reset; exit $$rc
 
 fault-run: collection-tree
-	@bash tools/fault-tests.sh $(BIN)/ansible-playbook tests/integration/$(TARGET).yml
+	@bash tools/fault-tests.sh $(BIN)/ansible-playbook $(foreach t,$(TARGET),tests/integration/$(t).yml)
 
 integration-gui:
 	@test -n "$(PROXMOX_HOST)" || { echo "set PROXMOX_HOST, for example in integration.local.mk" >&2; exit 1; }

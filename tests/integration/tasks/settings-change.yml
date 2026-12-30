@@ -1,0 +1,40 @@
+# SPDX-FileCopyrightText: routerops.opnsense contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Writes opnsense_test_change, which must differ from the original values, and repeats the write. Needs settings-read.yml first.
+---
+- name: Change the settings in check mode
+  routerops.opnsense.settings:
+    fields: "{{ opnsense_test_change }}"
+  check_mode: true
+  register: opnsense_test_check_change
+
+- name: Compare with the original settings after the check-mode run
+  routerops.opnsense.settings:
+    fields: "{{ opnsense_test_original['settings'] }}"
+  check_mode: true
+  register: opnsense_test_after_check
+
+- name: Change the settings
+  routerops.opnsense.settings:
+    fields: "{{ opnsense_test_change }}"
+  register: opnsense_test_changed
+
+- name: Change the settings again
+  routerops.opnsense.settings:
+    fields: "{{ opnsense_test_change }}"
+  register: opnsense_test_again
+
+- name: Change the settings again in check mode
+  routerops.opnsense.settings:
+    fields: "{{ opnsense_test_change }}"
+  check_mode: true
+  register: opnsense_test_again_check
+
+- name: Assert that only the first change was written
+  ansible.builtin.assert:
+    that:
+      - opnsense_test_check_change['changed']
+      - not opnsense_test_after_check['changed']
+      - opnsense_test_changed['changed']
+      - not opnsense_test_again['changed']
+      - not opnsense_test_again_check['changed']
