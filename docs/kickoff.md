@@ -76,7 +76,7 @@ What that repo does, and what to take:
 | A generator from declarative YAML schemas instead of hand-written near-identical files | yes in spirit: the generic modules take the schema as input. A per-area YAML catalog (endpoints, item key, field types) can live in `meta/` and feed tests and docs |
 | Acceptance tests against a live OPNsense, opt-in, secrets from CI | yes, but it needs a test OPNsense (open question below) |
 | Shared skill tree `.agents/skills/` read by several agents | yes, with `.claude/skills` as a symlink to it so Claude Code finds the same skills |
-| BMAD method and `bmad-loop` orchestration (`_bmad/`, `.opencode/`, `_bmad-output/`), a dev toolchain container | no: heavy, and it produced mostly agent-written code with one maintainer. This project uses the superpowers flow (brainstorm, spec, plan) and human review of every change |
+| BMAD method and `bmad-loop` orchestration (`_bmad/`, `.opencode/`, `_bmad-output/`), a dev toolchain container | no: heavy, and it produced mostly agent-written code with one maintainer. This project writes a spec and a plan first, and a human reviews every change |
 
 Working agreements to keep: English for code, comments, commits and docs, chat in the owner's language, commit at logical checkpoints, confirm before destructive or outward-facing actions (publishing to Galaxy, pushing tags).
 
@@ -126,7 +126,7 @@ If the target path already exists, do not overwrite it blindly. Inspect the exis
 
 ## First session in the new repo
 
-1. Brainstorm the open questions below with the owner, then write the spec (`docs/superpowers/specs/`) and the plan.
+1. Brainstorm the open questions below with the owner, then write the spec and the plan.
 2. Scaffold: `galaxy.yml`, `plugins/modules/`, `plugins/module_utils/`, `tests/unit/`, `tests/integration/`, `meta/runtime.yml`, `CLAUDE.md`, `AGENTS.md`, `Makefile`, `.pre-commit-config.yaml`, `.gitignore` with `.references/`, `reference-repos.md`.
 3. Add the reference repositories with the skill.
 4. Build `opnsense_settings` first (simplest: get, compare, set, reconfigure) against one area, `nodeexporter/general`. Then build `opnsense_item` against `dnsmasq/settings` hosts.
