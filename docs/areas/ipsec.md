@@ -113,7 +113,7 @@ Read from `children.child` in [`Swanctl.xml`](https://github.com/opnsense/core/b
 | Minimum OPNsense | - |
 | Plugin | - |
 
-Deleting a connection also deletes its local and remote authentications and children. Do not send `local_ts` and `remote_ts`. OPNsense fills them from the children. Enable IPsec first with `ipsec/connections/toggle/1`. While IPsec is disabled, every apply fails with `Service "ipsec" failed to stop.` Every apply reloads the firewall rules. The module finds a connection by its description, so keep descriptions unique.
+Deleting a connection also deletes its local and remote authentications and children. Do not send `local_ts` and `remote_ts`. OPNsense fills them from the children. Enable IPsec first with `ipsec/connections/toggle/1`. While IPsec is disabled and stopped, every apply fails with `Service "ipsec" failed to stop.` Every apply reloads the firewall rules. The module finds a connection by its description, so keep descriptions unique.
 
 ### Fields
 

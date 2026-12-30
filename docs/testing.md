@@ -69,6 +69,7 @@ For a check that only one test has:
 1. Update the test VM and retake its snapshot.
 2. Run `make opnsense-release VERSION=<release>`. It sets `opnsense_tested` in `meta/release.yml` (the only place you would edit by hand), regenerates the field files, the docs and the API inventory, and shows which fields changed.
 3. Run `make integration-full` before you commit the result.
+4. If `make coverage-check` reports different actions for a controller, or `scenario-documented-limits` fails, OPNsense has changed a documented limit. Decide again whether the area fits, then update the catalog entry or note, `meta/uncovered.yml` and the test.
 
 ## Test VM
 
