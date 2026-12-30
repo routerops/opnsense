@@ -7,6 +7,7 @@ import json
 
 import pytest
 
+from ansible.module_utils.common.parameters import PASS_VARS
 from ansible.module_utils.testing import patch_module_args
 
 
@@ -34,9 +35,18 @@ def run_module(monkeypatch, capsys):
     def run(module, args, fake, check_mode=False):
         monkeypatch.setattr(module, "client_from_params", lambda params: fake)
         full = dict(args, _ansible_check_mode=check_mode, _ansible_diff=True)
+        if "inject_invocation" in PASS_VARS:
+            full["_ansible_inject_invocation"] = True
         with patch_module_args(full):
             with pytest.raises(SystemExit):
                 module.main()
         return json.loads(capsys.readouterr().out)
 
     return run
+
+
+def is_hidden(result, value):
+    """Tell whether ansible-core redacts a value: up to 2.21 the module does it, from 2.22 the controller does it for registered secrets."""
+    registered = result.get("_ansible_new_secrets", [])
+    rest = {name: part for name, part in result.items() if name != "_ansible_new_secrets"}
+    return value in registered or value not in json.dumps(rest)

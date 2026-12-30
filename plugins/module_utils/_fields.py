@@ -162,7 +162,7 @@ def mask_secrets(values, names, prefix=""):
 
 
 def secret_values(values, names):
-    """Return the string forms of the values a flat field dict holds for the named secret fields and the fields below them, for no_log_values."""
+    """Return the string forms of the values a flat field dict holds for the named secret fields and the fields below them, for hide_values."""
     found = set()
     for key, value in values.items():
         if key not in names and not any(key.startswith(name + ".") for name in names):
@@ -177,7 +177,7 @@ def secret_values(values, names):
 
 
 def stored_secret_values(section, names):
-    """Return the string forms of the stored values of the named dotted secret fields in a read section, for no_log_values."""
+    """Return the string forms of the stored values of the named dotted secret fields in a read section, for hide_values."""
     found = {}
     for name in names:
         value = section

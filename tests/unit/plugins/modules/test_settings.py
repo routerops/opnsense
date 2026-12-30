@@ -4,14 +4,13 @@
 from __future__ import annotations
 
 import copy
-import json
 
 import pytest
 from ansible.module_utils.testing import patch_module_args
 
 from ansible_collections.routerops.opnsense.plugins.modules import settings
 
-from .conftest import FakeClient
+from .conftest import FakeClient, is_hidden
 
 CONNECTION = {"url": "https://fw.example", "api_key": "test-api-key", "api_secret": "test-api-secret"}
 BASE_ARGS = dict(CONNECTION, path="nodeexporter/general", key="general", apply="nodeexporter/service/reconfigure")
@@ -147,7 +146,7 @@ def test_write_only_option_is_no_log():
 
 def test_write_only_value_never_in_output(run_module):
     result = run_module(settings, dict(BASE_ARGS, fields={"enabled": True}, write_only={"secret": "s3cr3t-value"}), fake())
-    assert "s3cr3t-value" not in json.dumps(result)
+    assert is_hidden(result, "s3cr3t-value")
 
 
 def test_nested_write_only_merges_into_payload(run_module):
@@ -241,15 +240,15 @@ def test_settings_secret_masked_in_settings_return(run_module):
     assert result["changed"] is True
     assert result["settings"]["secret"] == "********"
     assert result["diff"]["before"]["secret"] == "********"
-    assert "EXAMPLE-old" not in json.dumps(result)
-    assert "EXAMPLE-new" not in json.dumps(result)
+    assert is_hidden(result, "EXAMPLE-old")
+    assert is_hidden(result, "EXAMPLE-new")
 
 
 def test_settings_stored_secret_stays_out_of_error_messages(run_module):
     read = {"general": {"enabled": "0", "listenport": "9100", "cpu": "1", "secret": "EXAMPLE-raw"}}
     result = run_module(settings, dict(BASE_ARGS, fields={"secret": 5}, secret_fields=["secret"]), fake(read=read))
     assert result["failed"] is True
-    assert "EXAMPLE-raw" not in json.dumps(result)
+    assert is_hidden(result, "EXAMPLE-raw")
 
 
 def test_settings_secret_with_backslash_stays_out_of_error_messages(run_module):
@@ -270,4 +269,13 @@ def test_settings_secret_field_naming_a_container_fails(run_module):
     result = run_module(settings, dict(BASE_ARGS, fields={"tunnel": {"psk": "EXAMPLE-new"}}, secret_fields=["tunnel"]), fake(read=read))
     assert result["failed"] is True
     assert "'tunnel'" in result["msg"]
-    assert "EXAMPLE" not in json.dumps(result)
+    assert is_hidden(result, "EXAMPLE-old")
+    assert is_hidden(result, "EXAMPLE-new")
+
+
+def test_settings_wanted_and_stored_secrets_are_hidden(run_module):
+    read = {"general": {"enabled": "0", "listenport": "9100", "cpu": "1", "secret": "EXAMPLE-old"}}
+    result = run_module(settings, dict(BASE_ARGS, fields={"secret": "EXAMPLE-new"}, secret_fields=["secret"]), fake(read=read))
+    assert result["invocation"]["module_args"]["fields"]
+    assert is_hidden(result, "EXAMPLE-new")
+    assert is_hidden(result, "EXAMPLE-old")
