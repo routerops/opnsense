@@ -1,0 +1,3 @@
+---
+security_fixes:
+  - item, settings - register the values of ``secret_fields`` as secrets, because ansible-core 2.22 no longer redacts them on its own.

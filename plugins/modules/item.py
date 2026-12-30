@@ -1974,6 +1974,7 @@ from ansible_collections.routerops.opnsense.plugins.module_utils._common import 
     CONNECTION_ARGSPEC,
     client_from_params,
     get_path,
+    hide_values,
     nest,
 )
 from ansible_collections.routerops.opnsense.plugins.module_utils._fields import (
@@ -2085,7 +2086,7 @@ class Run:
 
     def check_fields(self, current, entry, write_only):
         """Fail on an unknown field or write-only name, else return the changed fields."""
-        self.module.no_log_values.update(stored_secret_values(current, self.secrets))
+        hide_values(self.module, stored_secret_values(current, self.secrets))
         for name in write_only:
             try:
                 get_path(current, name)
@@ -2106,7 +2107,7 @@ class Run:
         if unknown:
             self.fail("unknown action role '%s' in actions; roles are search, get, add, set, del" % "', '".join(unknown))
         for entry in entries:
-            self.module.no_log_values.update(secret_values(flatten(entry["fields"]), self.secrets))
+            hide_values(self.module, secret_values(flatten(entry["fields"]), self.secrets))
             nested = sorted(s for s in self.secrets if any(n.startswith(s + ".") for n in flatten(entry["fields"])))
             if nested:
                 self.fail("secret field '%s' holds nested fields; name each nested secret field" % "', '".join(nested))
@@ -2171,7 +2172,7 @@ class Run:
         if entry is not None and changes:
             flat = flatten(entry["fields"])
             values.update({name: to_api(flat[name], self.sep(name)) for name in self.returns if name in changes})
-        self.module.no_log_values.update(secret_values(values, self.secrets))
+        hide_values(self.module, secret_values(values, self.secrets))
         return mask_secrets(values, self.secrets)
 
     def update(self, entry, uuid, label, changes):
@@ -2188,7 +2189,7 @@ class Run:
             self.saved.append(label)
         self.wrote = True
         if changes:
-            self.module.no_log_values.update(secret_values({name: change[0] for name, change in changes.items()}, self.secrets))
+            hide_values(self.module, secret_values({name: change[0] for name, change in changes.items()}, self.secrets))
             self.before[label] = mask_secrets({name: change[0] for name, change in changes.items()}, self.secrets)
             self.after[label] = mask_secrets({name: change[1] for name, change in changes.items()}, self.secrets)
         return "updated"

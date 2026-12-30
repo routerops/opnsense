@@ -179,6 +179,7 @@ from ansible_collections.routerops.opnsense.plugins.module_utils._common import 
     CONNECTION_ARGSPEC,
     client_from_params,
     get_path,
+    hide_values,
     nest,
 )
 from ansible_collections.routerops.opnsense.plugins.module_utils._fields import (
@@ -231,7 +232,7 @@ def main():
     write_only = flatten(p["write_only"])
     compared = p["fields"]
     secrets = set(p["secret_fields"])
-    module.no_log_values.update(secret_values(flatten(compared), secrets))
+    hide_values(module, secret_values(flatten(compared), secrets))
     nested = sorted(s for s in secrets if any(n.startswith(s + ".") for n in flatten(compared)))
     if nested:
         module.fail_json(msg="secret field '%s' holds nested fields; name each nested secret field" % "', '".join(nested))
@@ -250,7 +251,7 @@ def main():
             section = get_path(response, p["key"])
         except KeyError:
             module.fail_json(msg="key '%s' not found in response" % p["key"])
-        module.no_log_values.update(stored_secret_values(section, secrets))
+        hide_values(module, stored_secret_values(section, secrets))
         for name in write_only:
             try:
                 get_path(section, name)
@@ -259,7 +260,7 @@ def main():
         try:
             changes = field_diff(section, compared, ordered, separators, secrets=secrets)
             current = snapshot(section, compared, ordered, separators)
-            module.no_log_values.update(secret_values(flatten(current), secrets))
+            hide_values(module, secret_values(flatten(current), secrets))
         except KeyError as e:
             module.fail_json(msg="field '%s' not found in '%s'" % (e.args[0], p["key"]))
         except ValueError as e:

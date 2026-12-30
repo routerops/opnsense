@@ -9,6 +9,11 @@ from ansible.module_utils.basic import env_fallback
 
 from ansible_collections.routerops.opnsense.plugins.module_utils._client import OPNsenseClient
 
+try:
+    from ansible.module_utils.secrets import register_secrets
+except ImportError:
+    register_secrets = None
+
 CONNECTION_ARGSPEC = dict(
     url=dict(type="str", required=True, fallback=(env_fallback, ["OPNSENSE_URL"])),
     api_key=dict(type="str", required=True, no_log=True, fallback=(env_fallback, ["OPNSENSE_API_KEY"])),
@@ -27,6 +32,13 @@ def client_from_params(params):
         validate_certs=params["validate_certs"],
         timeout=params["timeout"],
     )
+
+
+def hide_values(module, values):
+    """Redact values in everything the module returns. ansible-core 2.22 and later redact registered secrets, older releases no_log_values."""
+    module.no_log_values.update(values)
+    if register_secrets is not None:
+        register_secrets(values)
 
 
 def get_path(data, key):

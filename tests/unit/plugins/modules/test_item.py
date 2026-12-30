@@ -11,7 +11,7 @@ import pytest
 from ansible_collections.routerops.opnsense.plugins.module_utils._client import OPNsenseError
 from ansible_collections.routerops.opnsense.plugins.modules import item
 
-from .conftest import FakeClient
+from .conftest import FakeClient, is_hidden
 
 CONNECTION = {"url": "https://fw.example", "api_key": "test-api-key", "api_secret": "test-api-secret"}
 BASE_ARGS = dict(
@@ -473,8 +473,8 @@ def test_secret_change_is_written_but_masked(run_module):
     assert posts(client)[0] == ("POST", "firewall/alias/set_item/" + U1, {"alias": {"password": "EXAMPLE-new"}})
     assert result["diff"]["before"]["name=web"]["password"] == "********"
     assert result["diff"]["after"]["name=web"]["password"] == "********"
-    assert "EXAMPLE-old" not in json.dumps(result)
-    assert "EXAMPLE-new" not in json.dumps(result)
+    assert is_hidden(result, "EXAMPLE-old")
+    assert is_hidden(result, "EXAMPLE-new")
 
 
 def test_secret_unchanged_is_idempotent(run_module):
@@ -488,7 +488,7 @@ def test_secret_masked_in_add_diff(run_module):
     client = fake(post_responses={"firewall/alias/add_item": {"result": "saved", "uuid": U9}})
     result = run_module(item, args(present(name="mail", password="EXAMPLE-add"), secret_fields=["password"]), client)
     assert result["diff"]["after"]["name=mail"]["password"] == "********"
-    assert "EXAMPLE-add" not in json.dumps(result)
+    assert is_hidden(result, "EXAMPLE-add")
 
 
 def query(**fields):
@@ -556,14 +556,14 @@ def test_return_fields_mask_secrets(run_module):
     client = fake(items={U1: with_password("web", "EXAMPLE-ret")})
     result = run_module(item, args(present(name="web"), return_fields=["password"], secret_fields=["password"]), client)
     assert result["outcomes"][0]["fields"] == {"password": "********"}
-    assert "EXAMPLE-ret" not in json.dumps(result)
+    assert is_hidden(result, "EXAMPLE-ret")
 
 
 def test_stored_secret_stays_out_of_error_messages(run_module):
     client = fake(items={U1: with_password("web", "EXAMPLE-raw")})
     result = run_module(item, args(present(name="web", password=5), secret_fields=["password"]), client)
     assert result["failed"] is True
-    assert "EXAMPLE-raw" not in json.dumps(result)
+    assert is_hidden(result, "EXAMPLE-raw")
 
 
 def test_return_field_container_fails(run_module):
@@ -576,7 +576,7 @@ def test_return_field_container_fails(run_module):
     result = run_module(item, args(present(name="web"), return_fields=["auth"], secret_fields=["auth.psk"]), client)
     assert result["failed"] is True
     assert "'auth'" in result["msg"]
-    assert "EXAMPLE-psk" not in json.dumps(result)
+    assert is_hidden(result, "EXAMPLE-psk")
 
 
 def test_failure_after_saved_add_reports_changed(run_module):
@@ -593,7 +593,7 @@ def test_secret_field_naming_a_container_fails(run_module):
     result = run_module(item, args(present(name="web", tunnel={"psk": "EXAMPLE-psk"}), secret_fields=["tunnel"]), client)
     assert result["failed"] is True
     assert "'tunnel'" in result["msg"]
-    assert "EXAMPLE-psk" not in json.dumps(result)
+    assert is_hidden(result, "EXAMPLE-psk")
     assert client.calls == []
 
 
@@ -697,3 +697,13 @@ def test_id_format_uuid_still_ignores_name_rows(run_module):
     client = fake(rows=[row("opt1", "opt1")], items={"opt1": alias("opt1")}, post_responses={"firewall/alias/add_item": {"result": "saved", "uuid": U9}})
     result = run_module(item, args(present(name="opt1")), client)
     assert result["outcomes"][0]["action"] == "added"
+
+
+def test_wanted_and_stored_secrets_are_hidden(run_module):
+    stored = alias("web")
+    stored["alias"]["password"] = "EXAMPLE-old"
+    client = fake(items={U1: stored})
+    result = run_module(item, args(present(name="web", password="EXAMPLE-new"), secret_fields=["password"]), client)
+    assert result["invocation"]["module_args"]["items"]
+    assert is_hidden(result, "EXAMPLE-new")
+    assert is_hidden(result, "EXAMPLE-old")
