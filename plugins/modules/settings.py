@@ -8,7 +8,7 @@ from __future__ import annotations
 DOCUMENTATION = r"""
 module: settings
 short_description: Manage an OPNsense settings singleton through the MVC API
-version_added: "0.1.0"
+version_added: "1.0.0"
 description:
   - Reads a settings singleton with its C(get) action, compares the named fields and writes only the fields that differ with its C(set) action.
   - Runs the apply action once after a write, and never when nothing changed.

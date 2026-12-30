@@ -8,7 +8,7 @@ from __future__ import annotations
 DOCUMENTATION = r"""
 module: item
 short_description: Manage OPNsense items through the MVC API
-version_added: "0.1.0"
+version_added: "1.0.0"
 description:
   - Searches the items of one controller, matches each listed item by its lookup fields, then adds, updates or deletes it.
   - Compares and writes only the fields the caller names.
@@ -104,7 +104,7 @@ options:
     type: str
     choices: [uuid, name]
     default: uuid
-    version_added: "0.1.0"
+    version_added: "1.0.0"
   update_write_only:
     description:
       - With V(on_create), write-only values are sent when an item is added, and along with an update when another field of the item changes.
@@ -120,7 +120,7 @@ options:
     type: list
     elements: str
     default: []
-    version_added: "0.1.0"
+    version_added: "1.0.0"
   always_send:
     description:
       - Fields sent with their wanted values on every update of an item, next to the changed fields. They never cause a write on their own.
@@ -129,7 +129,7 @@ options:
     type: list
     elements: str
     default: []
-    version_added: "0.1.0"
+    version_added: "1.0.0"
   ordered_fields:
     description: Multi-select fields whose order matters. Other lists compare regardless of order.
     type: list
@@ -1946,7 +1946,7 @@ outcomes:
         - Empty when O(return_fields) is empty, for an absent item, for an item added in check mode and for a query that matched nothing.
         - Values of O(secret_fields) are masked.
       type: dict
-      version_added: "0.1.0"
+      version_added: "1.0.0"
   sample: [{"uuid": "5e5b5c62-7a7b-4e0e-9e4c-0a1b2c3d4e5f", "lookup": {"name": "web_servers"}, "action": "added", "fields": {}}]
 purged:
   description: UUIDs of the items O(purge) deleted or, in check mode, would delete.
