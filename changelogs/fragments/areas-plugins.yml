@@ -1,0 +1,5 @@
+---
+minor_changes:
+  - >-
+    Documentation - area catalog entries, field tables and integration tests for ACME accounts, validations and
+    certificates and for the mDNS repeater settings.

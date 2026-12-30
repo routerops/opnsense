@@ -1,0 +1,194 @@
+# SPDX-FileCopyrightText: routerops.opnsense contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+---
+- name: Test an ACME certificate with its account and validation
+  hosts: localhost
+  gather_facts: false
+  vars_files:
+    - ../../meta/areas.yml
+  vars:
+    opnsense_test_account_area: "{{ opnsense_areas['acme_account'] }}"
+    opnsense_test_validation_area: "{{ opnsense_areas['acme_validation'] }}"
+    opnsense_test_certificate_area: "{{ opnsense_areas['acme_certificate'] }}"
+    opnsense_test_account:
+      name: routerops scenario
+      ca: letsencrypt_test
+    opnsense_test_validation:
+      name: routerops scenario
+      method: dns01
+      dns_service: dns_cf
+    opnsense_test_certificate:
+      name: rt-scenario.routerops.test
+      account: "{{ opnsense_test_account_add['outcomes'][0]['uuid'] }}"
+      validationMethod: "{{ opnsense_test_validation_add['outcomes'][0]['uuid'] }}"
+  module_defaults:
+    group/routerops.opnsense.opnsense:
+      apply: acmeclient/service/reconfigure
+  tasks:
+    - name: Run the ACME certificate scenario
+      block:
+        - name: Add the account
+          routerops.opnsense.item:
+            path: "{{ opnsense_test_account_area['path'] }}"
+            key: "{{ opnsense_test_account_area['key'] }}"
+            lookup: "{{ opnsense_test_account_area['lookup'] }}"
+            actions: "{{ opnsense_test_account_area['actions'] }}"
+            secret_fields: "{{ opnsense_test_account_area['secret_fields'] }}"
+            items:
+              - fields: "{{ opnsense_test_account }}"
+          register: opnsense_test_account_add
+
+        - name: Add the validation
+          routerops.opnsense.item:
+            path: "{{ opnsense_test_validation_area['path'] }}"
+            key: "{{ opnsense_test_validation_area['key'] }}"
+            lookup: "{{ opnsense_test_validation_area['lookup'] }}"
+            actions: "{{ opnsense_test_validation_area['actions'] }}"
+            secret_fields: "{{ opnsense_test_validation_area['secret_fields'] }}"
+            items:
+              - fields: "{{ opnsense_test_validation }}"
+          register: opnsense_test_validation_add
+
+        - name: Add the certificate
+          routerops.opnsense.item:
+            path: "{{ opnsense_test_certificate_area['path'] }}"
+            key: "{{ opnsense_test_certificate_area['key'] }}"
+            lookup: "{{ opnsense_test_certificate_area['lookup'] }}"
+            actions: "{{ opnsense_test_certificate_area['actions'] }}"
+            items:
+              - fields: "{{ opnsense_test_certificate }}"
+          register: opnsense_test_certificate_add
+
+        - name: Add the account again
+          routerops.opnsense.item:
+            path: "{{ opnsense_test_account_area['path'] }}"
+            key: "{{ opnsense_test_account_area['key'] }}"
+            lookup: "{{ opnsense_test_account_area['lookup'] }}"
+            actions: "{{ opnsense_test_account_area['actions'] }}"
+            secret_fields: "{{ opnsense_test_account_area['secret_fields'] }}"
+            items:
+              - fields: "{{ opnsense_test_account }}"
+          register: opnsense_test_account_again
+
+        - name: Add the validation again
+          routerops.opnsense.item:
+            path: "{{ opnsense_test_validation_area['path'] }}"
+            key: "{{ opnsense_test_validation_area['key'] }}"
+            lookup: "{{ opnsense_test_validation_area['lookup'] }}"
+            actions: "{{ opnsense_test_validation_area['actions'] }}"
+            secret_fields: "{{ opnsense_test_validation_area['secret_fields'] }}"
+            items:
+              - fields: "{{ opnsense_test_validation }}"
+          register: opnsense_test_validation_again
+
+        - name: Add the certificate again
+          routerops.opnsense.item:
+            path: "{{ opnsense_test_certificate_area['path'] }}"
+            key: "{{ opnsense_test_certificate_area['key'] }}"
+            lookup: "{{ opnsense_test_certificate_area['lookup'] }}"
+            actions: "{{ opnsense_test_certificate_area['actions'] }}"
+            items:
+              - fields: "{{ opnsense_test_certificate }}"
+          register: opnsense_test_certificate_again
+
+        - name: Remove the account the certificate uses
+          routerops.opnsense.item:
+            path: "{{ opnsense_test_account_area['path'] }}"
+            key: "{{ opnsense_test_account_area['key'] }}"
+            lookup: "{{ opnsense_test_account_area['lookup'] }}"
+            actions: "{{ opnsense_test_account_area['actions'] }}"
+            items:
+              - fields: "{{ opnsense_test_account }}"
+                state: absent
+          register: opnsense_test_account_delete
+
+        - name: Read the account of the certificate
+          routerops.opnsense.item:
+            path: "{{ opnsense_test_certificate_area['path'] }}"
+            key: "{{ opnsense_test_certificate_area['key'] }}"
+            lookup: "{{ opnsense_test_certificate_area['lookup'] }}"
+            actions: "{{ opnsense_test_certificate_area['actions'] }}"
+            return_fields: [account]
+            items:
+              - fields: {name: rt-scenario.routerops.test}
+                state: query
+          register: opnsense_test_certificate_read
+
+        - name: Assert the results
+          ansible.builtin.assert:
+            that:
+              - opnsense_test_certificate_add['outcomes'][0]['action'] == 'added'
+              - not opnsense_test_account_again['changed']
+              - not opnsense_test_validation_again['changed']
+              - not opnsense_test_certificate_again['changed']
+              - opnsense_test_account_delete['outcomes'][0]['action'] == 'deleted'
+              - opnsense_test_certificate_read['outcomes'][0]['fields']['account'] == ''
+      always:
+        - name: Remove the certificate
+          routerops.opnsense.item:
+            path: "{{ opnsense_test_certificate_area['path'] }}"
+            key: "{{ opnsense_test_certificate_area['key'] }}"
+            lookup: "{{ opnsense_test_certificate_area['lookup'] }}"
+            actions: "{{ opnsense_test_certificate_area['actions'] }}"
+            items:
+              - fields: {name: rt-scenario.routerops.test}
+                state: absent
+
+        - name: Remove the validation
+          routerops.opnsense.item:
+            path: "{{ opnsense_test_validation_area['path'] }}"
+            key: "{{ opnsense_test_validation_area['key'] }}"
+            lookup: "{{ opnsense_test_validation_area['lookup'] }}"
+            actions: "{{ opnsense_test_validation_area['actions'] }}"
+            items:
+              - fields: {name: routerops scenario}
+                state: absent
+
+        - name: Remove the account
+          routerops.opnsense.item:
+            path: "{{ opnsense_test_account_area['path'] }}"
+            key: "{{ opnsense_test_account_area['key'] }}"
+            lookup: "{{ opnsense_test_account_area['lookup'] }}"
+            actions: "{{ opnsense_test_account_area['actions'] }}"
+            items:
+              - fields: {name: routerops scenario}
+                state: absent
+
+        - name: Look up the certificate after the cleanup
+          routerops.opnsense.item:
+            path: "{{ opnsense_test_certificate_area['path'] }}"
+            key: "{{ opnsense_test_certificate_area['key'] }}"
+            lookup: "{{ opnsense_test_certificate_area['lookup'] }}"
+            actions: "{{ opnsense_test_certificate_area['actions'] }}"
+            items:
+              - fields: {name: rt-scenario.routerops.test}
+                state: query
+          register: opnsense_test_left_certificate
+
+        - name: Look up the validation after the cleanup
+          routerops.opnsense.item:
+            path: "{{ opnsense_test_validation_area['path'] }}"
+            key: "{{ opnsense_test_validation_area['key'] }}"
+            lookup: "{{ opnsense_test_validation_area['lookup'] }}"
+            actions: "{{ opnsense_test_validation_area['actions'] }}"
+            items:
+              - fields: {name: routerops scenario}
+                state: query
+          register: opnsense_test_left_validation
+
+        - name: Look up the account after the cleanup
+          routerops.opnsense.item:
+            path: "{{ opnsense_test_account_area['path'] }}"
+            key: "{{ opnsense_test_account_area['key'] }}"
+            lookup: "{{ opnsense_test_account_area['lookup'] }}"
+            actions: "{{ opnsense_test_account_area['actions'] }}"
+            items:
+              - fields: {name: routerops scenario}
+                state: query
+          register: opnsense_test_left_account
+
+        - name: Assert that the cleanup removed every item
+          ansible.builtin.assert:
+            that:
+              - (opnsense_test_left_certificate['outcomes'] + opnsense_test_left_validation['outcomes'] + opnsense_test_left_account['outcomes'])
+                | map(attribute='uuid') | select | list | length == 0

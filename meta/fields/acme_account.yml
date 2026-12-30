@@ -1,0 +1,90 @@
+# SPDX-FileCopyrightText: routerops.opnsense contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Generated from the OPNsense model XML by make fields; do not edit.
+---
+source: "opnsense/plugins:security/acme-client/src/opnsense/mvc/app/models/OPNsense/AcmeClient/AcmeClient.xml#accounts.account"
+fields:
+  - name: "id"
+    type: "UniqueIdField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "enabled"
+    type: "BooleanField"
+    required: true
+    default: "1"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "name"
+    type: "TextField"
+    required: true
+    multiple: false
+    volatile: false
+    options: []
+  - name: "description"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "email"
+    type: "EmailField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "ca"
+    type: "OptionField"
+    required: true
+    default: "letsencrypt"
+    multiple: false
+    volatile: false
+    options:
+      - "buypass"
+      - "buypass_test"
+      - "google"
+      - "google_test"
+      - "letsencrypt"
+      - "letsencrypt_test"
+      - "sslcom"
+      - "zerossl"
+      - "custom"
+  - name: "custom_ca"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "eab_kid"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "eab_hmac"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "statusCode"
+    type: "IntegerField"
+    required: false
+    default: "100"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "statusLastUpdate"
+    type: "IntegerField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
