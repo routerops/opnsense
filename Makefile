@@ -8,7 +8,7 @@ VENV_OLDEST := .venv-oldest
 COLL := build/ansible_collections/routerops/opnsense
 BIN ?= $(CURDIR)/$(VENV)/bin
 
-.PHONY: venv collection-tree lint sanity units sanity-oldest units-oldest secrets changelog-lint licences fields fields-test docs docs-generate docs-check check integration
+.PHONY: venv collection-tree lint sanity units sanity-oldest units-oldest secrets changelog-lint licences fields fields-test key-agent-test docs docs-generate docs-check check integration
 
 venv:
 	python3.12 -m venv $(VENV)
@@ -61,6 +61,10 @@ fields-test:
 		test "$$(yq '[.. | select(tag == "!!str" and style != "double")] | length' $$f)" = 0 || { echo "fields-test: unquoted strings in $$f" >&2; exit 1; }; \
 	done
 
+
+key-agent-test:
+	@bash tools/tests/key-agent/test.sh
+
 licences:
 	$(BIN)/reuse lint
 
@@ -78,16 +82,16 @@ docs-check: docs-generate
 	diff -r $(DOCS_OUT)/docs/areas docs/areas
 	for f in $(DOCS_SPLICED); do diff -u $(DOCS_OUT)/$$f $$f || exit 1; done
 
-check: lint sanity units sanity-oldest units-oldest secrets changelog-lint licences fields-test docs-check
+check: lint sanity units sanity-oldest units-oldest secrets changelog-lint licences fields-test key-agent-test docs-check
 
 integration: collection-tree
 	@if [ "$$OPNSENSE_INTEGRATION" != "1" ]; then echo "set OPNSENSE_INTEGRATION=1" >&2; exit 1; fi
 	@for v in OPNSENSE_URL OPNSENSE_API_KEY OPNSENSE_API_SECRET; do \
 		if [ -z "$${!v}" ]; then echo "set $$v" >&2; exit 1; fi; \
 	done
-	@for f in tests/integration/$(or $(TARGET),test-*).yml $(if $(TARGET),,$(wildcard tests/integration/scenario-*.yml)); do \
-		ANSIBLE_COLLECTIONS_PATH=$(CURDIR)/build $(BIN)/ansible-playbook "$$f" || exit 1; \
-	done
+	@rc=0; for f in tests/integration/$(or $(TARGET),test-*).yml $(if $(TARGET),,$(wildcard tests/integration/scenario-*.yml)); do \
+		ANSIBLE_COLLECTIONS_PATH=$(CURDIR)/build $(BIN)/ansible-playbook "$$f" || { rc=1; [ -n "$(KEEP_GOING)" ] || break; }; \
+	done; exit $$rc
 
 -include integration.local.mk
 TUNNEL_PORT ?= 18443
@@ -95,28 +99,40 @@ TUNNEL_CONTROL := $(HOME)/.ssh/routerops-%C
 # ssh under socat sets its stderr non-blocking, which would make ansible-playbook refuse to start.
 TUNNEL_LOG := build/tunnel.log
 BW_ITEM := routerops-opnsense-test
+KEY_SOCKET := $(HOME)/.cache/routerops-opnsense/key.sock
 
-.PHONY: integration-local integration-reset integration-gui bw-unlock
+.PHONY: integration-local integration-reset integration-gui integration-full integration-unlock integration-lock
 
-bw-unlock:
-	@key="$$(bw unlock --raw)" && printf %s "$$key" | pbcopy && echo "session key in the clipboard; the next make integration-local reads it, clears the clipboard and locks the vault"
+integration-unlock:
+	@if [ -z "$$BW_SESSION" ]; then BW_SESSION="$$(bw unlock --raw)" && export BW_SESSION && trap 'bw lock >/dev/null' EXIT || exit 1; fi; \
+	bw sync >/dev/null && key="$$(bw get username $(BW_ITEM))" && secret="$$(bw get password $(BW_ITEM))" || exit 1; \
+	printf '%s\n%s\n' "$$key" "$$secret" | nohup python3 tools/key-agent.py serve $(KEY_SOCKET) --ttl 43200 >/dev/null 2>&1 & \
+	for i in $$(seq 50); do python3 tools/key-agent.py get $(KEY_SOCKET) >/dev/null 2>&1 && { echo "API key of the test VM: loaded for 12 hours"; exit 0; }; sleep 0.2; done; \
+	echo "the key agent did not start" >&2; exit 1
 
-integration-local: collection-tree
+integration-lock:
+	@python3 tools/key-agent.py stop $(KEY_SOCKET) || true
+
+integration-local:
 	@test -n "$(PROXMOX_HOST)" || { echo "set PROXMOX_HOST, for example in integration.local.mk" >&2; exit 1; }
-	@lock=; bw status | grep -q '"status":"unlocked"' || { BW_SESSION="$$(pbpaste 2>/dev/null | grep -xE '[A-Za-z0-9+/=]{20,}')"; export BW_SESSION; \
-		bw status | grep -q '"status":"unlocked"' && { pbcopy </dev/null; lock=1; }; }; \
-	bw status | grep -q '"status":"unlocked"' || { echo "Bitwarden vault is locked; run make bw-unlock in your own terminal" >&2; exit 1; }; \
+	@pair="$$(python3 tools/key-agent.py get $(KEY_SOCKET) 2>/dev/null)" || { echo "no API key loaded; run make integration-unlock in your own terminal" >&2; exit 1; }; \
+	key="$${pair%%$$'\n'*}"; secret="$${pair#*$$'\n'}"; \
+	mkdir -p build; \
 	socat TCP-LISTEN:$(TUNNEL_PORT),bind=127.0.0.1,reuseaddr,fork EXEC:"ssh -o BatchMode=yes -o ControlMaster=auto -o ControlPath=$(TUNNEL_CONTROL) -o ControlPersist=60 root@$(PROXMOX_HOST) nc 10.250.1.1 443" </dev/null 2>>$(TUNNEL_LOG) & \
-	pid=$$!; trap 'kill $$pid 2>/dev/null; ssh -o ControlPath=$(TUNNEL_CONTROL) -O exit root@$(PROXMOX_HOST) 2>/dev/null; [ -z "$$lock" ] || bw lock >/dev/null' EXIT; \
-	for i in $$(seq 60); do curl -sk -o /dev/null https://127.0.0.1:$(TUNNEL_PORT)/ && break; sleep 2; done; \
-	bw sync >/dev/null; \
+	pid=$$!; trap 'kill $$pid 2>/dev/null; ssh -o ControlPath=$(TUNNEL_CONTROL) -O exit root@$(PROXMOX_HOST) 2>/dev/null' EXIT; \
+	for i in $$(seq 60); do curl -sk -o /dev/null https://127.0.0.1:$(TUNNEL_PORT)/ && up=1 && break; sleep 2; done; \
+	[ -n "$$up" ] || { echo "the test VM does not answer through the tunnel; see $(TUNNEL_LOG)" >&2; exit 1; }; \
 	OPNSENSE_INTEGRATION=1 OPNSENSE_URL=https://127.0.0.1:$(TUNNEL_PORT) OPNSENSE_VALIDATE_CERTS=false \
-	OPNSENSE_API_KEY="$$(bw get username $(BW_ITEM))" OPNSENSE_API_SECRET="$$(bw get password $(BW_ITEM))" \
+	OPNSENSE_API_KEY="$$key" OPNSENSE_API_SECRET="$$secret" \
 	$(MAKE) --no-print-directory integration TARGET="$(TARGET)"
 
 integration-reset:
 	@test -n "$(PROXMOX_HOST)" || { echo "set PROXMOX_HOST, for example in integration.local.mk" >&2; exit 1; }
 	@ssh -o BatchMode=yes root@$(PROXMOX_HOST) 'qm rollback 9090 clean && qm start 9090'
+
+integration-full:
+	@$(MAKE) --no-print-directory integration-reset
+	@$(MAKE) --no-print-directory integration-local TARGET="$(TARGET)"
 
 integration-gui:
 	@test -n "$(PROXMOX_HOST)" || { echo "set PROXMOX_HOST, for example in integration.local.mk" >&2; exit 1; }
