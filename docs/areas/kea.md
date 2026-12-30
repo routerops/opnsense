@@ -19,7 +19,6 @@
 | Privileges | `page-dhcp-kea-v4` ("Services: DHCP: Kea(v4)", `api/kea/dhcpv4/*`) |
 | Minimum OPNsense | - |
 | Plugin | - |
-| Stage | v0 |
 
 Kea serves DHCP only with `enabled: true` and at least one entry in `interfaces`. Saving rewrites the router, DNS and NTP options of every subnet that collects them automatically and lies on an interface.
 
@@ -74,7 +73,6 @@ Read from `general` in [`KeaDhcpv4.xml`](https://github.com/opnsense/core/blob/2
 | Privileges | `page-dhcp-kea-v4` ("Services: DHCP: Kea(v4)", `api/kea/dhcpv4/*`) |
 | Minimum OPNsense | - |
 | Plugin | - |
-| Stage | v0 |
 
 `subnet` is the uuid of a subnet. Register it from the subnet's outcome. Reservations hold MAC addresses and host names, which can be personal data, and `--diff` prints them. OPNsense stores `hw_address` as sent but checks it for duplicates regardless of case, so send it in the same case on every run. A run in another case fails with "Duplicate entry exists." A reservation sets either `hw_address` or `client_id`. Send the other one as `""`, because the lookup needs both. In the examples, replace `SUBNET_UUID` with the `uuid` the subnet example returns.
 
@@ -174,7 +172,6 @@ Read from `reservations.reservation` in [`KeaDhcpv4.xml`](https://github.com/opn
 | Privileges | `page-dhcp-kea-v4` ("Services: DHCP: Kea(v4)", `api/kea/dhcpv4/*`) |
 | Minimum OPNsense | - |
 | Plugin | - |
-| Stage | v0 |
 
 While `option_data_autocollect` is on, leave the `option_data` fields unset, because OPNsense fills them on every general save. Since 26.7.11 new subnets have `option_data_autocollect` off. Set it to `true` if OPNsense should collect the options. You cannot delete a subnet that a reservation uses, so delete its reservations first. Each `pools` entry is one `start-end` range or one CIDR.
 

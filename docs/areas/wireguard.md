@@ -20,7 +20,6 @@
 | Privileges | `page-wireguard-config` ("VPN: WireGuard: Configuration", `api/wireguard/client/*`) |
 | Minimum OPNsense | - |
 | Plugin | - |
-| Stage | v0 |
 
 `servers` lists the uuids of the servers the peer belongs to. OPNsense reads it on every write and drops the peer from every server when it is missing, so the module always sends it. List it in every present item. `tunneladdress` keeps the order you send. `keepalive` takes 1 to 65535. Leave it out for none. The API returns the pre-shared key and the peer private key OPNsense keeps for its configuration generator. The diff and the return values mask both. The module finds a peer by its name, so keep names unique. In the examples, replace `EXAMPLE_PEER_PUBKEY` with the peer's public key and `SERVER_UUID` with the `uuid` the example in the WireGuard server section returns.
 
@@ -113,7 +112,6 @@ Read from `clients.client` in [`Client.xml`](https://github.com/opnsense/core/bl
 | Privileges | `page-wireguard-config` ("VPN: WireGuard: Configuration", `api/wireguard/server/*`) |
 | Minimum OPNsense | - |
 | Plugin | - |
-| Stage | v0 |
 
 Create the key pair with `wireguard/server/key_pair` and send `privkey` and `pubkey`. OPNsense does not derive the public key. Attach peers through the peer's `servers`, never through `peers`. OPNsense numbers servers itself (`instance`, interface `wgN`). WireGuard runs only after `wireguard/general` `enabled` is set. The apply answers `ok` even when the configuration fails. The API returns the private key. The diff and the return values mask it. The module finds a server by its name, so keep names unique. In the examples, replace `EXAMPLE_SERVER_PRIVKEY` and `EXAMPLE_SERVER_PUBKEY` with a generated key pair.
 

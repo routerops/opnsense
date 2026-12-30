@@ -20,7 +20,6 @@
 | Privileges | `page-system-usermanager` ("System: Access: Management", `api/auth/user/*`) |
 | Minimum OPNsense | - |
 | Plugin | - |
-| Stage | v0 |
 
 The API never returns `password`, so the module sets it when it creates the user. Rotate it with `update_write_only: always`. Every update sends `name`, because OPNsense syncs the system account only when the name is in the request. Never send `uid` or `apikeys`. `group_memberships` takes group GIDs. Never use `purge`. The list holds `root` and the API user, OPNsense refuses to delete them, and `purge` stops with an error there after deleting any user the search lists before them. The API returns the OTP seed.
 

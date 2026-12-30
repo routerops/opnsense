@@ -29,7 +29,6 @@
 | Privileges | {% for p in e['privileges'] %}`{{ p['name'] }}` ("{{ p['title'] }}", `{{ p['pattern'] }}`){{ ', ' if not loop.last }}{% endfor %} |
 | Minimum OPNsense | {{ e.get('min_version', '-') }} |
 | Plugin | {{ codes([e['plugin']] if e.get('plugin') else []) }} |
-| Stage | {{ e['stage'] }} |
 {% if e.get('note') %}
 
 {{ e['note'] }}

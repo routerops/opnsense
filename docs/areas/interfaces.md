@@ -20,7 +20,6 @@
 | Privileges | `page-interfaces-assignnetworkports` ("Interfaces: Assign network ports", `api/interfaces/assignment/*`) |
 | Minimum OPNsense | 26.7.6 |
 | Plugin | - |
-| Stage | v0 |
 
 Items are keyed by the interface name (`opt1`). The outcome `uuid` is that name, which a virtual IP takes as `interface`. The apply runs `interface apply` for every pending interface change, including ones made in the GUI, and can cut the management connection when it touches the interface you connect through. Set `lock: false`, or OPNsense refuses the delete. Deleting an assignment also deletes its firewall and NAT rules but leaves its virtual IPs behind, so delete those first. `type6: ""` means no IPv6. The examples assign the VLAN from the VLAN example, which must exist first.
 
@@ -146,7 +145,6 @@ Read from `interface` in [`NetworkInterface.xml`](https://github.com/opnsense/co
 | Privileges | `page-firewall-virtualipaddress-edit` ("Interfaces: Virtual IPs: Settings", `api/interfaces/vip_settings/*`) |
 | Minimum OPNsense | - |
 | Plugin | - |
-| Stage | v0 |
 
 Send the address as `network`. OPNsense reads and returns it in that form, not as `subnet` and `subnet_bits`. The module finds a virtual IP by its description, so keep descriptions unique. The API returns a CARP `password` in clear, so name it in `secret_fields`.
 
@@ -230,7 +228,6 @@ Read from `vip` in [`Vip.xml`](https://github.com/opnsense/core/blob/26.7.11/src
 | Privileges | `page-interfaces-vlan-edit` ("Interfaces: VLAN", `api/interfaces/vlan_settings/*`) |
 | Minimum OPNsense | - |
 | Plugin | - |
-| Stage | v0 |
 
 Set `vlanif` (`vlan0.<tag>`) so you know the device name before you assign the VLAN. OPNsense refuses to delete a VLAN that is assigned as an interface.
 

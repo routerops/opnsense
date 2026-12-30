@@ -85,10 +85,6 @@
         type: str
       note:
         type: str
-      stage:
-        type: str
-        required: true
-        choices: [v0, 0.x, v1]
       model:
         type: dict
         required: true

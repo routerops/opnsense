@@ -19,7 +19,6 @@
 | Privileges | `page-services-nodeexporter` ("Services: Prometheus Exporter", `api/nodeexporter/*`) |
 | Minimum OPNsense | - |
 | Plugin | `os-node_exporter` |
-| Stage | v0 |
 
 ### Fields
 

@@ -20,7 +20,6 @@
 | Privileges | `page-openvpn-csc` ("VPN: OpenVPN: Client Specific Override", `api/openvpn/client_overwrites/*`) |
 | Minimum OPNsense | - |
 | Plugin | - |
-| Stage | v0 |
 
 OpenVPN reads the overrides when a client connects, so there is nothing to apply. An empty `servers` applies the override to every server. Otherwise list instance uuids. The module finds an override by its common name, so keep common names unique.
 
@@ -111,7 +110,6 @@ Read from `Overwrites.Overwrite` in [`OpenVPN.xml`](https://github.com/opnsense/
 | Privileges | `page-openvpn-instances` ("VPN: OpenVPN: Instances", `api/openvpn/instances/*`), `page-status-openvpn` ("Status: OpenVPN", `api/openvpn/service/*`) |
 | Minimum OPNsense | - |
 | Plugin | - |
-| Stage | v0 |
 
 `cert` and `ca` take a `refid` from the Trust areas. `tls_key` takes the uuid of a static key. OPNsense numbers instances itself, but only when `vpnid` arrives empty, so send `vpnid: ""` in `write_only`. The apply needs the privilege "Status: OpenVPN" and starts, restarts or stops every changed instance. The module finds an instance by its description, so keep descriptions unique. In the examples, replace `CERT_REFID` with the `refid` the example in the Certificate section returns.
 
@@ -257,7 +255,6 @@ Read from `Instances.Instance` in [`OpenVPN.xml`](https://github.com/opnsense/co
 | Privileges | `page-openvpn-instances` ("VPN: OpenVPN: Instances", `api/openvpn/instances/*`), `page-status-openvpn` ("Status: OpenVPN", `api/openvpn/service/*`) |
 | Minimum OPNsense | - |
 | Plugin | - |
-| Stage | v0 |
 
 Generate `key` with `openvpn/instances/gen_key/tls-crypt`, or `tls-auth` and `tls-crypt-v2-server` to match `mode`. OPNsense deletes a key even while an instance uses it as `tls_key`. The API returns the key. The diff and the return values mask it. The module finds a key by its description, so keep descriptions unique. In the examples, replace `EXAMPLE_STATIC_KEY` with a generated key.
 
