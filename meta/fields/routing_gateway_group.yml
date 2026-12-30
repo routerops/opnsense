@@ -1,0 +1,67 @@
+# SPDX-FileCopyrightText: routerops.opnsense contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Generated from the OPNsense model XML by make fields; do not edit.
+---
+fields:
+  - name: "name"
+    type: "TextField"
+    required: true
+    multiple: false
+    volatile: false
+    options: []
+  - name: "item2"
+    type: "JsonKeyValueStoreField"
+    required: false
+    multiple: true
+    volatile: false
+    options: []
+  - name: "item3"
+    type: "JsonKeyValueStoreField"
+    required: false
+    multiple: true
+    volatile: false
+    options: []
+  - name: "item4"
+    type: "JsonKeyValueStoreField"
+    required: false
+    multiple: true
+    volatile: false
+    options: []
+  - name: "item5"
+    type: "JsonKeyValueStoreField"
+    required: false
+    multiple: true
+    volatile: false
+    options: []
+  - name: "item"
+    type: "GatewayGroupItemField"
+    required: false
+    multiple: true
+    volatile: false
+    options: []
+  - name: "trigger"
+    type: "OptionField"
+    required: true
+    default: "down"
+    multiple: false
+    volatile: false
+    options:
+      - "down"
+      - "downloss"
+      - "downlatency"
+      - "downlosslatency"
+  - name: "poolopts"
+    type: "OptionField"
+    required: false
+    multiple: false
+    volatile: false
+    options:
+      - ""
+      - "round-robin"
+      - "round-robin sticky-address"
+  - name: "descr"
+    type: "DescriptionField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []

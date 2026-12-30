@@ -40,3 +40,45 @@ opnsense_areas:
           - fields:
               name: RT_EXAMPLE_GW
             state: absent
+
+  routing_gateway_group:
+    area: routing
+    title: Gateway group
+    module: item
+    path: routing/group_settings
+    key: gateway_group
+    lookup: [name]
+    actions:
+      search: search
+      get: get
+      add: add
+      set: set
+      del: del
+    apply: routing/group_settings/reconfigure
+    model:
+      file: Routing/GatewayGroups.xml
+      node: gateway_group
+    privileges:
+      - name: page-system-gatewaygroups
+        title: "System: Gateway Groups"
+        pattern: api/routing/group_settings/*
+        acl: Core
+    note: >-
+      `item` lists the tier 1 gateways, `item2` to `item5` those of tiers 2 to 5.
+      At least one tier needs a gateway, and the gateways must exist.
+      OPNsense offers a new gateway only a few seconds after its apply and rejects the group until then, so retry the task.
+      Remove a group before its gateways.
+    examples:
+      - name: Add a gateway group with a failover gateway
+        items:
+          - fields:
+              name: RT_EXAMPLE_GROUP
+              item: [RT_EXAMPLE_GW]
+              item2: [RT_EXAMPLE_GW_TWO]
+              trigger: down
+              descr: routerops example
+      - name: Remove a gateway group
+        items:
+          - fields:
+              name: RT_EXAMPLE_GROUP
+            state: absent

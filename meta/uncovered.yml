@@ -80,7 +80,6 @@ opnsense_uncovered:
   quagga/rip: planned for 1.0.0
   quagga/static: planned for 1.0.0
   radvd/settings: planned for 1.0.0
-  routing/group_settings: planned for 1.0.0
   syslog/settings set: planned for 1.0.0, local log retention
   trafficshaper/settings: planned for 1.0.0
   trust/crl: does not fit item, there is no add action and set takes the refid of a CA
