@@ -151,3 +151,10 @@ def require_ok(response):
     answer = response["status"] if "status" in response else response.get("result")
     if str(answer if answer is not None else "").strip().lower() != "ok":
         raise OPNsenseError("action failed: %s %s" % (answer, response.get("status_msg", "")))
+
+
+def not_applied(apply):
+    """Tell in a message that saved changes are not applied yet, and how to apply them when the task has an apply path."""
+    if not apply:
+        return "not applied"
+    return "not applied; a rerun applies them only together with another change, so fix the cause and POST to /api/%s yourself" % apply

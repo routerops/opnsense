@@ -1,0 +1,3 @@
+---
+minor_changes:
+  - item, settings - when a change was saved but not applied, the error message names the apply path to call, because a rerun does not apply the change.

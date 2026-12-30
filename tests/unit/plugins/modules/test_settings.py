@@ -197,6 +197,7 @@ def test_settings_apply_failure_reports_saved(run_module):
     assert result["failed"] is True
     assert result["changed"] is True
     assert "saved but not applied" in result["msg"]
+    assert "POST to /api/nodeexporter/service/reconfigure yourself" in result["msg"]
 
 
 def run_capturing_params(monkeypatch, capsys, module_args):

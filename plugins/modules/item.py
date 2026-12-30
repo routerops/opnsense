@@ -84,6 +84,8 @@ options:
     description:
       - Action path below C(/api/) that applies the configuration after a write, for example C(firewall/alias/reconfigure).
       - Omit it to skip applying.
+      - The module calls it only after it wrote something. After a failed apply, a rerun finds no difference and does not apply.
+        Fix the cause and call the action yourself, for example with M(ansible.builtin.uri).
     type: str
   purge:
     description:
@@ -397,6 +399,7 @@ from ansible.module_utils.basic import AnsibleModule
 
 from ansible_collections.routerops.opnsense.plugins.module_utils._client import (
     OPNsenseError,
+    not_applied,
     require_deleted,
     require_ok,
     require_saved,
@@ -474,11 +477,15 @@ class Run:
         self.before = {}
         self.after = {}
 
+    def saved_note(self):
+        """Return the part of a failure message that names the items already saved, empty when there are none."""
+        if not self.saved:
+            return ""
+        return "; already saved but %s. Saved: %s" % (not_applied(self.module.params["apply"]), "; ".join(self.saved))
+
     def fail(self, msg):
         """Fail the task with a message that names the items already saved, and report changed when there are any."""
-        if self.saved:
-            msg += "; already saved but not applied: %s" % "; ".join(self.saved)
-        self.module.fail_json(msg=msg, changed=bool(self.saved))
+        self.module.fail_json(msg=msg + self.saved_note(), changed=bool(self.saved))
 
     def sep(self, name):
         """Return the list separator of a field."""
@@ -734,10 +741,7 @@ def main():
     try:
         results = run.run()
     except OPNsenseError as e:
-        msg = e.msg
-        if run.saved:
-            msg += "; already saved but not applied: %s" % "; ".join(run.saved)
-        module.fail_json(msg=msg, validations=e.validations, changed=bool(run.saved))
+        module.fail_json(msg=e.msg + run.saved_note(), validations=e.validations, changed=bool(run.saved))
     module.exit_json(changed=run.wrote, outcomes=results, purged=run.purged, diff=dict(before=run.before, after=run.after))
 
 
