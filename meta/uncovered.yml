@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # API controllers without a catalog entry and why, checked by make coverage-check. "<path> <action>" names one part of a covered controller.
 # "<path> set" stands for settings beside the covered ones. The check cannot tell when those are covered, so remove such a line by hand.
+# opnsense_limits holds the actions of each controller that does not fit. When a release changes them, make coverage-check fails and the decision is due again.
 ---
 opnsense_plugins_tested:
   - os-acme-client
@@ -15,8 +16,8 @@ opnsense_uncovered:
   acmeclient/actions: an automation runs on a certificate renewal, which the isolated test VM cannot do
   acmeclient/settings: automatic renewal contacts a CA, which the isolated test VM cannot do
   auth/group: planned for 1.0.0
-  auth/priv: planned for 1.0.0 if it fits item, its model is in memory and its writes change users and groups
-  auth/user_api_key: planned for 1.0.0 if it fits item, creating a key works only through auth/user/addApiKey
+  auth/priv: does not fit item, its search rows have an id but no uuid, and there is no add or delete action
+  auth/user_api_key: does not fit item, there is no add action and auth/user/addApiKey shows the secret only once
   bind/acl: planned for 1.0.0
   bind/dnsbl: planned for 1.0.0
   bind/domain: planned for 1.0.0
@@ -92,3 +93,13 @@ opnsense_uncovered:
   unbound/settings set: planned for 1.0.0, advanced settings, query forwarding switch, ACL default action and DNS over TLS
   wireguard/client addClientBuilder: adds the same peer as addClient, for the peer generator of the web interface
   wireguard/general: planned for 1.0.0
+opnsense_limits:
+  auth/priv: search, getItem, setItem
+  auth/user_api_key: search, get, set, del
+  captiveportal/template: searchTemplates, delTemplate, getTemplate, saveTemplate
+  core/firmware: >-
+    check, status, changelog, log, license, reboot, poweroff, update, upgrade, cleanup, connection, health, audit, reinstall,
+    syncPlugins, resyncPlugins, install, remove, lock, unlock, running, upgradestatus, details, info, getOptions, set
+  core/snapshots: isSupported, search, get, set, add, del, activate
+  openvpn/export: providers, accounts, templates, validatePresets, storePresets, download
+  trust/crl: search, get, set, del, rawDump, getOcspInfoData

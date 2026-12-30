@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: routerops.opnsense contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Checks that every writable API controller and each of its add actions has a catalog entry or a line in <uncovered>, and that no line is stale.
+# A controller that does not fit also has its actions in opnsense_limits, so a changed controller fails the check.
 # Usage: bash tools/coverage-check.sh <catalog> <uncovered> <core-doc> <plugins-doc>
 # Reads the tables that make api-inventory wrote. Works offline.
 set -euo pipefail
@@ -16,6 +17,7 @@ trap 'rm -r "$tmp"' EXIT
 yq -r '.opnsense_areas[] | [.path, .module, .actions.add // "add_item"] | @tsv' "$catalog" > "$tmp/catalog"
 yq -r '.opnsense_uncovered | to_entries | .[] | [.key, .value] | @tsv' "$uncovered" > "$tmp/uncovered"
 yq -r '.opnsense_plugins_tested[]' "$uncovered" > "$tmp/plugins"
+yq -r '(.opnsense_limits // {}) | to_entries | .[] | [.key, .value] | @tsv' "$uncovered" > "$tmp/limits"
 
 awk -F '\t' '
     function plain(action) { action = tolower(action); gsub(/_/, "", action); return action }
@@ -33,13 +35,15 @@ awk -F '\t' '
     FILENAME == ARGV[2] && $1 == "" { next }
     FILENAME == ARGV[2] { if ($2 == "") fail("\"" $1 "\" has no reason"); reason[$1] = $2; next }
     FILENAME == ARGV[3] { tested[$1] = 1; next }
-    FILENAME == ARGV[4] {
+    FILENAME == ARGV[4] { limit[$1] = $2; next }
+    FILENAME == ARGV[5] {
         if (!inside_table()) next
         split($0, cell, "|")
         path = trim(cell[3])
         base = trim(cell[4])
         rows++
         known[path] = 1
+        actions[path] = trim(cell[5])
         n = split(cell[5], action, ",")
         for (i = 1; i <= n; i++) known[path " " trim(action[i])] = 1
         if (!readonly(base)) known[path " set"] = 1
@@ -69,16 +73,21 @@ awk -F '\t' '
         }
     }
     END {
-        if (rows == 0) fail("no controller table in " ARGV[4])
-        for (package in tested) if (!(package in plugin)) fail(package " is not in " ARGV[5])
+        if (rows == 0) fail("no controller table in " ARGV[5])
+        for (package in tested) if (!(package in plugin)) fail(package " is not in " ARGV[6])
         for (key in reason) {
             if (!(key in known)) fail("\"" key "\" in " ARGV[2] " names no API controller or action")
             else if (key in entry) fail(key " has a catalog entry; remove its line from " ARGV[2] " or name the missing action")
             else if (key in covered) fail(key " has a catalog entry; remove its line from " ARGV[2])
         }
+        for (key in reason) if (reason[key] ~ /^does not fit/ && !(key in limit)) fail(key " does not fit, but its actions are not listed in opnsense_limits")
+        for (key in limit) {
+            if (!(key in reason) || (reason[key] != "" && reason[key] !~ /^does not fit/)) fail("\"" key "\" in opnsense_limits has no line that starts with \"does not fit\"")
+            else if (limit[key] != actions[key]) fail(key " has other actions now: " actions[key] ". Decide again whether it fits, then update opnsense_limits")
+        }
         exit bad
     }
-' "$tmp/catalog" "$tmp/uncovered" "$tmp/plugins" "$core_doc" "$plugins_doc" 2> "$tmp/errors" || {
+' "$tmp/catalog" "$tmp/uncovered" "$tmp/plugins" "$tmp/limits" "$core_doc" "$plugins_doc" 2> "$tmp/errors" || {
     sed "s|$tmp/uncovered|$uncovered|" "$tmp/errors" | sort >&2
     exit 1
 }
