@@ -22,7 +22,7 @@
 | Plugin | - |
 | Stage | v0 |
 
-Gateways OPNsense generates for dynamic interfaces, such as `WAN_DHCP`, carry their name as `uuid` and are not items of this area: `present` and `absent` do not find them, so `present` with such a name sends an add; `state: query` finds them.
+Gateways OPNsense generates for dynamic interfaces, such as `WAN_DHCP`, carry their name as `uuid` and are not items of this area. `present` and `absent` do not find them, so `present` with such a name sends an add. `state: query` finds them.
 
 ### Fields
 

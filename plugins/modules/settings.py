@@ -55,14 +55,14 @@ options:
     description:
       - Values of fields OPNsense accepts but never returns, such as passwords, in the same shape as O(fields).
       - They are not compared, never logged, shown in the diff or returned, and are sent along with any write.
-      - Every name must exist in the C(get) response; OPNsense returns update-only fields as empty strings, so a misspelled name fails the task.
+      - Every name must exist in the C(get) response. OPNsense returns update-only fields as empty strings, so a misspelled name fails the task.
       - A name must not appear in both O(fields) and O(write_only).
     type: dict
     default: {}
   update_write_only:
     description:
       - A settings singleton is never created, so with V(on_create) the write-only values are only sent along when another field in O(fields) changes.
-      - Use V(always) to set a write-only value for the first time or to rotate it; the task then writes and reports changed on every run.
+      - Use V(always) to set a write-only value for the first time or to rotate it. The task then writes and reports changed on every run.
     type: str
     choices: [on_create, always]
     default: on_create
@@ -76,8 +76,8 @@ options:
     type: dict
     default: {}
 notes:
-  - Success is the API's C(result) of C(saved), never the HTTP status; a failed write shows the C(validations) returned by OPNsense.
-  - Descriptions reject C(-); interface C(type6) must be C(none), not an empty string; numeric fields where C(0) is rejected take V(null) to unset.
+  - Success is the API's C(result) of C(saved), never the HTTP status. A failed write shows the C(validations) returned by OPNsense.
+  - Descriptions reject C(-). Numeric fields where C(0) is rejected take V(null) to unset.
   - Settings configured through legacy PHP pages (system general settings, NTP, PPPoE) have no MVC API and cannot be managed.
 """
 
@@ -157,7 +157,7 @@ EXAMPLES = r"""
 
 RETURN = r"""
 settings:
-  description: The named fields as read before any write, normalised; write-only fields are left out.
+  description: The named fields as read before any write, normalised. Write-only fields are left out.
   returned: success
   type: dict
   sample: {"enabled": false, "listenport": 9100}

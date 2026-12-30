@@ -22,7 +22,7 @@
 | Plugin | - |
 | Stage | v0 |
 
-The gateway a route names must exist before the route; OPNsense caches its gateway list for 20 seconds, so a route sent right after a new gateway can fail validation.
+The gateway a route names must exist before the route. OPNsense caches its gateway list for 20 seconds, so a route sent right after a new gateway can fail validation.
 
 ### Fields
 

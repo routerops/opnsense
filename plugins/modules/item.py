@@ -18,7 +18,7 @@ author:
 attributes:
   check_mode:
     support: full
-    description: Reads the live items and reports what would change without writing; an item that does not exist yet is reported as added.
+    description: Reads the live items and reports what would change without writing. An item that does not exist yet is reported as added.
   diff_mode:
     support: full
     description: Shows the changed fields per item before and after. Field values are printed, so personal data such as hostnames or MAC addresses can appear.
@@ -39,7 +39,7 @@ options:
   items:
     description:
       - The wanted items. Lookup values must be unique among them.
-      - A reference to another item is that item's UUID, taken from an earlier task's return value; the module does not resolve references.
+      - A reference to another item is that item's UUID, taken from an earlier task's return value. The module does not resolve references.
     type: list
     elements: dict
     required: true
@@ -53,13 +53,13 @@ options:
       write_only:
         description:
           - Values of fields OPNsense accepts but never returns, such as passwords or keys, in the same shape as O(items[].fields).
-          - They are not compared, never logged, shown in the diff or returned, and are sent when the item is added.
+          - They are not compared, never logged, shown in the diff or returned. O(update_write_only) sets when they are sent.
         type: dict
         default: {}
       state:
         description:
           - Whether the item exists.
-          - V(query) only looks the item up and never writes; its outcome reports C(queried), with C(uuid) null when no item matches.
+          - V(query) only looks the item up and never writes. Its outcome reports C(queried), with C(uuid) null when no item matches.
           - V(query) also matches search rows whose C(uuid) is not a UUID, such as the built-in alias C(bogons).
           - O(return_fields) fails on such a row when OPNsense cannot read it.
           - A queried item counts as listed for O(purge).
@@ -68,7 +68,7 @@ options:
         default: present
   lookup:
     description:
-      - Fields that identify an item; several fields form a composite key. Each must be in every item's O(items[].fields).
+      - Fields that identify an item. Several fields form a composite key. Each must be in every item's O(items[].fields).
       - A lookup value that matches more than one existing item fails the task.
     type: list
     elements: str
@@ -77,7 +77,7 @@ options:
     description:
       - Action names that differ from the defaults, by role. Roles are C(search), C(get), C(add), C(set) and C(del).
       - The defaults are C(search_item), C(get_item), C(add_item), C(set_item) and C(del_item).
-      - Most areas need this; Dnsmasq hosts, for example, use C(searchHost), C(getHost), C(addHost), C(setHost) and C(delHost).
+      - Most areas need this. Dnsmasq hosts, for example, use C(searchHost), C(getHost), C(addHost), C(setHost) and C(delHost).
     type: dict
     default: {}
   apply:
@@ -88,12 +88,12 @@ options:
   purge:
     description:
       - Delete every item the search returns that no listed item matches, after handling the listed items.
-      - Some areas list items the caller did not create; the firewall alias search lists the built-in aliases, so O(purge) is unusable there.
+      - Some areas list items the caller did not create. The firewall alias search lists the built-in aliases, so O(purge) is unusable there.
       - Search rows whose C(uuid) is not a UUID, such as automatic filter rules or generated gateways, are not MVC items.
       - O(purge) and the lookup for V(present) and V(absent) ignore them.
-      - Run it in check mode first; RV(purged) lists what would be deleted.
+      - Run it in check mode first. RV(purged) lists what would be deleted.
       - O(purge) cannot be combined with O(id_format=name).
-      - A row OPNsense answers C(not found) for, such as a built-in entry, counts as already gone; check mode lists it in RV(purged).
+      - A row OPNsense answers C(not found) for, such as a built-in entry, counts as already gone. Check mode lists it in RV(purged).
     type: bool
     default: false
   id_format:
@@ -107,8 +107,8 @@ options:
     version_added: "0.1.0"
   update_write_only:
     description:
-      - With V(on_create), write-only values are sent only when an item is added.
-      - With V(always), they are also sent to every matched item, which then reports changed on every run.
+      - With V(on_create), write-only values are sent when an item is added, and along with an update when another field of the item changes.
+      - With V(always), they are sent to every matched item, which then reports changed on every run.
     type: str
     choices: [on_create, always]
     default: on_create
@@ -116,14 +116,14 @@ options:
     description:
       - Fields whose current values each outcome returns under C(fields).
       - For example the C(refid) of a certificate authority that an OpenVPN instance refers to.
-      - Every name must be a single field of the item; name a nested field with dots, such as C(source.network).
+      - Every name must be a single field of the item. Name a nested field with dots, such as C(source.network).
     type: list
     elements: str
     default: []
     version_added: "0.1.0"
   always_send:
     description:
-      - Fields sent with their wanted values on every update of an item, next to the changed fields; they never cause a write on their own.
+      - Fields sent with their wanted values on every update of an item, next to the changed fields. They never cause a write on their own.
       - For controllers that read a sibling field from the request on every set, such as the Dnsmasq DHCP option C(type).
       - Every present item must list these fields in O(items[].fields).
     type: list
@@ -138,15 +138,15 @@ options:
   separators:
     description:
       - Separator per list field when it is not a comma, for example a newline for alias C(content).
-      - Applies to every item; a name no item uses is ignored, so the option can come from C(module_defaults).
+      - Applies to every item. A name no item uses is ignored, so the option can come from C(module_defaults).
     type: dict
     default: {}
 notes:
-  - Success is the API's C(result) of C(saved) or C(deleted), never the HTTP status; a failed write shows the C(validations) returned by OPNsense.
-  - The module never reorders items; set C(sequence) where order matters, such as filter rules and NAT.
-  - Descriptions reject C(-); interface C(type6) takes an empty string, not C(none), for no IPv6; numeric fields where C(0) is rejected take V(null) to unset.
-  - A C(set) action the controller does not define answers C(saved) and changes nothing; override the action name in O(actions).
-  - Interface assignment items are keyed by the interface name, not a UUID; set O(id_format=name).
+  - Success is the API's C(result) of C(saved) or C(deleted), never the HTTP status. A failed write shows the C(validations) returned by OPNsense.
+  - The module never reorders items. Set C(sequence) where order matters, such as filter rules and NAT.
+  - Descriptions reject C(-). Interface C(type6) takes an empty string, not C(none), for no IPv6. Numeric fields where C(0) is rejected take V(null) to unset.
+  - A C(set) action the controller does not define answers C(saved) and changes nothing. Override the action name in O(actions).
+  - Interface assignment items are keyed by the interface name, not a UUID. Set O(id_format=name).
 """
 
 # BEGIN EXAMPLES: generated from meta/areas.yml by make docs
@@ -1930,7 +1930,7 @@ outcomes:
   elements: dict
   contains:
     uuid:
-      description: The item's identifier; null for an item added in check mode or absent and not found.
+      description: The item's identifier. It is null for an item added in check mode or absent and not found.
       type: str
     lookup:
       description: The item's lookup fields as given.
@@ -2062,7 +2062,7 @@ class Run:
         return ",".join("%s=%s" % (name, to_api(values[name], self.sep(name))) for name in self.lookup)
 
     def matches(self, current, wanted):
-        """Tell whether stored values match wanted ones; values that cannot be compared do not match."""
+        """Tell whether stored values match wanted ones. Values that cannot be compared do not match."""
         try:
             return not field_diff(current, wanted, self.ordered, self.separators)
         except ValueError:
@@ -2073,7 +2073,7 @@ class Run:
         return nest(self.key, nest_fields({name: to_api(v, self.sep(name)) for name, v in values.items()}))
 
     def section(self, response, uuid=None):
-        """Return the item part of a get response; fail when it is missing."""
+        """Return the item part of a get response, or fail when it is missing."""
         try:
             return get_path(response, self.key)
         except KeyError:
@@ -2147,7 +2147,7 @@ class Run:
                 self.fail("lookup field '%s' not in the search results of '%s'" % (name, self.path))
 
     def find(self, rows, entry):
-        """Return the one search row matching an item's lookup values, None for no match; fail on several."""
+        """Return the one search row matching an item's lookup values, None for no match, and fail on several."""
         wanted = self.wanted_lookup(entry)
         found = []
         for row in rows:
@@ -2175,7 +2175,7 @@ class Run:
         return mask_secrets(values, self.secrets)
 
     def update(self, entry, uuid, label, changes):
-        """Write the changed fields and write-only values of a matched item; return its action."""
+        """Write the changed fields and write-only values of a matched item and return its action."""
         write_only = flatten(entry["write_only"])
         if not changes and not (write_only and self.module.params["update_write_only"] == "always"):
             return "unchanged"
@@ -2194,7 +2194,7 @@ class Run:
         return "updated"
 
     def add(self, entry, label):
-        """Add an item with all its fields and write-only values; return its UUID (None in check mode)."""
+        """Add an item with all its fields and write-only values and return its UUID (None in check mode)."""
         values = flatten(entry["fields"])
         values.update(flatten(entry["write_only"]))
         uuid = None
@@ -2208,7 +2208,7 @@ class Run:
         return uuid
 
     def delete(self, uuid, label, lookup):
-        """Delete an item; return False when OPNsense answered 'not found'."""
+        """Delete an item. Return False when OPNsense answered 'not found'."""
         if not self.module.check_mode:
             response = self.client.post("%s/%s/%s" % (self.path, self.actions["del"], uuid))
             require_deleted(response)

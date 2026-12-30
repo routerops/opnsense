@@ -517,7 +517,7 @@ Read from `onetoone.rule` in [`Filter.xml`](https://github.com/opnsense/core/blo
 | Plugin | - |
 | Stage | v0 |
 
-OPNsense lists source NAT rules only in the outbound NAT mode `hybrid` or `advanced` (default `automatic`); set the mode with the outbound NAT mode entry first, or every run adds a duplicate rule and `absent` finds nothing.
+OPNsense lists source NAT rules only in the outbound NAT mode `hybrid` or `advanced` (default `automatic`). Set the mode with the outbound NAT mode entry first, or every run adds a duplicate rule and `absent` finds nothing.
 
 ### Fields
 

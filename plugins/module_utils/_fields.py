@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: routerops.opnsense contributors
 # SPDX-License-Identifier: BSD-2-Clause
-# Internal to routerops.opnsense, not a public API; it may change in any release.
+# Internal to routerops.opnsense, not a public API. It may change in any release.
 # Normalisation, comparison and conversion of OPNsense field values.
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ def _is_option_map(value):
 
 
 def _as_option_map(read):
-    """Return an option list as an option map keyed by position; PHP sends an option map with keys 0..n as a JSON list."""
+    """Return an option list as an option map keyed by position. PHP sends an option map with keys 0..n as a JSON list."""
     if isinstance(read, list) and read and all(isinstance(v, dict) and "selected" in v for v in read):
         return {str(i): v for i, v in enumerate(read)}
     return read
@@ -86,7 +86,7 @@ def _comparable(wanted, ordered):
 
 
 def field_diff(current, wanted, ordered_fields=(), separators=None, _prefix="", secrets=()):
-    """Return {field: (before, after)} for every wanted field whose read value differs; raise KeyError for an unknown field.
+    """Return {field: (before, after)} for every wanted field whose read value differs, or raise KeyError for an unknown field.
 
     A ValueError for a field named in secrets leaves both values out of its message.
     """
@@ -124,7 +124,7 @@ def nest_fields(flat):
 
 
 def flatten(wanted, prefix=""):
-    """Turn nested dicts into dotted field names; the inverse of nest_fields."""
+    """Turn nested dicts into dotted field names, the inverse of nest_fields."""
     flat = {}
     for name, value in wanted.items():
         if isinstance(value, dict):

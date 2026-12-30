@@ -249,6 +249,13 @@ def test_write_only_sent_on_add_only(run_module):
     ]
 
 
+def test_write_only_sent_with_other_change(run_module):
+    client = fake()
+    entry = {"fields": {"name": "web", "description": "changed"}, "write_only": {"password": "s"}}
+    run_module(item, args(entry), client)
+    assert posts(client)[0] == ("POST", "firewall/alias/set_item/" + U1, {"alias": {"description": "changed", "password": "s"}})
+
+
 def test_write_only_always_forces_set(run_module):
     client = fake()
     entry = {"fields": {"name": "web"}, "write_only": {"password": "s"}}

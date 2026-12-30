@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: routerops.opnsense contributors
 # SPDX-License-Identifier: BSD-2-Clause
-# Internal to routerops.opnsense, not a public API; it may change in any release.
+# Internal to routerops.opnsense, not a public API. It may change in any release.
 # JSON client for the OPNsense API and checks of its write, delete and action results.
 
 from __future__ import annotations
@@ -38,7 +38,7 @@ class OPNsenseClient:
         self.timeout = timeout
 
     def get(self, path):
-        """GET a path below /api/ and return the decoded JSON; retry connection errors and HTTP 5xx."""
+        """GET a path below /api/ and return the decoded JSON, retrying connection errors and HTTP 5xx."""
         for attempt in range(1, GET_ATTEMPTS + 1):
             try:
                 return self._request("GET", path)
@@ -48,7 +48,7 @@ class OPNsenseClient:
             time.sleep(RETRY_DELAY)
 
     def post(self, path, payload=None):
-        """POST a JSON payload (an empty object by default) to a path below /api/; never retried."""
+        """POST a JSON payload (an empty object by default) to a path below /api/. It is never retried."""
         return self._request("POST", path, payload if payload is not None else {})
 
     @staticmethod

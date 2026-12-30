@@ -251,8 +251,8 @@ opnsense_areas:
         acl: Firewall
     stage: v0
     note: >-
-      OPNsense lists source NAT rules only in the outbound NAT mode `hybrid` or `advanced` (default `automatic`);
-      set the mode with the outbound NAT mode entry first, or every run adds a duplicate rule and `absent` finds nothing.
+      OPNsense lists source NAT rules only in the outbound NAT mode `hybrid` or `advanced` (default `automatic`).
+      Set the mode with the outbound NAT mode entry first, or every run adds a duplicate rule and `absent` finds nothing.
     examples:
       - name: Translate a LAN subnet on WAN
         items:
@@ -304,7 +304,7 @@ opnsense_areas:
         acl: Interfaces
     stage: v0
     note: >-
-      Set `vlanif` (`vlan0.<tag>`) so the device name is known before the VLAN is assigned;
+      Set `vlanif` (`vlan0.<tag>`) so you know the device name before you assign the VLAN.
       OPNsense refuses to delete a VLAN that is assigned as an interface.
     examples:
       - name: Add a VLAN on the LAN port
@@ -340,9 +340,9 @@ opnsense_areas:
         acl: Interfaces
     stage: v0
     note: >-
-      Send the address as `network`; OPNsense reads and returns it in that form, not as `subnet` and `subnet_bits`.
-      Descriptions identify a virtual IP; keep them unique.
-      A CARP `password` is returned in clear, so name it in `secret_fields`.
+      Send the address as `network`. OPNsense reads and returns it in that form, not as `subnet` and `subnet_bits`.
+      The module finds a virtual IP by its description, so keep descriptions unique.
+      The API returns a CARP `password` in clear, so name it in `secret_fields`.
     examples:
       - name: Add an IP alias on LAN
         items:
@@ -376,11 +376,11 @@ opnsense_areas:
     min_version: "26.7.6"
     stage: v0
     note: >-
-      Items are keyed by the interface name (`opt1`); the outcome `uuid` is that name, which a virtual IP takes as `interface`.
+      Items are keyed by the interface name (`opt1`). The outcome `uuid` is that name, which a virtual IP takes as `interface`.
       The apply runs `interface apply` for every pending interface change, including ones made in the GUI,
       and can cut the management connection when it touches the interface you connect through.
       Set `lock: false`, or OPNsense refuses the delete.
-      A deleted assignment takes its firewall and NAT rules with it and leaves its virtual IPs behind; delete those first.
+      Deleting an assignment also deletes its firewall and NAT rules but leaves its virtual IPs behind, so delete those first.
       `type6: ""` means no IPv6.
       The examples assign the VLAN from the VLAN example, which must exist first.
     examples:
@@ -447,7 +447,7 @@ opnsense_areas:
         acl: Core
     stage: v0
     note: >-
-      The gateway a route names must exist before the route; OPNsense caches its gateway list for 20 seconds,
+      The gateway a route names must exist before the route. OPNsense caches its gateway list for 20 seconds,
       so a route sent right after a new gateway can fail validation.
     examples:
       - name: Route a remote network through a LAN gateway
@@ -497,8 +497,8 @@ opnsense_areas:
         acl: Core
     stage: v0
     note: >-
-      Gateways OPNsense generates for dynamic interfaces, such as `WAN_DHCP`, carry their name as `uuid` and are not items of this area:
-      `present` and `absent` do not find them, so `present` with such a name sends an add; `state: query` finds them.
+      Gateways OPNsense generates for dynamic interfaces, such as `WAN_DHCP`, carry their name as `uuid` and are not items of this area.
+      `present` and `absent` do not find them, so `present` with such a name sends an add. `state: query` finds them.
     examples:
       - name: Add a LAN gateway
         items:
@@ -530,7 +530,7 @@ opnsense_areas:
     stage: v0
     note: >-
       Every apply restarts Unbound, so DNS stops answering for a moment.
-      A save that changes `enabled` or `port` fails while another service uses the port.
+      Saving a change to `enabled` or `port` fails while another service uses the port.
     examples:
       - name: Enable TXT records for host overrides
         fields:
@@ -559,7 +559,7 @@ opnsense_areas:
         acl: Unbound
     stage: v0
     note: >-
-      Do not send `aliases`: OPNsense adds and deletes alias items from it; manage them with the host alias area.
+      Do not send `aliases`, because OPNsense adds and deletes alias items from it. Manage aliases with the host alias area.
       The lookup includes `rr`, so an A and an AAAA record for one name are two items.
       Deleting a host override also deletes its aliases.
       Every apply restarts Unbound.
@@ -603,9 +603,9 @@ opnsense_areas:
         acl: Unbound
     stage: v0
     note: >-
-      `host` is the uuid of a host override; register it from the host override's outcome.
+      `host` is the uuid of a host override. Register it from the host override's outcome.
       The lookup includes `domain`, because an alias may set only a domain.
-      Send `domain: ""` to take the host's domain; the lookup needs the field.
+      Send `domain: ""` to take the host's domain. The lookup needs the field.
       In the examples, replace `HOST_OVERRIDE_UUID` with the `uuid` the example in the Host override section returns.
     examples:
       - name: Add an alias for the example host
@@ -646,7 +646,7 @@ opnsense_areas:
         acl: Unbound
     stage: v0
     note: >-
-      Forward and DNS over TLS items share one list; the action name sets `type` and overwrites a sent one, so never send it, or every run shows a change.
+      Forward and DNS over TLS items share one list. The action name sets `type` and overwrites a sent one, so never send it, or every run shows a change.
       An empty `domain` forwards every query.
       Every apply restarts Unbound.
     examples:
@@ -686,7 +686,7 @@ opnsense_areas:
         acl: Unbound
     stage: v0
     note: >-
-      Names are not unique; keep them unique, the lookup takes the name.
+      OPNsense allows duplicate names, but the module finds an ACL by its name, so keep names unique.
       Every apply restarts Unbound.
     examples:
       - name: Allow a network
@@ -719,7 +719,7 @@ opnsense_areas:
     stage: v0
     note: >-
       Kea serves DHCP only with `enabled: true` and at least one entry in `interfaces`.
-      A save rewrites the router, DNS and NTP options of every subnet that collects them automatically and lies on an interface.
+      Saving rewrites the router, DNS and NTP options of every subnet that collects them automatically and lies on an interface.
     examples:
       - name: Set the default lease time
         fields:
@@ -791,11 +791,11 @@ opnsense_areas:
         acl: Kea
     stage: v0
     note: >-
-      `subnet` is the uuid of a subnet; register it from the subnet's outcome.
+      `subnet` is the uuid of a subnet. Register it from the subnet's outcome.
       Reservations hold MAC addresses and host names, which can be personal data, and `--diff` prints them.
-      OPNsense stores `hw_address` as sent but checks it for duplicates regardless of case, so send it in the same case on every run;
-      a run in another case fails with "Duplicate entry exists."
-      A reservation sets either `hw_address` or `client_id`; send the other one as `""`, because the lookup needs both.
+      OPNsense stores `hw_address` as sent but checks it for duplicates regardless of case, so send it in the same case on every run.
+      A run in another case fails with "Duplicate entry exists."
+      A reservation sets either `hw_address` or `client_id`. Send the other one as `""`, because the lookup needs both.
       In the examples, replace `SUBNET_UUID` with the `uuid` the subnet example returns.
     examples:
       - name: Reserve an address
@@ -830,7 +830,7 @@ opnsense_areas:
         acl: Dnsmasq
     stage: v0
     note: >-
-      Unbound holds port 53, and OPNsense runs Dnsmasq on port 53053 by default; a save that moves Dnsmasq onto a port another DNS service uses fails.
+      Unbound holds port 53, and OPNsense runs Dnsmasq on port 53053 by default. Moving Dnsmasq onto a port another DNS service uses fails on save.
       Send `port: 0` to run Dnsmasq for DHCP only.
       Every apply also reloads the firewall rules.
     examples:
@@ -862,9 +862,9 @@ opnsense_areas:
         acl: Dnsmasq
     stage: v0
     note: >-
-      The lookup includes `ip` and `ipset`, so one domain can go to several servers or feed several aliases; send the unused one as `""`.
-      With `ip` and `ipset` empty, Dnsmasq answers the domain from its hosts and leases only and never forwards it;
-      with only `ipset` set, the domain is forwarded as usual and its addresses go into the alias.
+      The lookup includes `ip` and `ipset`, so one domain can go to several servers or feed several aliases. Send the unused one as `""`.
+      With `ip` and `ipset` empty, Dnsmasq answers the domain from its hosts and leases only and never forwards it.
+      With only `ipset` set, Dnsmasq forwards the domain as usual and adds its addresses to the alias.
       `!` is stored as empty and shows a change on every run.
       Every apply also reloads the firewall rules.
     examples:
@@ -908,8 +908,8 @@ opnsense_areas:
     note: >-
       A range serves DHCP once Dnsmasq is enabled, which it is by default, and listens on the range's interface, by default only `lan`.
       With `dhcp.default_fw_rules` on, the firewall opens DHCP on the listen interfaces, or on every range interface when Dnsmasq listens on all.
-      The lookup leaves out `constructor`, so two IPv6 ranges built from interfaces with the same `interface` and `start_addr` collide;
-      give them distinct start addresses.
+      The lookup leaves out `constructor`, so two IPv6 ranges built from interfaces with the same `interface` and `start_addr` collide.
+      Give them distinct start addresses.
       Every apply also reloads the firewall rules.
     examples:
       - name: Add a DHCP range on LAN
@@ -951,9 +951,9 @@ opnsense_areas:
     stage: v0
     note: >-
       OPNsense clears the fields that do not fit `type` on a write that sends it, as the GUI always does, so the module sends `type` on every update.
-      `type: set` clears `set_tag`, and `type: match` clears `tag`, `interface` and `force`; send only the fields that fit, or every run shows a change.
+      `type: set` clears `set_tag`, and `type: match` clears `tag`, `interface` and `force`. Send only the fields that fit, or every run shows a change.
       `option` takes the DHCP option number (`6` is dns-server).
-      Descriptions identify an option; keep them unique.
+      The module finds an option by its description, so keep descriptions unique.
       Options made in the GUI often have no description, and two of those collide, so give each one a description before managing it here.
     examples:
       - name: Hand out the LAN DNS server
@@ -996,11 +996,11 @@ opnsense_areas:
     note: >-
       The fields that create the CA (`action`, `commonname`, the key and lifetime settings) are not stored,
       so they go in `write_only` and are sent only when the CA is added.
-      OPNsense applies a CA as soon as it is saved; there is nothing to apply.
+      OPNsense applies a CA as soon as it is saved, so there is nothing to apply.
       Read the `refid` that certificates and OpenVPN instances refer to with `return_fields: [refid]`.
       OPNsense deletes a CA even while certificates or instances use it.
-      The private key is readable through the API; it is masked in the diff and the return values, and an imported key (`prv_payload`) belongs in `write_only`.
-      Descriptions identify a CA; keep them unique.
+      The API returns the private key. The diff and the return values mask it. Put an imported key (`prv_payload`) in `write_only`.
+      The module finds a CA by its description, so keep descriptions unique.
     examples:
       - name: Create an internal CA
         return_fields: [refid]
@@ -1048,11 +1048,11 @@ opnsense_areas:
       so they go in `write_only` and are sent only when the certificate is added.
       Separate several `altnames_dns` with a newline.
       Every update reissues the certificate with the same key.
-      A certificate an OpenVPN instance uses cannot be deleted; OPNsense answers HTTP 500 "Item in use by".
-      The private key is readable through the API; it is masked in the diff and the return values, and an imported key (`prv_payload`) belongs in `write_only`.
-      Do not use `private_key_location: local`: OPNsense then returns the new key only once, in the answer to the add,
+      You cannot delete a certificate that an OpenVPN instance uses. OPNsense answers HTTP 500 "Item in use by".
+      The API returns the private key. The diff and the return values mask it. Put an imported key (`prv_payload`) in `write_only`.
+      Do not use `private_key_location: local`. OPNsense then returns the new key only once, in the answer to the add,
       and the module does not return it, so the key is lost.
-      Descriptions identify a certificate; keep them unique.
+      The module finds a certificate by its description, so keep descriptions unique.
       In the examples, replace `CA_REFID` with the `refid` the example in the Certificate authority section returns.
     examples:
       - name: Create a server certificate
@@ -1100,10 +1100,10 @@ opnsense_areas:
         acl: Core
     stage: v0
     note: >-
-      `cert` and `ca` take a `refid` from the Trust areas; `tls_key` takes the uuid of a static key.
+      `cert` and `ca` take a `refid` from the Trust areas. `tls_key` takes the uuid of a static key.
       OPNsense numbers instances itself, but only when `vpnid` arrives empty, so send `vpnid: ""` in `write_only`.
       The apply needs the privilege "Status: OpenVPN" and starts, restarts or stops every changed instance.
-      Descriptions identify an instance; keep them unique.
+      The module finds an instance by its description, so keep descriptions unique.
       In the examples, replace `CERT_REFID` with the `refid` the example in the Certificate section returns.
     examples:
       - name: Run an OpenVPN server
@@ -1154,8 +1154,8 @@ opnsense_areas:
     note: >-
       Generate `key` with `openvpn/instances/gen_key/tls-crypt`, or `tls-auth` and `tls-crypt-v2-server` to match `mode`.
       OPNsense deletes a key even while an instance uses it as `tls_key`.
-      The key is readable through the API; it is masked in the diff and the return values.
-      Descriptions identify a key; keep them unique.
+      The API returns the key. The diff and the return values mask it.
+      The module finds a key by its description, so keep descriptions unique.
       In the examples, replace `EXAMPLE_STATIC_KEY` with a generated key.
     examples:
       - name: Add a TLS crypt key
@@ -1192,9 +1192,9 @@ opnsense_areas:
         acl: Core
     stage: v0
     note: >-
-      OpenVPN reads the overrides when a client connects; there is nothing to apply.
-      An empty `servers` applies the override to every server; otherwise list instance uuids.
-      Common names identify an override; keep them unique.
+      OpenVPN reads the overrides when a client connects, so there is nothing to apply.
+      An empty `servers` applies the override to every server. Otherwise list instance uuids.
+      The module finds an override by its common name, so keep common names unique.
     examples:
       - name: Give a client a fixed tunnel address
         items:
@@ -1232,12 +1232,12 @@ opnsense_areas:
         acl: Wireguard
     stage: v0
     note: >-
-      Create the key pair with `wireguard/server/key_pair` and send `privkey` and `pubkey`; OPNsense does not derive the public key.
+      Create the key pair with `wireguard/server/key_pair` and send `privkey` and `pubkey`. OPNsense does not derive the public key.
       Attach peers through the peer's `servers`, never through `peers`.
       OPNsense numbers servers itself (`instance`, interface `wgN`).
-      WireGuard runs only after `wireguard/general` `enabled` is set; the apply answers `ok` even when the configuration fails.
-      The private key is readable through the API; it is masked in the diff and the return values.
-      Names identify a server; keep them unique.
+      WireGuard runs only after `wireguard/general` `enabled` is set. The apply answers `ok` even when the configuration fails.
+      The API returns the private key. The diff and the return values mask it.
+      The module finds a server by its name, so keep names unique.
       In the examples, replace `EXAMPLE_SERVER_PRIVKEY` and `EXAMPLE_SERVER_PUBKEY` with a generated key pair.
     examples:
       - name: Add a WireGuard server
@@ -1281,12 +1281,12 @@ opnsense_areas:
     stage: v0
     note: >-
       `servers` lists the uuids of the servers the peer belongs to.
-      OPNsense reads it on every write and drops the peer from every server when it is missing, so the module always sends it; list it in every present item.
+      OPNsense reads it on every write and drops the peer from every server when it is missing, so the module always sends it. List it in every present item.
       `tunneladdress` keeps the order you send.
-      `keepalive` takes 1 to 65535; leave it out for none.
-      The pre-shared key and the peer private key OPNsense keeps for its configuration generator are readable through the API;
-      both are masked in the diff and the return values.
-      Names identify a peer; keep them unique.
+      `keepalive` takes 1 to 65535. Leave it out for none.
+      The API returns the pre-shared key and the peer private key OPNsense keeps for its configuration generator.
+      The diff and the return values mask both.
+      The module finds a peer by its name, so keep names unique.
       In the examples, replace `EXAMPLE_PEER_PUBKEY` with the peer's public key
       and `SERVER_UUID` with the `uuid` the example in the WireGuard server section returns.
     examples:
@@ -1327,10 +1327,10 @@ opnsense_areas:
     stage: v0
     note: >-
       Deleting a connection also deletes its local and remote authentications and children.
-      Do not send `local_ts` and `remote_ts`; OPNsense fills them from the children.
-      Enable IPsec first with `ipsec/connections/toggle/1`; while IPsec is disabled, every apply fails with `Service "ipsec" failed to stop.`
+      Do not send `local_ts` and `remote_ts`. OPNsense fills them from the children.
+      Enable IPsec first with `ipsec/connections/toggle/1`. While IPsec is disabled, every apply fails with `Service "ipsec" failed to stop.`
       Every apply reloads the firewall rules.
-      Descriptions identify a connection; keep them unique.
+      The module finds a connection by its description, so keep descriptions unique.
     examples:
       - name: Add a site-to-site connection
         items:
@@ -1368,7 +1368,7 @@ opnsense_areas:
         acl: IPsec
     stage: v0
     note: >-
-      `connection` is the uuid of an IPsec connection; `connection` and `description` together identify an entry, so keep descriptions unique per connection.
+      `connection` is the uuid of an IPsec connection. `connection` and `description` together identify an entry, so keep descriptions unique per connection.
       Deleting the connection deletes this entry too.
       The apply needs IPsec enabled, as described for the IPsec connection.
       In the examples, replace `EXAMPLE_CONNECTION_UUID` with the `uuid` the connection example returns.
@@ -1410,7 +1410,7 @@ opnsense_areas:
         acl: IPsec
     stage: v0
     note: >-
-      `connection` is the uuid of an IPsec connection; `connection` and `description` together identify an entry, so keep descriptions unique per connection.
+      `connection` is the uuid of an IPsec connection. `connection` and `description` together identify an entry, so keep descriptions unique per connection.
       Deleting the connection deletes this entry too.
       The apply needs IPsec enabled, as described for the IPsec connection.
       In the examples, replace `EXAMPLE_CONNECTION_UUID` with the `uuid` the connection example returns.
@@ -1452,9 +1452,9 @@ opnsense_areas:
         acl: IPsec
     stage: v0
     note: >-
-      `connection` is the uuid of an IPsec connection; `connection` and `description` together identify a child, so keep descriptions unique per connection.
+      `connection` is the uuid of an IPsec connection. `connection` and `description` together identify a child, so keep descriptions unique per connection.
       Deleting the connection deletes its children too.
-      A VTI pairs with a child through the same `reqid`; OPNsense does not check it.
+      A VTI pairs with a child through the same `reqid`. OPNsense does not check it.
       The apply needs IPsec enabled, as described for the IPsec connection.
       In the examples, replace `EXAMPLE_CONNECTION_UUID` with the `uuid` the connection example returns.
     examples:
@@ -1492,7 +1492,7 @@ opnsense_areas:
     stage: v0
     note: >-
       `ident` and `remote_ident` together identify a key.
-      The key is readable through the API; it is masked in the diff and the return values.
+      The API returns the key. The diff and the return values mask it.
       The apply needs IPsec enabled, as described for the IPsec connection.
     examples:
       - name: Add a pre-shared key
@@ -1534,7 +1534,7 @@ opnsense_areas:
     note: >-
       `reqid` identifies a VTI and pairs it with the child of the same `reqid`.
       Send `local` and `remote` together or leave both out.
-      Legacy tunnels show up in the search with ids like `ipsec1000`; the module leaves them alone.
+      Legacy tunnels show up in the search with ids like `ipsec1000`. The module leaves them alone.
       The apply needs IPsec enabled, as described for the IPsec connection.
     examples:
       - name: Add a route-based tunnel interface
@@ -1577,13 +1577,13 @@ opnsense_areas:
         acl: Core
     stage: v0
     note: >-
-      `password` is never returned, so it is set when the user is created; rotate it with `update_write_only: always`.
+      The API never returns `password`, so the module sets it when it creates the user. Rotate it with `update_write_only: always`.
       Every update sends `name`, because OPNsense syncs the system account only when the name is in the request.
       Never send `uid` or `apikeys`.
       `group_memberships` takes group GIDs.
-      Never use `purge`: the list holds `root` and the API user, OPNsense refuses to delete them,
+      Never use `purge`. The list holds `root` and the API user, OPNsense refuses to delete them,
       and `purge` stops with an error there after deleting any user the search lists before them.
-      The OTP seed is readable through the API.
+      The API returns the OTP seed.
     examples:
       - name: Add a user
         items:
@@ -1621,10 +1621,10 @@ opnsense_areas:
         acl: Cron
     stage: v0
     note: >-
-      `command` is a configd action; `cron/settings/getJob` lists the ones allowed.
-      A job whose `command` a firmware update removes fails every later write with a validation error on `job.command`.
-      Jobs other parts of OPNsense register (an `origin` other than `cron`) keep their `command` and `parameters` and cannot be deleted; never use `purge`.
-      Descriptions identify a job; keep them unique.
+      `command` is a configd action. `cron/settings/getJob` lists the ones allowed.
+      If a firmware update removes a job's `command`, every later write to that job fails with a validation error on `job.command`.
+      Jobs other parts of OPNsense register (an `origin` other than `cron`) keep their `command` and `parameters` and cannot be deleted. Never use `purge`.
+      The module finds a job by its description, so keep descriptions unique.
       The apply answers `ok` even when cron fails to restart.
     examples:
       - name: Run a job every night
@@ -1663,10 +1663,10 @@ opnsense_areas:
         acl: Syslog
     stage: v0
     note: >-
-      Always send `transport`: the model default `udp` is not a valid option.
+      Always send `transport`, because the model default `udp` is not a valid option.
       TLS transports need `certificate`, the refid of a Trust certificate.
       An IP address in `hostname` must match the transport's address family.
-      Descriptions identify a destination; keep them unique.
+      The module finds a destination by its description, so keep descriptions unique.
     examples:
       - name: Send firewall logs to a collector
         items:

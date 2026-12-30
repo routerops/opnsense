@@ -22,7 +22,7 @@
 | Plugin | - |
 | Stage | v0 |
 
-Always send `transport`: the model default `udp` is not a valid option. TLS transports need `certificate`, the refid of a Trust certificate. An IP address in `hostname` must match the transport's address family. Descriptions identify a destination; keep them unique.
+Always send `transport`, because the model default `udp` is not a valid option. TLS transports need `certificate`, the refid of a Trust certificate. An IP address in `hostname` must match the transport's address family. The module finds a destination by its description, so keep descriptions unique.
 
 ### Fields
 
