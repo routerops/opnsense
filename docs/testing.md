@@ -1,25 +1,102 @@
 # Testing
 
-`make check` runs lint, sanity and unit tests without any OPNsense. Integration tests run by hand against a dedicated OPNsense VM, never against a production router.
+| What | Command | Needs |
+|---|---|---|
+| Lint, sanity and unit tests | `make check` | no OPNsense |
+| Integration tests | `make integration-local`, `make integration-full` | the dedicated test VM |
+
+Integration tests run by hand against the [test VM](#test-vm), never against a production router.
+
+## Quick start
+
+Set `PROXMOX_HOST` in `integration.local.mk`, an untracked (gitignored) file that the Makefile includes. Then load the API key of the test VM into the key agent, in your own terminal:
+
+```sh
+make integration-unlock
+```
+
+It asks for the Bitwarden master password and keeps the API key and secret in memory for 12 hours. After that, run the tests from the repository root:
+
+```sh
+make integration-full                                           # reset the test VM, run every test
+make integration-local TARGET=test-nodeexporter-general-settings # run one test, no reset
+```
+
+Once the key is loaded, a coding agent can run both without help.
+
+## Run options
+
+| Command | What it does |
+|---|---|
+| `make integration-local` | opens the tunnel, reads the API key and secret from the key agent, runs `make integration` and closes the tunnel |
+| `make integration-full` | resets the test VM, then does the same as `make integration-local` |
+| `make integration-reset` | resets the test VM to its snapshot |
+| `make integration-gui` | opens the same tunnel and the web GUI of the test VM in your browser, and keeps the tunnel up until Ctrl+C |
+| `make integration-lock` | stops the key agent before the 12 hours are over |
+| `make fault` | checks that the shared test steps catch faults, see [Writing a test](#writing-a-test) |
+
+| Variable | Effect |
+|---|---|
+| `TARGET` | the tests to run, as a shell glob (`TARGET='fault-*'` runs every fault-injected copy). Without it, every test runs, and the scenario playbooks (`scenario-*.yml`) run after the area tests. `TARGET=scenario-<name>` runs one scenario alone |
+| `KEEP_GOING=1` | the remaining playbooks still run after one fails, and the run ends with an error |
+| `OPNSENSE_SKIP_MISSING_PLUGINS=1` | a test whose catalog entry names a `plugin` ends with a skip message instead of failing when the endpoint is not found. For targets without that plugin. The test VM has every plugin installed, so leave it unset there |
+
+## Writing a test
+
+The steps that every item test has in common live in `tests/integration/tasks/`: `item-add.yml`, `item-update.yml`, `item-delete.yml`, `item-examples.yml` and `item-cleanup.yml`. The header of each file names the variables it reads. A test defines `opnsense_test_area`, `opnsense_test_one`, `opnsense_test_two` and `opnsense_test_change`, includes the files that fit, and adds the cases only its item type has. `test-cron-job-item.yml` is a good example to copy.
+
+A new check counts only after it failed once against a real fault. How you prove that depends on where the check lives.
+
+For the shared steps, run `make fault`. It copies the tests, breaks one shared step at a time, and expects the matching assert to fail. It fails when no assert notices the fault, or when something else fails. It runs `test-cron-job-item` by default (`TARGET=<test>` picks another item test) and resets the test VM at the end. A new shared step or assert needs its own fault in `tools/fault-tests.sh`.
+
+For a check that only one test has:
+
+1. Copy the playbook to `tests/integration/fault-<name>.yml` (gitignored) and change one wanted value.
+2. Run `make integration-local TARGET=fault-<name>` and see the assert fail.
+3. Delete the copy and reset the test VM with `make integration-reset`.
+
+## Moving to a new OPNsense release
+
+1. Update the test VM and retake its snapshot.
+2. Run `make opnsense-release VERSION=<release>`. It sets `opnsense_tested` in `meta/areas.yml` (the only place you would edit by hand), regenerates the field files, the docs and the API inventory, and shows which fields changed.
+3. Run `make integration-full` before you commit the result.
 
 ## Test VM
 
 | Item | Setting |
 |---|---|
-| Host | the owner's Proxmox |
+| Host | a Proxmox host |
 | OPNsense | latest 26.7.x, at least 26.7.6 (the interface assignment tests need it), currently 26.7.11p3 (amd64) |
 | VM | VMID 9090 (`opnsense-test`), `onboot 0`, disk excluded from backups (`backup=0`) |
 | WAN | `vtnet0` on `vmbr-optwan`, a bridge without a physical port: VM 10.250.0.2/30, the Proxmox host 10.250.0.1 as gateway, DNS 1.1.1.1. The host masquerades it, and the nft table `opnsense_test` lets the VM reach the internet but neither the home network nor the ISP network |
 | LAN | `vtnet1` on `vmbr-optlan`, a bridge without a physical port: VM 10.250.1.1/24, the Proxmox host 10.250.1.2. DHCP is off (dhcpd and Kea not running, port 67 closed) |
-| Access | the Proxmox host forbids SSH port forwarding, so `socat` forwards a local port through `ssh root@<proxmox-host> nc 10.250.1.1 443`: `socat TCP-LISTEN:8443,bind=127.0.0.1,reuseaddr,fork EXEC:"ssh -o BatchMode=yes root@<proxmox-host> nc 10.250.1.1 443"` |
+| Access | the Proxmox host forbids SSH port forwarding, so `socat` forwards a local port through `ssh root@<proxmox-host> nc 10.250.1.1 443` |
 | Plugins | `os-acme-client` 4.18, `os-node_exporter` 1.2, `os-mdns-repeater` 1.2, installed before the snapshot |
-| API user | `ansible-test`, no shell, only the privileges in the table below |
+| API user | `ansible-test`, no shell, only the privileges listed under [API privileges](#api-privileges) |
 | Snapshot | `clean`, taken with the VM shut down and the ISO ejected, after the update, the plugins and the API user |
 | TLS | the VM's self-signed certificate. `OPNSENSE_VALIDATE_CERTS=false` is only for this VM |
 
-## Run
+## Tunnel and API key
 
-Run from the repository root while the tunnel is open. The secret is read without echo and never lands in the shell history.
+This is what `make integration-local` sets up for you.
+
+| Input | Source |
+|---|---|
+| `PROXMOX_HOST` | `integration.local.mk` |
+| Tunnel | `socat` on `127.0.0.1:18443` (`TUNNEL_PORT`) forwards through `ssh -o BatchMode=yes root@$PROXMOX_HOST nc 10.250.1.1 443`. The connections share one SSH master (`ControlMaster=auto`, socket `~/.ssh/routerops-%C`), which closes when the run ends. The tunnel's error output goes to `build/tunnel.log`, so the run also works without a terminal |
+| API key and secret | the key agent (`tools/key-agent.py`), which keeps them in memory for 12 hours. `make integration-unlock` reads the Bitwarden login item `routerops-opnsense-test` (username = key, password = secret) and locks the vault again |
+
+The API key and secret are never printed or written to a file. While the key agent runs, every program of the same user can read the key from its socket `~/.cache/routerops-opnsense/key.sock`. Load only the key of the test VM, never one of a production router.
+
+## Running without the key agent
+
+Open the tunnel in one terminal:
+
+```sh
+socat TCP-LISTEN:8443,bind=127.0.0.1,reuseaddr,fork EXEC:"ssh -o BatchMode=yes root@<proxmox-host> nc 10.250.1.1 443"
+```
+
+Then run the tests from the repository root in a second one. The secret is read without echo and never lands in the shell history.
 
 ```sh
 read -r "OPNSENSE_API_KEY?API key: "; read -rs "OPNSENSE_API_SECRET?API secret: "; echo
@@ -28,25 +105,7 @@ OPNSENSE_INTEGRATION=1 make integration TARGET=test-nodeexporter-general-setting
 unset OPNSENSE_API_KEY OPNSENSE_API_SECRET OPNSENSE_URL OPNSENSE_VALIDATE_CERTS
 ```
 
-Omit `TARGET` to run every test. `TARGET` takes a shell glob, so `TARGET='fault-*'` runs every fault-injected copy. With `KEEP_GOING=1` the remaining playbooks still run after one fails, and the run ends with an error. Scenario playbooks (`scenario-*.yml`) run after the area tests, and `TARGET=scenario-<name>` runs one alone. `make integration` has no Proxmox access, so reset the VM between runs on the Proxmox node: `qm rollback 9090 clean && qm start 9090`.
-
-To move to a new OPNsense release, update the test VM and retake its snapshot. Then run `make opnsense-release VERSION=<release>`. It sets `opnsense_tested` in `meta/areas.yml`, the only place you would edit by hand, regenerates the field files, the docs and the API inventory, and shows which fields changed. Run `make integration-full` before you commit the result.
-
-A test whose catalog entry names a `plugin` fails when the endpoint is not found. On a target without that plugin, set `OPNSENSE_SKIP_MISSING_PLUGINS=1` to end the play with a skip message instead. The test VM has every plugin installed, so runs against it leave the variable unset.
-
-A new check counts only after it failed once against a real fault. To get that failure, copy the test playbook to `tests/integration/fault-<name>.yml` (gitignored) and change one wanted value in the idempotency task. Run it with `make integration-local TARGET=fault-<name>` and see the assert fail. Then delete the copy and roll the VM back.
-
-## Unattended local run
-
-`make integration-local` opens the tunnel, reads the credentials, runs `make integration` and closes the tunnel. Once the key is loaded, a coding agent can run it without help. `make integration-full` resets the VM first. `make integration-gui` opens the same tunnel and the web GUI of the test VM in your browser, and keeps the tunnel up until Ctrl+C.
-
-| Input | Source |
-|---|---|
-| `PROXMOX_HOST` | set in `integration.local.mk`, an untracked (gitignored) file that the Makefile includes |
-| Tunnel | `socat` on `127.0.0.1:18443` (`TUNNEL_PORT`) forwards through `ssh -o BatchMode=yes root@$PROXMOX_HOST nc 10.250.1.1 443`. The connections share one SSH master (`ControlMaster=auto`, socket `~/.ssh/routerops-%C`), which closes when the run ends. The tunnel's error output goes to `build/tunnel.log`, so the run also works without a terminal |
-| API key and secret | the key agent (`tools/key-agent.py`), which keeps them in memory for 12 hours. Run `make integration-unlock` in your own terminal to load them: it asks for the Bitwarden master password, reads the login item `routerops-opnsense-test` (username = key, password = secret) and locks the vault again. `make integration-lock` stops the key agent early |
-
-The key and secret are never printed or written to a file. While the key agent runs, every program of the same user can read the key from its socket `~/.cache/routerops-opnsense/key.sock`. Load only the key of the test VM, never one of a production router.
+`make integration` has no Proxmox access, so reset the test VM between runs on the Proxmox node: `qm rollback 9090 clean && qm start 9090`.
 
 ## API privileges
 
@@ -104,87 +163,12 @@ The API user gets only the privileges the tests need, read from each area's `ACL
 | `test-wireguard-server-item` | `page-wireguard-config` ("VPN: WireGuard: Configuration", `api/wireguard/server/*`) | [`Wireguard/ACL/ACL.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Wireguard/ACL/ACL.xml) |
 <!-- END privileges: generated from meta/areas.yml by make docs -->
 
-## Verified runs
+## Verified releases
 
-| Date | OPNsense | Test | Result |
-|---|---|---|---|
-| 17.10.2026 | 26.7.7 | `test-nodeexporter-general-settings` | passed (`failed=0`, one ignored expected failure). The fault-injected copy failed on the idempotency assert as intended |
-| 17.10.2026 | 26.7.7 | `test-dnsmasq-host-item` | passed (`failed=0`, one ignored expected failure). The fault-injected copy failed on the idempotency assert as intended |
-| 17.10.2026 | 26.7.7 | `test-firewall-alias-item` | passed (`failed=0`). The fault-injected copy failed on the idempotency assert as intended |
-| 17.10.2026 | 26.7.7 | `test-dnsmasq-host-item` | passed with the area read from `meta/areas.yml` and the catalog example run twice (`failed=0`, one ignored expected failure) |
-| 17.10.2026 | 26.7.7 | `test-firewall-alias-item` | passed with the area read from `meta/areas.yml` and the catalog example run twice (`failed=0`). The fault-injected copy failed on the example idempotency assert as intended |
-| 17.10.2026 | 26.7.7 | `test-nodeexporter-general-settings` | passed with the area read from `meta/areas.yml` and the catalog example run twice (`failed=0`, one ignored expected failure). A copy with a wrong path ended the play with the missing-plugin message, `failed=0` |
-| 17.10.2026 | 26.7.7 | `test-dnsmasq-host-item` | passed with connection options from the environment and the example list (add, purge, delete), each example run twice (`failed=0`, one ignored expected failure) |
-| 17.10.2026 | 26.7.7 | `test-firewall-alias-item` | passed with `secret_fields` on a `urltable` alias password (a copy without it failed on the leak assert), `state: query` on `bogons` (type `external`, and a copy expecting another type failed) and `return_fields` (`failed=0`) |
-| 17.10.2026 | 26.7.7 | `test-nodeexporter-general-settings` | passed with connection options from the environment (`failed=0`, one ignored expected failure) |
-| 18.10.2026 | 26.7.7 | `test-firewall-filter-rule-item` | passed (`failed=0`, one ignored expected failure). The fresh VM lists 17 automatic rules with md5 ids, and a build from `main` without the non-MVC row fix failed on the purge assert. The fault-injected copy failed on the idempotency assert as intended |
-| 18.10.2026 | 26.7.7 | `test-firewall-destination-nat-item` | passed with a nested `destination.port` update and an unchanged rerun (`failed=0`, one ignored expected failure). The fault-injected copy failed on the nested idempotency assert as intended |
-| 18.10.2026 | 26.7.7 | `test-firewall-source-nat-general-settings` | passed with the original mode restored in `always` (`failed=0`, one ignored expected failure). OPNsense rejects an unknown mode with "Option [] not in list." |
-| 18.10.2026 | 26.7.7 | `test-firewall-source-nat-item` | passed in `hybrid` mode with the original mode restored after the cleanup (`failed=0`, one ignored expected failure). The copy without the mode switch failed on the rerun assert (duplicate add) as intended |
-| 18.10.2026 | 26.7.7 | `test-firewall-one-to-one-nat-item` | passed with the `purge` example run twice (`failed=0`, one ignored expected failure: "External subnet should match internal subnet."). The fault-injected copy failed on the idempotency assert as intended |
-| 18.10.2026 | 26.7.7 | `test-routing-gateway-item` | passed (`failed=0`, one ignored expected failure). The check-mode `purge` listed one gateway the VM already holds, a UUID row, and no generated gateway. The fault-injected copy failed on the idempotency assert as intended |
-| 18.10.2026 | 26.7.7 | `test-routes-static-route-item` | passed with the `purge` example run twice (`failed=0`, one ignored expected failure). The fault-injected copy failed on the idempotency assert as intended. After a route write that fills the gateway cache before the gateway exists, a copy without the 21 s pause failed on `route.gateway` and the copy with it passed |
-| 18.10.2026 | 26.7.7 | `scenario-alias-filter-rule` | passed (`failed=0`, one ignored expected failure). Deleting the alias a filter rule uses answers HTTP 500 "Alias in use: Cannot delete alias rt_scenario_hosts. Currently in use by [OPNsense.Firewall.Filter.rules.rule.2/destination_net]", naming the alias and the rule's model path, not its description. A copy whose rule does not use the alias failed on the `failed` assert as intended |
-| 18.10.2026 | 26.7.7 | all `test-*` and `scenario-alias-filter-rule` in one `make integration-local` | the first full run failed in `test-firewall-alias-item`: the non-MVC row filter hid the built-in alias `bogons`, whose search `uuid` is its name, from `state: query`. After the fix all eleven plays passed (`failed=0`) |
-| 18.10.2026 | 26.7.7 | `test-firewall-source-nat-item`, `test-routes-static-route-item`, `test-firewall-alias-item` | passed after the review fixes (`query` prefers UUID rows, mode restore before the last assert, gateway lookup after the route cleanup) (`failed=0`). A route test copy that skips the gateway removal failed on the new gateway assert as intended |
-| 17.10.2026 | 26.7.7 | `test-dnsmasq-host-item`, `test-firewall-alias-item` | passed with a cleanup check that queries every catalog example after the `always` block. The earlier runs above left the examples without `state` on the VM, which the new check caught (`failed=1`) before the cleanup filter was fixed |
-| 18.10.2026 | 26.7.7 | `test-interfaces-vlan-item` | passed (`failed=0`, one ignored expected failure: tag 4095 answers "Invalid integer value." on `vlan.tag`). The fault-injected copy failed on the idempotency assert as intended |
-| 18.10.2026 | 26.7.7 | `test-interfaces-vip-item` | passed with an update of `network` and an unchanged rerun (`failed=0`, one ignored expected failure: the broadcast address answers "You cannot use the broadcast address." on `vip.network`). The fault-injected copy failed on the idempotency assert as intended |
-| 18.10.2026 | 26.7.7 | `test-interfaces-assignment-item` | passed with `opt` names as outcome ids and an unchanged rerun (`failed=0`, one ignored expected failure: `staticv4` without an address answers "An address is required when configuring static mode" on `interface.ipaddr`). The fault-injected copy failed on the idempotency assert, and a copy run against a build from `main` without `id_format` failed on the rerun with "Device descriptions must be unique." and "Can not assign a device to more interfaces.", as intended |
-| 18.10.2026 | 26.7.7 | `scenario-vlan-assignment-vip` | passed with a virtual IP on the assigned VLAN and all three reruns unchanged (`failed=0`, one ignored expected failure: deleting the assigned VLAN answers HTTP 500 "This VLAN cannot be deleted because it is assigned as an interface."). A copy that removes the assignment before the VLAN delete failed on the `failed` assert as intended |
-| 18.10.2026 | 26.7.7 | all `test-*` and both scenarios in one `make integration-local` after `make integration-reset` | all fifteen plays passed (`failed=0`) |
-| 18.10.2026 | 26.7.7 | `test-unbound-general-settings` | passed with the original `txtsupport` restored and checked in `always` (`failed=0`, one ignored expected failure: port 70000 answers "Please specify a valid port number (1-65535)." on `unbound.general.port`). The fault-injected copy failed on the idempotency assert and still restored the setting, as intended |
-| 18.10.2026 | 26.7.7 | `test-unbound-host-override-item` | passed (`failed=0`, one ignored expected failure: `rt-test-one.` answers "A valid hostname must be specified." on `host.hostname`). The fault-injected copy failed on the idempotency assert as intended |
-| 18.10.2026 | 26.7.7 | `test-unbound-host-alias-item` | passed with the host override uuid from a registered outcome and the example placeholder `EXAMPLE_HOST_UUID` replaced at run time (`failed=0`, one ignored expected failure: an unknown host uuid answers "Option [] not in list." on `alias.host`). The fault-injected copy failed on the idempotency assert as intended |
-| 18.10.2026 | 26.7.7 | `test-unbound-forward-item` | passed with a port update and an unchanged rerun (`failed=0`, one ignored expected failure: `not-an-address` answers "Please specify a valid network segment or IP address." on `dot.server`). The fault-injected copy failed on the idempotency assert as intended |
-| 18.10.2026 | 26.7.7 | `test-unbound-acl-item` | passed with a rerun whose `networks` are reversed staying unchanged (`failed=0`, one ignored expected failure: `10.250.70.300/24` answers "Please specify a one or more valid network segment in CIDR notation (Ipv4/IPv6)." on `acl.networks`). The fault-injected copy failed on the idempotency assert, and a copy with `ordered_fields: [networks]` on the reversed rerun failed on its assert, as intended |
-| 18.10.2026 | 26.7.7 | `scenario-host-override-alias` | passed (`failed=0`): deleting the host override also deleted its alias, so a query for the alias found nothing. A copy that updates the host instead of deleting it failed on the alias-gone assert as intended |
-| 18.10.2026 | 26.7.7 | all `test-*` and all three scenarios in one `make integration-local` after `make integration-reset` | all twenty-one plays passed (`failed=0`) |
-| 18.10.2026 | 26.7.7 | `test-unbound-host-override-item`, `test-unbound-host-alias-item` | passed with the wider lookups (`[hostname, domain, rr]` and `[host, hostname, domain]`): an A and an AAAA record for one name and two aliases that only set a domain are two items each (`failed=0`). With the old lookups both tests failed with "duplicate lookup value" as intended |
-| 18.10.2026 | 26.7.7 | all `test-*` and all three scenarios in one `make integration-local` after `make integration-reset` | all twenty-one plays passed after the lookup fix (`failed=0`) |
-| 18.10.2026 | 26.7.7 | `test-kea-dhcpv4-general-settings` | passed with the original `valid_lifetime` restored and checked in `always` (`failed=0`, one ignored expected failure: `-1` answers "Invalid integer value." on `dhcpv4.general.valid_lifetime`). The apply answers `ok` with Kea disabled. The fault-injected copy failed on the idempotency assert and still restored the value, as intended |
-| 18.10.2026 | 26.7.7 | `test-kea-dhcpv4-subnet-item` | passed with a general save between the add and the rerun: OPNsense filled `option_data.routers` of the LAN subnet `10.250.1.0/24`, and the rerun stayed unchanged because no entry sends `option_data` (`failed=0`, one ignored expected failure: `10.250.60.0/33` answers "Please specify a valid network segment or IP address." on `subnet4.subnet`). The fault-injected copy failed on the idempotency assert, and a copy with the second subnet off every interface (`10.250.61.0/24`) failed on the collected-router assert, as intended |
-| 18.10.2026 | 26.7.7 | `test-kea-dhcpv4-reservation-item` | passed with one MAC address in two subnets as two items (`failed=0`, one ignored expected failure: an address outside the subnet answers "Address not in specified subnet" on `reservation.ip_address`). The fault-injected copy failed on the idempotency assert as intended. The upper-case rerun in this run sent a MAC address without hex letters and so tested nothing. See the row after the review fixes |
-| 18.10.2026 | 26.7.7 | `scenario-subnet-reservation` | passed (`failed=0`, one ignored expected failure): deleting the subnet a reservation uses answers HTTP 500 "Item subnets.subnet4 {routerops test scenario} in use by:" naming the reservation by description and model path. A copy that removes the reservation before the subnet delete failed on the `failed` assert as intended |
-| 18.10.2026 | 26.7.7 | all `test-*` and all four scenarios in one `make integration-local` after `make integration-reset` | all twenty-five plays passed (`failed=0`) |
-| 18.10.2026 | 26.7.7 | `test-kea-dhcpv4-reservation-item`, `scenario-subnet-reservation` | passed with the lookup `[subnet, hw_address, client_id]`: two client id reservations in one subnet are two items, and a rerun with a MAC address in upper case (`02:00:00:00:60:0A` against the stored `...:0a`) fails with "Duplicate entry exists." on `reservation.hw_address` and changes nothing (`failed=0`, two ignored expected failures). With the old lookup the client id pair failed with "duplicate lookup value", and a copy whose rerun keeps the case failed on the `failed` assert, as intended |
-| 18.10.2026 | 26.7.7 | all `test-*` and all four scenarios in one `make integration-local` after `make integration-reset` | all twenty-five plays passed after the review fixes (`failed=0`) |
-| 18.10.2026 | 26.7.7 | `test-dnsmasq-general-settings` | passed with the nested `dhcp.lease_max` raised and the original restored and checked in `always` (`failed=0`, one ignored expected failure: `port: 53` answers "Unbound is currently using this port." on `dnsmasq.port`). Dnsmasq runs on the VM on port 53053, the OPNsense default. The fault-injected copy failed on the idempotency assert and still restored the value, as intended |
-| 18.10.2026 | 26.7.7 | `test-dnsmasq-domain-override-item` | passed with two overrides for one domain as two items through the lookup `[domain, ip]` (`failed=0`, one ignored expected failure: `bad domain` answers "Labels must be 1–63 characters, …" on `domainoverride.domain`). The fault-injected copy failed on the idempotency assert, and a copy with the lookup `[domain]` failed with "duplicate lookup value", as intended |
-| 18.10.2026 | 26.7.7 | `test-dnsmasq-range-item` | passed with two ranges on `lan` and a lease time update (`failed=0`, one ignored expected failure: an empty `end_addr` answers "End address may only be left empty for static ipv4 ranges." on `range.end_addr`). Dnsmasq served DHCP on the isolated LAN bridge until the cleanup. The fault-injected copy failed on the idempotency assert as intended |
-| 18.10.2026 | 26.7.7 | `test-dnsmasq-option-item` | passed with `always_send: [type]`, a value update and a `set_tag` on a `type: set` option that shows a change on both runs, because OPNsense clears it (`failed=0`, one ignored expected failure: no option number answers "Either 'Option' or 'Option6' is required." on `option.option`). An update without `type` answers `saved` on 26.7.7, not HTTP 500 as the code suggested. The fault-injected copy failed on the idempotency assert, and a copy without the `set_tag` failed on its assert, as intended |
-| 18.10.2026 | 26.7.7 | all `test-*` and all four scenarios in one `make integration-local` after `make integration-reset` | all twenty-nine plays passed (`failed=0`) |
-| 18.10.2026 | 26.7.7 | `test-dnsmasq-domain-override-item` | passed with the lookup `[domain, ip, ipset]`: one domain fed into two external aliases with `ip` empty is two items (`failed=0`, one ignored expected failure). With the lookup `[domain, ip]` the pair failed with "duplicate lookup value" as intended |
-| 18.10.2026 | 26.7.7 | all `test-*` and all four scenarios in one `make integration-local` after `make integration-reset` | all twenty-nine plays passed after the review fixes (`failed=0`) |
-| 18.10.2026 | 26.7.7 | `scenario-host-override-alias`, `scenario-subnet-reservation`, `test-kea-dhcpv4-subnet-item`, `test-dnsmasq-range-item`, `test-dnsmasq-option-item`, `test-dnsmasq-general-settings`, `test-unbound-host-alias-item`, `test-kea-dhcpv4-reservation-item` | passed after the plan 4c review leftovers (`failed=0`): the alias-gone check looks the alias up by host name, the subnet delete message names the reservation uuid, a range on any interface with the start address of a LAN range is its own item, the stored `set_tag` reads empty, the option test checks its tag is gone, the general test restores `port`, and the placeholders are `HOST_OVERRIDE_UUID` and `SUBNET_UUID`. Each new assert failed once against a fault copy (host updated instead of deleted, reservation swapped before the delete, lookup `[start_addr]`, `type: match` keeping `set_tag`, tag removal left out, restore without `port`) |
-| 18.10.2026 | 26.7.7 | `test-trust-ca-item` | passed (`failed=0`, one ignored expected failure: an unknown `caref` answers "Please select a valid certificate from the list." on `ca.caref`). The create inputs go in `write_only` and a rerun shows `changed=0` although `get` returns them parsed from the certificate |
-| 18.10.2026 | 26.7.7 | `test-trust-cert-item` | passed (`failed=0`, one ignored expected failure on `cert.caref`). The stored `crt` is unchanged after a rerun. A copy with `update_write_only: always` on the rerun failed on the idempotency assert and, without it, on the `crt` assert, because every update reissues the certificate |
-| 18.10.2026 | 26.7.7 | `test-openvpn-instance-item` | passed (`failed=0`, one ignored expected failure: an unknown `cert` answers "Please select a valid certificate from the list." and "Unable to locate a CA for this certificate." on `instance.cert`). `vpnid` is assigned only when it arrives empty, so it goes in `write_only`. The apply answers `result: ok`. The first run showed `verb` changed on every rerun, because OPNsense sends a select with the keys 0 to 11 as a JSON list, fixed in the field normalisation. A copy whose apply check reads only `status` failed on the apply, and the fault-injected copy failed on the idempotency assert, as intended |
-| 18.10.2026 | 26.7.7 | `test-openvpn-static-key-item` | passed (`failed=0`, one ignored expected failure: `key: "bad_key!"` answers "A valid key is required; generate one with the button." on `statickey.key`). Keys from `gen_key` come back byte for byte, CRLF included. A copy without `secret_fields` failed on the masking assert, and the fault-injected copy failed on the idempotency assert, as intended |
-| 18.10.2026 | 26.7.7 | `test-openvpn-instance-item` | passed again (`failed=0`) after `auth-gen-token-secret` joined `secret_fields` |
-| 18.10.2026 | 26.7.7 | `test-openvpn-cso-item` | passed (`failed=0`, one ignored expected failure: `tunnel_network: 10.250.80.300/24` answers "Please specify a valid network segment or IP address." on `cso.tunnel_network`). The fault-injected copy failed on the idempotency assert as intended |
-| 18.10.2026 | 26.7.7 | `scenario-ca-cert-openvpn` | passed (`failed=0`, one ignored expected failure: deleting the certificate the instance uses answers HTTP 500 "Item in use by: OpenVPN - routerops scenario {OpenVPN.Instances.Instance.<uuid>}"). A copy that deletes the instance first failed on the "in use" assert as intended |
-| 18.10.2026 | 26.7.7 | all `test-*` and `scenario-*` in one `make integration-local` after plan 4d.1 | all 35 plays passed (`failed=0`) |
-| 18.10.2026 | 26.7.7 | `test-wireguard-server-item` | passed (`failed=0`, one ignored expected failure: a tunnel address without a mask answers "Please specify a valid network segment or IP address." on `server.tunneladdress`). The apply answers `result: ok` with WireGuard disabled. A copy without `secret_fields` failed on the masking assert, and the fault-injected copy failed on the idempotency assert, as intended |
-| 18.10.2026 | 26.7.7 | `test-wireguard-peer-item` | passed (`failed=0`, three ignored expected failures: `keepalive: 0` answers "Please specify a value between 1 and 65535." on `client.keepalive`, a bad key "Invalid Base64-encoded string." on `client.pubkey`, an unknown server "Option [<uuid>] not in list." on `client.servers`). The peer keeps the sent `tunneladdress` order. A copy without `ordered_fields` failed on the reversed-order assert, and the fault-injected copy failed on the idempotency assert, as intended |
-| 12.11.2026 | 26.7.7 | `scenario-wireguard-server-peer` | passed (`failed=0`). After the peer is deleted, `getServer` returns `peers` as an empty JSON list instead of an object. A copy with an empty `always_send` failed on the "peer stays on its server" assert, as intended |
-| 12.11.2026 | 26.7.7 | all `test-*` and `scenario-*` in one `make integration-local` after `make integration-reset` | all 38 plays passed (`failed=0`) |
-| 12.11.2026 | 26.7.7 | `test-ipsec-connection-item` | passed (`failed=0`, one ignored expected failure: `local_addrs: ["not an address!"]` answers "Entry "not an address!" is not a valid hostname, IP address or range." on `connection.local_addrs`). With IPsec disabled every apply answers `failed` "Service "ipsec" failed to stop.", so the test enables IPsec first through `toggle/1`. The fault-injected copy failed on the idempotency assert, as intended |
-| 12.11.2026 | 26.7.7 | `test-ipsec-local-item` | passed (`failed=0`, one ignored expected failure: `round: 11` answers "Invalid integer value." on `local.round`). The entry is looked up by `connection` and `description`, both in the search rows. The fault-injected copy failed on the idempotency assert, as intended |
-| 12.11.2026 | 26.7.7 | `test-ipsec-remote-item` | passed (`failed=0`, one ignored expected failure: `round: 11` answers "Invalid integer value." on `remote.round`). The entry is looked up by `connection` and `description`, both in the search rows. The fault-injected copy failed on the idempotency assert, as intended |
-| 12.11.2026 | 26.7.7 | `test-ipsec-child-item` | passed (`failed=0`, one ignored expected failure: `local_ts: [10.250.111.300/24]` answers "Please specify a valid network segment or IP address." on `child.local_ts`). A child with the same description under a second connection is added as its own item and the first stays unchanged. The fault-injected copy failed on the idempotency assert, and a copy with `lookup: [description]` failed on the same-description assert, as intended |
-| 12.11.2026 | 26.7.7 | `test-ipsec-psk-item` | passed (`failed=0`, one ignored expected failure: `keyType: RSA` answers "Option [] not in list." on `preSharedKey.keyType`). Neither the old nor the new key shows up in the diff of a key change. The fault-injected copy failed on the idempotency assert, and a copy without `secret_fields` failed on the masking assert, as intended |
-| 12.11.2026 | 26.7.7 | `test-ipsec-vti-item` | passed (`failed=0`, one ignored expected failure: `local` without `remote` answers "A local and remote address should be provided or both should be left empty" and "Protocol families should match" on `vti.local`). The fault-injected copy failed on the idempotency assert, as intended |
-| 12.11.2026 | 26.7.7 | `scenario-ipsec-connection` | passed (`failed=0`). A rerun of the connection with computed `local_ts` and `remote_ts` shows `changed=0`. Deleting only the connection removes its local and remote authentications and its child. A copy that updates the connection instead of deleting it failed on the "gone" assert, as intended |
-| 12.11.2026 | 26.7.7 | all `test-*` and `scenario-*` in one `make integration-local` after `make integration-reset`, closing plan 4d | all 45 plays passed (`failed=0`) |
-| 12.11.2026 | 26.7.9_1 | all `test-*` and `scenario-*` in one `make integration` after `make integration-reset`, with `tested` raised to 26.7.9 and the fields regenerated | all 45 plays passed (`failed=0`) |
-| 13.11.2026 | 26.7.9_1 | `test-auth-user-item` | passed (`failed=0`, one ignored expected failure: `name: RT Test` answers "A username must contain alphanumeric characters or a valid email address." on `user.name`). A rerun with the same password and a rerun of a user in `admins` show `changed=0`, `update_write_only: always` reports `changed` and the result holds neither password. A copy with a changed rerun value and a copy with `password` in `fields` both failed on the rerun assert |
-| 13.11.2026 | 26.7.9_1 | `test-cron-job-item` | passed (`failed=0`, one ignored expected failure: `command: routerops.nonexistent` answers "Select a command from the list." on `job.command`). The fault-injected copy with a changed rerun value failed on the rerun assert |
-| 13.11.2026 | 26.7.9_1 | `test-syslog-destination-item` | passed (`failed=0`, two ignored expected failures: a destination without `transport` answers "Option [] not in list." on `destination.transport`, and `transport: udp6` with an IPv4 host answers "Transport protocol does not match address in hostname"). A copy with a changed rerun value and a copy whose missing-transport task sends `transport: udp4` both failed |
-| 13.11.2026 | 26.7.9_1 | `test-auth-user-item`, `test-cron-job-item`, `test-syslog-destination-item` after `make integration-reset`, closing plan 4e.1 | all three plays passed (`failed=0`) |
-| 30.12.2026 | 26.7.11p3 | `test-acme-account-item` | passed (`failed=0`, one ignored expected failure: `ca: routerops` answers "Option [] not in list." on `account.ca`). After an update through `update`, the changed e-mail address reads back. The fault-injected copy failed on the idempotency assert, and a copy with `actions.set: set` failed on the read-back assert, as intended |
-| 30.12.2026 | 26.7.11p3 | `test-acme-validation-item` | passed (`failed=0`, one ignored expected failure: `method: dns02` answers "Option [] not in list." on `validation.method`). A token change shows neither the old nor the new token in the diff. The fault-injected copy failed on the idempotency assert, and a copy without `secret_fields` failed on the masking assert, as intended |
-| 30.12.2026 | 26.7.11p3 | `test-acme-certificate-item` | passed (`failed=0`, one ignored expected failure: an unknown account answers "Related item not found." on `certificate.account`). After the add, `statusCode` stays `100` and `lastUpdate` stays empty. The fault-injected copy failed on the idempotency assert, as intended |
-| 30.12.2026 | 26.7.11p3 | `test-mdnsrepeater-general-settings` | passed (`failed=0`, two ignored expected failures: with only `lan` the apply answers "Service "mdnsrepeater" failed to start.", and a blocklist address without a prefix length answers "Only valid IPv4 networks or individual addresses including subnet are allowed." on `mdnsrepeater.blocklist`). The fault-injected copy failed on the idempotency assert, and a copy with two interfaces in the single-interface task failed on its assert, as intended. Disabling the repeater right after a failed start answers "Service "mdnsrepeater" failed to stop.", but the settings are saved. The test checks that the restore brings the original settings back, and a copy that restores another blocklist failed on that check |
-| 30.12.2026 | 26.7.11p3 | `scenario-acme-certificate` | passed (`failed=0`). OPNsense deletes the account while the certificate uses it, and the certificate's `account` then reads empty. A copy that expects OPNsense to refuse the delete failed on that assert, as intended |
-| 30.12.2026 | 26.7.11p3 | all `test-*` and `scenario-*` in one `make integration-full`, with the tested release raised to 26.7.11, closing plan 4e | all 53 plays passed (`failed=0`). `test-kea-dhcpv4-subnet-item` now turns `option_data_autocollect` on, because 26.7.11 leaves it off for new subnets |
+Every full run starts on a freshly reset test VM and runs all `test-*` and `scenario-*` playbooks.
+
+| OPNsense | Date | Result |
+|---|---|---|
+| 26.7.11p3 | 30.12.2026 | all 53 plays passed |
+| 26.7.9_1 | 12.11.2026 | all 45 plays passed |
+| 26.7.7 | 12.11.2026 | all 45 plays passed |
