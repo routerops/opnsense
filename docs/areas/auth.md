@@ -1,6 +1,87 @@
 <!-- Generated from meta/areas/ by make docs; do not edit. -->
 # Area `auth`
 
+## Auth group
+
+| Setting | Value |
+|---|---|
+| Module | `routerops.opnsense.item` |
+| Path | `auth/group` |
+| Key | `group` |
+| Actions | `add: add`, `del: del`, `get: get`, `search: search`, `set: set` |
+| Lookup | `name` |
+| Item ids | `uuid` |
+| Apply | - |
+| Write-only fields | - |
+| Ordered fields | - |
+| Always sent | `name` |
+| Secret fields | - |
+| Separators | - |
+| Privileges | `page-system-usermanager` ("System: Access: Management", `api/auth/group/*`) |
+| Minimum OPNsense | - |
+| Plugin | - |
+
+`priv` takes privilege IDs such as `page-diagnostics-ping`, `member` takes user IDs (`uid`). Every update sends `name`, because OPNsense syncs the system group only when the name is in the request. Never use `purge`: the list includes the built-in group `admins`.
+
+### Fields
+
+Read from `group` in [`Group.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Auth/Group.xml) of `opnsense/core`.
+
+| Field | Type | Required | Default | Values |
+|---|---|---|---|---|
+| `gid` | GidField |  |  |  |
+| `name` | TextField | yes |  |  |
+| `scope` | TextField | yes | `user` |  |
+| `description` | DescriptionField |  |  |  |
+| `priv` | PrivField, multiple |  |  |  |
+| `member` | MemberField, multiple |  |  |  |
+| `source_networks` | NetworkField |  |  |  |
+
+### Examples
+
+```yaml
+- name: Add a group
+  routerops.opnsense.item:
+    url: https://fw.example
+    api_key: "{{ opnsense_api_key }}"
+    api_secret: "{{ opnsense_api_secret }}"
+    path: "auth/group"
+    key: "group"
+    lookup: ["name"]
+    actions:
+      add: "add"
+      del: "del"
+      get: "get"
+      search: "search"
+      set: "set"
+    always_send: ["name"]
+    items:
+      - fields:
+          name: "rt_example"
+          description: "routerops example"
+          priv: ["page-diagnostics-ping"]
+
+- name: Remove a group
+  routerops.opnsense.item:
+    url: https://fw.example
+    api_key: "{{ opnsense_api_key }}"
+    api_secret: "{{ opnsense_api_secret }}"
+    path: "auth/group"
+    key: "group"
+    lookup: ["name"]
+    actions:
+      add: "add"
+      del: "del"
+      get: "get"
+      search: "search"
+      set: "set"
+    always_send: ["name"]
+    items:
+      - fields:
+          name: "rt_example"
+        state: "absent"
+```
+
 ## Auth user
 
 | Setting | Value |

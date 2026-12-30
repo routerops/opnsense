@@ -2,6 +2,45 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 ---
 opnsense_areas:
+  auth_group:
+    area: auth
+    title: Auth group
+    module: item
+    path: auth/group
+    key: group
+    lookup: [name]
+    always_send: [name]
+    actions:
+      search: search
+      get: get
+      add: add
+      set: set
+      del: del
+    model:
+      file: Auth/Group.xml
+      node: group
+    privileges:
+      - name: page-system-usermanager
+        title: "System: Access: Management"
+        pattern: api/auth/group/*
+        acl: Core
+    note: >-
+      `priv` takes privilege IDs such as `page-diagnostics-ping`, `member` takes user IDs (`uid`).
+      Every update sends `name`, because OPNsense syncs the system group only when the name is in the request.
+      Never use `purge`: the list includes the built-in group `admins`.
+    examples:
+      - name: Add a group
+        items:
+          - fields:
+              name: rt_example
+              description: routerops example
+              priv: [page-diagnostics-ping]
+      - name: Remove a group
+        items:
+          - fields:
+              name: rt_example
+            state: absent
+
   auth_user:
     area: auth
     title: Auth user
