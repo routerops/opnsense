@@ -20,7 +20,7 @@ Single source of rules for every contributor and agent. `CLAUDE.md` imports this
 | Area catalog | one file per area in `meta/areas/`, merged into `build/areas.yml` by `make catalog`. A few examples marked `typical: true` go into the module `EXAMPLES`, all of them into `docs/areas/`. A writable controller or item type without an entry has its reason in `meta/uncovered.yml` (`make coverage-check`) |
 | Comments | see "Ansible" below |
 | Docs | English. One fact in one place. Tables over long lists. No hard-wrapped prose. ASCII `->` arrows |
-| Changes | every user-visible change gets a fragment in `changelogs/fragments/`. Commit at logical checkpoints. A human reviews every change |
+| Changes | every user-visible change gets a fragment in `changelogs/fragments/`. Commit at logical checkpoints. A human reviews every change, except patch updates of the development tools, which Renovate merges when CI is green |
 | Confirm first | publishing to Galaxy, pushing tags, pushing to a shared branch, anything destructive or outward-facing |
 | Language | code, comments, commits and docs in English. Chat in the language the user writes in |
 
