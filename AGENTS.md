@@ -4,7 +4,7 @@ Single source of rules for every contributor and agent. `CLAUDE.md` imports this
 
 ## Gate
 
-`make venv` once, then `make check` before every commit: `ansible-lint` (production profile), `ansible-test sanity` and `ansible-test units` on the newest and the oldest supported ansible-core (`requirements-dev.txt`, `requirements-oldest.txt`), gitleaks, `antsibull-changelog lint`, `reuse lint`, the tests of the repository tools, `make coverage-check` (every API controller has a catalog entry or a reason) and `make docs-check` (the generated docs match the catalog, otherwise run `make docs`). `make integration` runs only against the dedicated test VM (`docs/testing.md`), never against a production router.
+`make venv` once, then `make check` before every commit: `ansible-lint` (production profile), `ansible-test sanity` and `ansible-test units` on the newest and the oldest supported ansible-core (`requirements-dev.txt`, `requirements-oldest.txt`), gitleaks, `antsibull-changelog lint`, `reuse lint`, the tests of the repository tools, `make coverage-check` (every API controller has a catalog entry or a reason), `make manual-checks` (no fact without a test is due for a new check) and `make docs-check` (the generated docs match the catalog, otherwise run `make docs`). `make integration` runs only against the dedicated test VM (`docs/testing.md`), never against a production router.
 
 ## Rules
 
@@ -15,7 +15,7 @@ Single source of rules for every contributor and agent. `CLAUDE.md` imports this
 | API results | a write succeeds on `result == "saved"` (delete: `"deleted"`), an action on `status` `ok`, or on `result` `ok` when the answer has no `status` (OpenVPN, WireGuard). Never trust the HTTP code. Show `validations` and `status_msg` on failure |
 | Module behaviour | check mode never writes. `changed` only on a real write. One apply per call, only after a write. `--diff` per field. Secrets carry `no_log` and never reach a diff |
 | Ansible style | see "Ansible" below |
-| Tests | TDD: a test fails before the code exists. A new check or assert counts only after it failed once against a real fault. Check mode must not fail on a fresh target, a rerun shows `changed=0` |
+| Tests | TDD: a test fails before the code exists. A new check or assert counts only after it failed once against a real fault. Check mode must not fail on a fresh target, a rerun shows `changed=0`. A documented fact without a possible test goes into `meta/manual-checks.yml` |
 | Modules | full `DOCUMENTATION`, `EXAMPLES`, `RETURN`. Generated tables are never edited by hand |
 | Area catalog | one file per area in `meta/areas/`, merged into `build/areas.yml` by `make catalog`. A few examples marked `typical: true` go into the module `EXAMPLES`, all of them into `docs/areas/`. A writable controller or item type without an entry has its reason in `meta/uncovered.yml` (`make coverage-check`) |
 | Comments | see "Ansible" below |

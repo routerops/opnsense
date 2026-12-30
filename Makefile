@@ -9,7 +9,7 @@ COLL := build/ansible_collections/routerops/opnsense
 COLL_OLDEST := build/oldest/ansible_collections/routerops/opnsense
 BIN ?= $(CURDIR)/$(VENV)/bin
 
-.PHONY: venv catalog collection-tree collection-tree-oldest lint sanity units sanity-oldest units-oldest secrets changelog-lint licences fields fields-test api-inventory inventory-test key-agent-test coverage-check tool-tests opnsense-release docs docs-generate docs-check check integration fault fault-run
+.PHONY: venv catalog collection-tree collection-tree-oldest lint sanity units sanity-oldest units-oldest secrets changelog-lint licences fields fields-test api-inventory inventory-test key-agent-test coverage-check manual-checks manual-sources package-versions tool-tests opnsense-release docs docs-generate docs-check check integration fault fault-run
 
 venv:
 	python3.13 -m venv --clear $(VENV)
@@ -67,7 +67,7 @@ fields-test:
 		test "$$(yq '[.. | select(tag == "!!str" and style != "double")] | length' $$f)" = 0 || { echo "fields-test: unquoted strings in $$f" >&2; exit 1; }; \
 	done
 
-TOOL_TESTS := fields-test inventory-test key-agent-test coverage-check
+TOOL_TESTS := fields-test inventory-test key-agent-test coverage-check manual-checks
 
 tool-tests: $(TOOL_TESTS)
 
@@ -86,8 +86,21 @@ opnsense-release:
 	$(MAKE) --no-print-directory fields
 	$(MAKE) --no-print-directory docs
 	$(MAKE) --no-print-directory api-inventory REF=$(VERSION)
+	$(MAKE) --no-print-directory manual-sources
 	@git --no-pager diff -- meta/fields
 	@echo "Read the model changes above, then run make integration-full before you commit: nothing is tested against $(VERSION) yet."
+
+MANUAL := meta/manual-checks.yml meta/manual-sources.yml $$(yq '.opnsense_tested' meta/release.yml)
+
+manual-checks:
+	@bash tools/manual-checks.sh check $(MANUAL)
+	@bash tools/tests/manual-checks/test.sh
+
+manual-sources:
+	bash tools/manual-checks.sh update $(MANUAL)
+
+package-versions:
+	@bash tools/package-versions.sh $(MANUAL)
 
 inventory-test:
 	@tmp=$$(mktemp -d); trap 'rm -r "$$tmp"' EXIT; \

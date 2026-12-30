@@ -68,8 +68,20 @@ For a check that only one test has:
 
 1. Update the test VM and retake its snapshot.
 2. Run `make opnsense-release VERSION=<release>`. It sets `opnsense_tested` in `meta/release.yml` (the only place you would edit by hand), regenerates the field files, the docs and the API inventory, and shows which fields changed.
-3. Run `make integration-full` before you commit the result.
-4. If `make coverage-check` reports different actions for a controller, or `scenario-documented-limits` fails, OPNsense has changed a documented limit. Decide again whether the area fits, then update the catalog entry or note, `meta/uncovered.yml` and the test.
+3. Run `make integration-local RUN=package-versions` while the test VM is on. It stores the versions of the watched packages and needs the admin key.
+4. Run `make integration-full` before you commit the result.
+5. If `make coverage-check` reports different actions for a controller, or `scenario-documented-limits` fails, OPNsense has changed a documented limit. Decide again whether the area fits, then update the catalog entry or note, `meta/uncovered.yml` and the test.
+6. If `make manual-checks` names a fact, see [Facts without a test](#facts-without-a-test).
+
+## Facts without a test
+
+A documented fact needs a test on the test VM, because a test notices a change wherever it comes from. Only a fact that the test VM cannot show goes into `meta/manual-checks.yml`, with the reason, the OPNsense folders and packages behind it, and the way to check it.
+
+`make manual-checks` is part of `make check` and works offline. It fails when a fact is due again: a watched folder or package has changed since the release the fact was last checked on, or the tested release is a new major release. Follow the `check` field of the entry, correct the documentation if the fact no longer holds, and set `checked` to the tested release. A maintainer confirms the result in the pull request.
+
+After you add an entry or a path, run `make manual-sources` (needs `gh`), and `make integration-local RUN=package-versions` for a new package.
+
+A change in the FreeBSD kernel, in a package that no entry names, or in a hotfix of the same release goes unnoticed until the next major release.
 
 ## Test VM
 
