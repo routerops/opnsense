@@ -144,9 +144,13 @@ KEY_ADMIN_SOCKET := $(HOME)/.cache/routerops-opnsense/admin-key.sock
 
 .PHONY: integration-local integration-reset integration-gui integration-full integration-changed integration-unlock integration-lock
 
+# bw get matches parts of a name, so the item is looked up by its exact name first.
+bw-id = bw list items --search $(1) | jq -r '.[] | select(.name == "$(1)") | .id'
+
 # Loads one Bitwarden item into its own key agent: $(call load-key,<item>,<socket>,<name>).
 define load-key
-key="$$(bw get username $(1))" && secret="$$(bw get password $(1))" || exit 1; \
+id="$$($(call bw-id,$(1)))"; [ -n "$$id" ] || { echo "no Bitwarden item $(1)" >&2; exit 1; }; \
+	key="$$(bw get username "$$id")" && secret="$$(bw get password "$$id")" || exit 1; \
 	printf '%s\n%s\n' "$$key" "$$secret" | nohup python3 tools/key-agent.py serve $(2) --ttl 43200 >/dev/null 2>&1 & \
 	for i in $$(seq 50); do python3 tools/key-agent.py get $(2) >/dev/null 2>&1 && up=1 && break; sleep 0.2; done; \
 	[ -n "$$up" ] || { echo "the key agent for the $(3) did not start" >&2; exit 1; }; up=; \
@@ -157,7 +161,7 @@ integration-unlock:
 	@if [ -z "$$BW_SESSION" ]; then BW_SESSION="$$(bw unlock --raw)" && export BW_SESSION && trap 'bw lock >/dev/null' EXIT || exit 1; fi; \
 	bw sync >/dev/null || exit 1; \
 	$(call load-key,$(BW_ITEM),$(KEY_SOCKET),API key); \
-	if bw get item $(BW_ADMIN_ITEM) >/dev/null 2>&1; then \
+	if [ -n "$$($(call bw-id,$(BW_ADMIN_ITEM)))" ]; then \
 		$(call load-key,$(BW_ADMIN_ITEM),$(KEY_ADMIN_SOCKET),admin key); \
 	else echo "no Bitwarden item $(BW_ADMIN_ITEM), so no admin key is loaded"; fi
 
