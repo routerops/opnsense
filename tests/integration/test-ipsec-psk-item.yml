@@ -39,6 +39,8 @@
       - fields: {ident: rt-test-local.routerops.test, remote_ident: rt-test-remote.routerops.test}
       - fields: {ident: rt-test-local.routerops.test, remote_ident: rt-test-remote-two.routerops.test}
       - fields: {ident: rt-example-local.routerops.test, remote_ident: rt-example-remote.routerops.test}
+    opnsense_test_change:
+      Key: EXAMPLE-psk-3
   tasks:
     - name: Run the IPsec pre-shared key tests
       block:
@@ -51,55 +53,14 @@
           register: opnsense_test_enable
           failed_when: opnsense_test_enable['json']['status'] != 'ok'
 
-        - name: Add the first key in check mode
-          routerops.opnsense.item:
-            items:
-              - fields: "{{ opnsense_test_one }}"
-          check_mode: true
-          register: opnsense_test_check_add
+        - name: Add the items
+          ansible.builtin.include_tasks: tasks/item-add.yml
 
-        - name: Add both keys
-          routerops.opnsense.item:
-            items:
-              - fields: "{{ opnsense_test_one }}"
-              - fields: "{{ opnsense_test_two }}"
-          register: opnsense_test_add
+        - name: Update the first item
+          ansible.builtin.include_tasks: tasks/item-update.yml
 
-        - name: Add both keys again
-          routerops.opnsense.item:
-            items:
-              - fields: "{{ opnsense_test_one }}"
-              - fields: "{{ opnsense_test_two }}"
-          register: opnsense_test_again
-
-        - name: Add both keys again in check mode
-          routerops.opnsense.item:
-            items:
-              - fields: "{{ opnsense_test_one }}"
-              - fields: "{{ opnsense_test_two }}"
-          check_mode: true
-          register: opnsense_test_again_check
-
-        - name: Change the first key
-          routerops.opnsense.item:
-            items:
-              - fields: "{{ opnsense_test_one | combine({'Key': 'EXAMPLE-psk-3'}) }}"
-          register: opnsense_test_update
-
-        - name: Change the first key again
-          routerops.opnsense.item:
-            items:
-              - fields: "{{ opnsense_test_one | combine({'Key': 'EXAMPLE-psk-3'}) }}"
-          register: opnsense_test_update_again
-
-        - name: Remove both keys
-          routerops.opnsense.item:
-            items:
-              - fields: "{{ opnsense_test_one }}"
-                state: absent
-              - fields: "{{ opnsense_test_two }}"
-                state: absent
-          register: opnsense_test_delete
+        - name: Delete the items
+          ansible.builtin.include_tasks: tasks/item-delete.yml
 
         - name: Add a key of an unknown type
           routerops.opnsense.item:
@@ -111,38 +72,17 @@
         - name: Assert the results
           ansible.builtin.assert:
             that:
-              - opnsense_test_check_add['changed']
-              - opnsense_test_check_add['outcomes'][0]['uuid'] is none
-              - opnsense_test_add['changed']
-              - opnsense_test_add['outcomes'] | map(attribute='action') | list == ['added', 'added']
               - "'EXAMPLE-psk-1' not in (opnsense_test_add | to_json)"
-              - not opnsense_test_again['changed']
-              - not opnsense_test_again_check['changed']
-              - opnsense_test_update['changed']
-              - opnsense_test_update['outcomes'][0]['action'] == 'updated'
-              - opnsense_test_update['outcomes'][0]['uuid'] == opnsense_test_add['outcomes'][0]['uuid']
               - "'EXAMPLE-psk-1' not in (opnsense_test_update['diff'] | to_json)"
               - "'EXAMPLE-psk-3' not in (opnsense_test_update['diff'] | to_json)"
               - opnsense_test_update['diff']['before'] | dict2items | map(attribute='value.Key') | list == ['********']
               - opnsense_test_update['diff']['after'] | dict2items | map(attribute='value.Key') | list == ['********']
-              - not opnsense_test_update_again['changed']
-              - opnsense_test_delete['outcomes'] | map(attribute='action') | list == ['deleted', 'deleted']
               - opnsense_test_invalid['failed']
               - not opnsense_test_invalid['changed']
               - "'preSharedKey.keyType' in opnsense_test_invalid['validations']"
 
-        - name: Run each catalog example twice in a row
-          routerops.opnsense.item:
-            items: "{{ item[0]['items'] }}"
-          loop: "{{ opnsense_test_area['examples'] | product([1, 2]) | list }}"
-          loop_control:
-            label: "{{ item[0]['name'] }} ({{ item[1] }})"
-          register: opnsense_test_examples_run
-
-        - name: Assert that no second example run changed anything
-          ansible.builtin.assert:
-            that:
-              - opnsense_test_examples_run['results'] | selectattr('item.1', '==', 2) | selectattr('changed') | list | length == 0
+        - name: Run the catalog examples
+          ansible.builtin.include_tasks: tasks/item-examples.yml
       always:
         - name: Remove the test keys and the example key
           routerops.opnsense.item:

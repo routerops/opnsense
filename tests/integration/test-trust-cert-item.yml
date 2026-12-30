@@ -177,19 +177,8 @@
               - not opnsense_test_invalid['changed']
               - "'cert.caref' in opnsense_test_invalid['validations']"
 
-        - name: Run each catalog example twice in a row
-          routerops.opnsense.item:
-            return_fields: "{{ item[0]['return_fields'] | default([]) }}"
-            items: "{{ item[0]['items'] }}"
-          loop: "{{ opnsense_test_examples | product([1, 2]) | list }}"
-          loop_control:
-            label: "{{ item[0]['name'] }} ({{ item[1] }})"
-          register: opnsense_test_examples_run
-
-        - name: Assert that no second example run changed anything
-          ansible.builtin.assert:
-            that:
-              - opnsense_test_examples_run['results'] | selectattr('item.1', '==', 2) | selectattr('changed') | list | length == 0
+        - name: Run the catalog examples
+          ansible.builtin.include_tasks: tasks/item-examples.yml
       always:
         - name: Remove the test certificates and the example certificate
           routerops.opnsense.item:

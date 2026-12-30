@@ -70,6 +70,8 @@
     opnsense_test_examples: >-
       {{ opnsense_test_area['examples'] | to_json
          | replace('CERT_REFID', opnsense_test_cert_add['outcomes'][1]['fields']['refid']) | from_json }}
+    opnsense_test_change:
+      verb: "4"
   tasks:
     - name: Run the OpenVPN instance tests
       block:
@@ -133,26 +135,11 @@
           check_mode: true
           register: opnsense_test_again_check
 
-        - name: Raise the log level of the first instance
-          routerops.opnsense.item:
-            items:
-              - fields: "{{ opnsense_test_one | combine({'verb': '4'}) }}"
-          register: opnsense_test_update
+        - name: Update the first item
+          ansible.builtin.include_tasks: tasks/item-update.yml
 
-        - name: Raise the log level of the first instance again
-          routerops.opnsense.item:
-            items:
-              - fields: "{{ opnsense_test_one | combine({'verb': '4'}) }}"
-          register: opnsense_test_update_again
-
-        - name: Remove both instances
-          routerops.opnsense.item:
-            items:
-              - fields: "{{ opnsense_test_one }}"
-                state: absent
-              - fields: "{{ opnsense_test_two }}"
-                state: absent
-          register: opnsense_test_delete
+        - name: Delete the items
+          ansible.builtin.include_tasks: tasks/item-delete.yml
 
         - name: Add an instance with an unknown certificate
           routerops.opnsense.item:
@@ -171,27 +158,12 @@
               - opnsense_test_add['outcomes'] | map(attribute='action') | list == ['added', 'added']
               - not opnsense_test_again['changed']
               - not opnsense_test_again_check['changed']
-              - opnsense_test_update['changed']
-              - opnsense_test_update['outcomes'][0]['action'] == 'updated'
-              - opnsense_test_update['outcomes'][0]['uuid'] == opnsense_test_add['outcomes'][0]['uuid']
-              - not opnsense_test_update_again['changed']
-              - opnsense_test_delete['outcomes'] | map(attribute='action') | list == ['deleted', 'deleted']
               - opnsense_test_invalid['failed']
               - not opnsense_test_invalid['changed']
               - "'instance.cert' in opnsense_test_invalid['validations']"
 
-        - name: Run each catalog example twice in a row
-          routerops.opnsense.item:
-            items: "{{ item[0]['items'] }}"
-          loop: "{{ opnsense_test_examples | product([1, 2]) | list }}"
-          loop_control:
-            label: "{{ item[0]['name'] }} ({{ item[1] }})"
-          register: opnsense_test_examples_run
-
-        - name: Assert that no second example run changed anything
-          ansible.builtin.assert:
-            that:
-              - opnsense_test_examples_run['results'] | selectattr('item.1', '==', 2) | selectattr('changed') | list | length == 0
+        - name: Run the catalog examples
+          ansible.builtin.include_tasks: tasks/item-examples.yml
       always:
         - name: Remove the test instances and the example instance
           routerops.opnsense.item:

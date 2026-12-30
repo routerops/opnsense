@@ -33,6 +33,8 @@
       descr: routerops test two
     opnsense_test_admins_gid: "{{ (opnsense_test_groups['json']['rows'] | selectattr('name', '==', 'admins') | first)['gid'] }}"
     opnsense_test_two_admin: "{{ opnsense_test_two | combine({'group_memberships': opnsense_test_admins_gid}) }}"
+    opnsense_test_change:
+      descr: routerops test changed
   tasks:
     - name: Create the test passwords
       ansible.builtin.set_fact:
@@ -100,17 +102,8 @@
           check_mode: true
           register: opnsense_test_again_check
 
-        - name: Change the description of the first user
-          routerops.opnsense.item:
-            items:
-              - fields: "{{ opnsense_test_one | combine({'descr': 'routerops test changed'}) }}"
-          register: opnsense_test_update
-
-        - name: Change the description of the first user again
-          routerops.opnsense.item:
-            items:
-              - fields: "{{ opnsense_test_one | combine({'descr': 'routerops test changed'}) }}"
-          register: opnsense_test_update_again
+        - name: Update the first item
+          ansible.builtin.include_tasks: tasks/item-update.yml
 
         - name: Rotate the password and change the description of the first user
           routerops.opnsense.item:
@@ -144,14 +137,8 @@
           register: opnsense_test_invalid
           ignore_errors: true
 
-        - name: Remove both users
-          routerops.opnsense.item:
-            items:
-              - fields: "{{ opnsense_test_one }}"
-                state: absent
-              - fields: "{{ opnsense_test_two }}"
-                state: absent
-          register: opnsense_test_delete
+        - name: Delete the items
+          ansible.builtin.include_tasks: tasks/item-delete.yml
 
         - name: Assert the results
           ansible.builtin.assert:
@@ -164,10 +151,6 @@
               - opnsense_test_add['outcomes'] | map(attribute='uuid') | select | list | length == 2
               - not opnsense_test_again['changed']
               - not opnsense_test_again_check['changed']
-              - opnsense_test_update['changed']
-              - opnsense_test_update['outcomes'][0]['action'] == 'updated'
-              - opnsense_test_update['outcomes'][0]['uuid'] == opnsense_test_add['outcomes'][0]['uuid']
-              - not opnsense_test_update_again['changed']
               - opnsense_test_rotate['changed']
               - opnsense_test_rotate['outcomes'][0]['action'] == 'updated'
               - opnsense_test_rotate['diff']['after'] | length == 1
@@ -177,48 +160,9 @@
               - not opnsense_test_member_again['changed']
               - opnsense_test_invalid['failed']
               - "'user.name' in opnsense_test_invalid['validations']"
-              - opnsense_test_delete['outcomes'] | map(attribute='action') | list == ['deleted', 'deleted']
 
-        - name: Run each catalog example twice in a row
-          routerops.opnsense.item:
-            return_fields: "{{ item[0]['return_fields'] | default([]) }}"
-            items: "{{ item[0]['items'] }}"
-          loop: "{{ opnsense_test_examples | product([1, 2]) | list }}"
-          loop_control:
-            label: "{{ item[0]['name'] }} ({{ item[1] }})"
-          register: opnsense_test_example_runs
-
-        - name: Assert that no second example run changed anything
-          ansible.builtin.assert:
-            that:
-              - opnsense_test_example_runs['results'] | selectattr('item.1', '==', 2) | selectattr('changed') | list | length == 0
+        - name: Run the catalog examples
+          ansible.builtin.include_tasks: tasks/item-examples.yml
       always:
-        - name: Remove both test users
-          routerops.opnsense.item:
-            items:
-              - fields: "{{ opnsense_test_one }}"
-                state: absent
-              - fields: "{{ opnsense_test_two }}"
-                state: absent
-
-        - name: Remove the catalog examples
-          routerops.opnsense.item:
-            items: >-
-              {{ ((item['items'] | rejectattr('state', 'defined') | list)
-                  + (item['items'] | selectattr('state', 'defined') | rejectattr('state', 'equalto', 'query') | list))
-                 | map('combine', {'state': 'absent'}) | list }}
-          loop: "{{ opnsense_test_area['examples'] }}"
-          loop_control:
-            label: "{{ item['name'] }}"
-
-        - name: Look up the users after the cleanup
-          routerops.opnsense.item:
-            items: >-
-              {{ ([{'fields': opnsense_test_one}, {'fields': opnsense_test_two}] + opnsense_test_area['examples'][0]['items'])
-                 | map('combine', {'state': 'query'}) | list }}
-          register: opnsense_test_left
-
-        - name: Assert that the cleanup removed every user
-          ansible.builtin.assert:
-            that:
-              - opnsense_test_left['outcomes'] | map(attribute='uuid') | select | list | length == 0
+        - name: Clean up
+          ansible.builtin.include_tasks: tasks/item-cleanup.yml

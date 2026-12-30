@@ -16,7 +16,7 @@
       {{ ((item['items'] | rejectattr('state', 'defined') | list)
           + (item['items'] | selectattr('state', 'defined') | rejectattr('state', 'equalto', 'query') | list))
          | map('combine', {'state': 'absent'}) | list }}
-  loop: "{{ opnsense_test_area['examples'] }}"
+  loop: "{{ opnsense_test_examples | default(opnsense_test_area['examples']) }}"
   loop_control:
     label: "{{ item['name'] }}"
 
@@ -35,7 +35,7 @@
       {{ ((item['items'] | rejectattr('state', 'defined') | list)
           + (item['items'] | selectattr('state', 'defined') | rejectattr('state', 'equalto', 'query') | list))
          | map('combine', {'state': 'query'}) | list }}
-  loop: "{{ opnsense_test_area['examples'] }}"
+  loop: "{{ opnsense_test_examples | default(opnsense_test_area['examples']) }}"
   loop_control:
     label: "{{ item['name'] }}"
   register: opnsense_test_examples_left

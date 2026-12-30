@@ -29,43 +29,16 @@
       domain: example.test
       ip: 192.0.2.12
       descr: routerops test
+    opnsense_test_change:
+      descr: routerops test changed
   tasks:
     - name: Run the host tests
       block:
-        - name: Add the first host in check mode
-          routerops.opnsense.item:
-            items:
-              - fields: "{{ opnsense_test_one }}"
-          check_mode: true
-          register: opnsense_test_check_add
+        - name: Add the items
+          ansible.builtin.include_tasks: tasks/item-add.yml
 
-        - name: Add both hosts
-          routerops.opnsense.item:
-            items:
-              - fields: "{{ opnsense_test_one }}"
-              - fields: "{{ opnsense_test_two }}"
-          register: opnsense_test_add
-
-        - name: Add both hosts again
-          routerops.opnsense.item:
-            items:
-              - fields: "{{ opnsense_test_one }}"
-              - fields: "{{ opnsense_test_two }}"
-          register: opnsense_test_again
-
-        - name: Add both hosts again in check mode
-          routerops.opnsense.item:
-            items:
-              - fields: "{{ opnsense_test_one }}"
-              - fields: "{{ opnsense_test_two }}"
-          check_mode: true
-          register: opnsense_test_again_check
-
-        - name: Change the description of the first host
-          routerops.opnsense.item:
-            items:
-              - fields: "{{ opnsense_test_one | combine({'descr': 'routerops test changed'}) }}"
-          register: opnsense_test_update
+        - name: Update the first item
+          ansible.builtin.include_tasks: tasks/item-update.yml
 
         - name: Purge the second host in check mode
           routerops.opnsense.item:
@@ -106,16 +79,6 @@
         - name: Assert the results
           ansible.builtin.assert:
             that:
-              - opnsense_test_check_add['changed']
-              - opnsense_test_check_add['outcomes'][0]['uuid'] is none
-              - opnsense_test_add['changed']
-              - opnsense_test_add['outcomes'] | map(attribute='action') | list == ['added', 'added']
-              - opnsense_test_add['outcomes'] | map(attribute='uuid') | select | list | length == 2
-              - not opnsense_test_again['changed']
-              - not opnsense_test_again_check['changed']
-              - opnsense_test_update['changed']
-              - opnsense_test_update['outcomes'][0]['action'] == 'updated'
-              - opnsense_test_update['outcomes'][0]['uuid'] == opnsense_test_add['outcomes'][0]['uuid']
               - opnsense_test_purge_check['changed']
               - opnsense_test_purge_check['purged'] == [opnsense_test_add['outcomes'][1]['uuid']]
               - opnsense_test_purge['changed']
@@ -126,51 +89,8 @@
               - opnsense_test_invalid['failed']
               - opnsense_test_invalid['validations'] is defined
 
-        - name: Run each catalog example twice in a row
-          routerops.opnsense.item:
-            purge: "{{ item[0]['purge'] | default(false) }}"
-            return_fields: "{{ item[0]['return_fields'] | default([]) }}"
-            items: "{{ item[0]['items'] }}"
-          loop: "{{ opnsense_test_area['examples'] | product([1, 2]) | list }}"
-          loop_control:
-            label: "{{ item[0]['name'] }} ({{ item[1] }})"
-          register: opnsense_test_examples
-
-        - name: Assert that no second example run changed anything
-          ansible.builtin.assert:
-            that:
-              - opnsense_test_examples['results'] | selectattr('item.1', '==', 2) | selectattr('changed') | list | length == 0
+        - name: Run the catalog examples
+          ansible.builtin.include_tasks: tasks/item-examples.yml
       always:
-        - name: Remove both test hosts
-          routerops.opnsense.item:
-            items:
-              - fields: "{{ opnsense_test_one }}"
-                state: absent
-              - fields: "{{ opnsense_test_two }}"
-                state: absent
-
-        - name: Remove the catalog examples
-          routerops.opnsense.item:
-            items: >-
-              {{ ((item['items'] | rejectattr('state', 'defined') | list)
-                  + (item['items'] | selectattr('state', 'defined') | rejectattr('state', 'equalto', 'query') | list))
-                 | map('combine', {'state': 'absent'}) | list }}
-          loop: "{{ opnsense_test_area['examples'] }}"
-          loop_control:
-            label: "{{ item['name'] }}"
-
-        - name: Look up the catalog examples after the cleanup
-          routerops.opnsense.item:
-            items: >-
-              {{ ((item['items'] | rejectattr('state', 'defined') | list)
-                  + (item['items'] | selectattr('state', 'defined') | rejectattr('state', 'equalto', 'query') | list))
-                 | map('combine', {'state': 'query'}) | list }}
-          loop: "{{ opnsense_test_area['examples'] }}"
-          loop_control:
-            label: "{{ item['name'] }}"
-          register: opnsense_test_examples_left
-
-        - name: Assert that the cleanup removed every catalog example
-          ansible.builtin.assert:
-            that:
-              - opnsense_test_examples_left['results'] | map(attribute='outcomes') | flatten | map(attribute='uuid') | select | list | length == 0
+        - name: Clean up
+          ansible.builtin.include_tasks: tasks/item-cleanup.yml
