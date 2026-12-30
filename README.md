@@ -36,6 +36,8 @@ Each area page lists the path, key, actions, lookup and apply path a call needs,
 All item types with plugin, version and stage: [docs/areas/README.md](docs/areas/README.md). The integration tests run against OPNsense 26.7.11.
 <!-- END areas: generated from meta/areas.yml by make docs -->
 
+[docs/core.md](docs/core.md) lists every API controller of OPNsense core, and [docs/plugins.md](docs/plugins.md) those of the plugins, whether or not the area catalog covers them.
+
 ## Licence
 
 `plugins/module_utils/` is BSD-2-Clause, everything else GPL-3.0-or-later; see `LICENSES/`.

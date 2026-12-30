@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: routerops.opnsense contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+---
+opnsense_areas:
+  auth_user:
+    path: auth/user
+  mdnsrepeater_settings:
+    path: mdnsrepeater/settings
+    plugin: os-mdns-repeater
