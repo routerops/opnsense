@@ -159,6 +159,70 @@ Read from `geoip` in [`Alias.xml`](https://github.com/opnsense/core/blob/26.7.11
       url: "https://geoip.example.test/GeoLite2-Country-CSV.zip"
 ```
 
+## Firewall category
+
+| Setting | Value |
+|---|---|
+| Module | `routerops.opnsense.item` |
+| Path | `firewall/category` |
+| Key | `category` |
+| Actions | default |
+| Lookup | `name` |
+| Item ids | `uuid` |
+| Apply | - |
+| Write-only fields | - |
+| Ordered fields | - |
+| Always sent | `name` |
+| Secret fields | - |
+| Separators | - |
+| Privileges | `page-firewall-categories` ("Firewall: Categories", `api/firewall/category/*`) |
+| Minimum OPNsense | - |
+| Plugin | - |
+
+New filter and NAT rules list a category in `categories` by UUID, not by name, so they keep it when it is renamed. Every update sends `name`, because OPNsense copies the name in the request into the legacy rules that use the category, even if the request has none. A category used by a rule cannot be deleted. `color` takes six hex digits without `#`.
+
+### Fields
+
+Read from `categories.category` in [`Category.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Firewall/Category.xml) of `opnsense/core`.
+
+| Field | Type | Required | Default | Values |
+|---|---|---|---|---|
+| `name` | TextField | yes |  |  |
+| `auto` | BooleanField |  |  |  |
+| `color` | TextField |  |  |  |
+
+### Examples
+
+```yaml
+- name: Add a category
+  routerops.opnsense.item:
+    url: https://fw.example
+    api_key: "{{ opnsense_api_key }}"
+    api_secret: "{{ opnsense_api_secret }}"
+    path: "firewall/category"
+    key: "category"
+    lookup: ["name"]
+    always_send: ["name"]
+    items:
+      - fields:
+          name: "rt_example"
+          color: "0088cc"
+
+- name: Remove a category
+  routerops.opnsense.item:
+    url: https://fw.example
+    api_key: "{{ opnsense_api_key }}"
+    api_secret: "{{ opnsense_api_secret }}"
+    path: "firewall/category"
+    key: "category"
+    lookup: ["name"]
+    always_send: ["name"]
+    items:
+      - fields:
+          name: "rt_example"
+        state: "absent"
+```
+
 ## Firewall destination NAT
 
 | Setting | Value |
