@@ -556,6 +556,93 @@ Read from `ifgroupentry` in [`Group.xml`](https://github.com/opnsense/core/blob/
         state: "absent"
 ```
 
+## Firewall NPT
+
+| Setting | Value |
+|---|---|
+| Module | `routerops.opnsense.item` |
+| Path | `firewall/npt` |
+| Key | `rule` |
+| Actions | `add: addRule`, `del: delRule`, `get: getRule`, `search: searchRule`, `set: setRule` |
+| Lookup | `description` |
+| Item ids | `uuid` |
+| Apply | `firewall/npt/apply` |
+| Write-only fields | - |
+| Ordered fields | - |
+| Always sent | - |
+| Secret fields | - |
+| Separators | - |
+| Privileges | `page-firewall-nat-npt` ("Firewall: NAT: NPTv6", `api/firewall/npt/*`) |
+| Minimum OPNsense | - |
+| Plugin | - |
+
+`source_net` and `destination_net` need the same prefix length. Omit `destination_net` only with `trackif`. OPNsense stores a prefix as written, so a different notation of the same prefix counts as a change.
+
+### Fields
+
+Read from `npt.rule` in [`Filter.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Firewall/Filter.xml) of `opnsense/core`.
+
+| Field | Type | Required | Default | Values |
+|---|---|---|---|---|
+| `enabled` | BooleanField | yes | `1` |  |
+| `log` | BooleanField | yes | `0` |  |
+| `sequence` | FilterSequenceField | yes | `1` |  |
+| `sort_order` | TextField, not stored |  |  |  |
+| `prio_group` | TextField, not stored |  |  |  |
+| `interface` | InterfaceField | yes | `lan` |  |
+| `source_net` | NetworkField | yes |  |  |
+| `destination_net` | NetworkField |  |  |  |
+| `trackif` | InterfaceField |  |  |  |
+| `categories` | ModelRelationField, multiple |  |  |  |
+| `description` | DescriptionField |  |  |  |
+| `audit` | JsonAuditField |  |  |  |
+
+### Examples
+
+```yaml
+- name: Add an NPT rule
+  routerops.opnsense.item:
+    url: https://fw.example
+    api_key: "{{ opnsense_api_key }}"
+    api_secret: "{{ opnsense_api_secret }}"
+    path: "firewall/npt"
+    key: "rule"
+    lookup: ["description"]
+    actions:
+      add: "addRule"
+      del: "delRule"
+      get: "getRule"
+      search: "searchRule"
+      set: "setRule"
+    apply: "firewall/npt/apply"
+    items:
+      - fields:
+          interface: "lan"
+          source_net: "2001:db8:120::/48"
+          destination_net: "2001:db8:121::/48"
+          description: "routerops example"
+
+- name: Remove an NPT rule
+  routerops.opnsense.item:
+    url: https://fw.example
+    api_key: "{{ opnsense_api_key }}"
+    api_secret: "{{ opnsense_api_secret }}"
+    path: "firewall/npt"
+    key: "rule"
+    lookup: ["description"]
+    actions:
+      add: "addRule"
+      del: "delRule"
+      get: "getRule"
+      search: "searchRule"
+      set: "setRule"
+    apply: "firewall/npt/apply"
+    items:
+      - fields:
+          description: "routerops example"
+        state: "absent"
+```
+
 ## Firewall one-to-one NAT
 
 | Setting | Value |

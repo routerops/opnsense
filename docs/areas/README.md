@@ -21,6 +21,7 @@ The integration tests of every item type run against OPNsense 26.7.11.
 | [firewall](firewall.md) | [Firewall destination NAT](firewall.md#firewall-destination-nat) | `item` | `firewall/d_nat` | - | - |
 | [firewall](firewall.md) | [Firewall filter rule](firewall.md#firewall-filter-rule) | `item` | `firewall/filter` | - | - |
 | [firewall](firewall.md) | [Interface group](firewall.md#interface-group) | `item` | `firewall/group` | - | - |
+| [firewall](firewall.md) | [Firewall NPT](firewall.md#firewall-npt) | `item` | `firewall/npt` | - | - |
 | [firewall](firewall.md) | [Firewall one-to-one NAT](firewall.md#firewall-one-to-one-nat) | `item` | `firewall/one_to_one` | - | - |
 | [firewall](firewall.md) | [Firewall source NAT rule](firewall.md#firewall-source-nat-rule) | `item` | `firewall/source_nat` | - | - |
 | [firewall](firewall.md) | [Firewall outbound NAT mode](firewall.md#firewall-outbound-nat-mode) | `settings` | `firewall/source_nat` | - | - |
