@@ -2,11 +2,32 @@
 
 [AGENTS.md](AGENTS.md) holds the rules for every contributor, and [docs/testing.md](docs/testing.md) describes the tests.
 
-1. Run `make venv` once to set up.
+1. Install Python 3.12 and 3.13, `yq` and `gitleaks` in the versions of `mise.toml` (`mise install` does this). Install `rsync` too. Then run `make venv` once.
 2. Run `make check` before every commit.
 3. Add a changelog fragment in `changelogs/fragments/` for every user-visible change.
 4. Integration tests need a dedicated OPNsense test VM. Never run them against a production router. If you have no test VM, say in the pull request that the integration tests did not run.
 5. Contributions are under the [Developer Certificate of Origin](https://developercertificate.org/), there is no CLA.
 6. Open a pull request to `main`. CI must be green before a merge, and pull requests are merged by rebase or squash.
+
+## Add an entry to the area catalog
+
+An area groups the item types and settings pages of one part of OPNsense. For example, `meta/areas/firewall.yml` holds all firewall entries. The steps below add one entry. The commits in [pull request 30](https://github.com/routerops/opnsense/pull/30) are examples.
+
+1. Find the controller in [docs/core.md](docs/core.md) or [docs/plugins.md](docs/plugins.md). [Usage](docs/usage.md#use-an-api-without-an-area-page) says where to find `path`, `key`, `actions`, `lookup` and `apply`.
+2. Add the entry to `meta/areas/<area>.yml`, with at least one example. Start from `meta/areas/routes.yml`. The table below explains the keys that are not module options. `opnsense_docs_spec` in `tools/generate-docs.yml` lists every key an entry can have.
+3. Remove the entry's line from `meta/uncovered.yml`.
+4. Run `make fields ID=<id>`. It reads the fields from the model on GitHub.
+5. Copy the test of a similar entry to `tests/integration/test-<id>-<module>.yml`. In the file name, write `-` instead of `_` in the ID. See [Writing a test](docs/testing.md#writing-a-test).
+6. Run `make docs` and `make api-inventory`. `make api-inventory` needs `gh` and `jq`.
+7. Add a changelog fragment.
+8. Run `make check`. If you have the test VM, run `make integration-full` too.
+
+| Key | Value |
+|---|---|
+| ID of the entry | `<area>_<type>` in lowercase, for example `routes_static_route`. The area is the name of the file. A new file needs the licence header and `opnsense_areas:` |
+| `model.file` | the model XML, relative to `src/opnsense/mvc/app/models/OPNsense/`. For a plugin, `plugin_dir` names its folder in `opnsense/plugins` |
+| `model.node` | the path to the item or the settings inside the XML, with dots between the names |
+| `privileges` | search for the API path in `ACL/ACL.xml` in the model's folder, then in `Core/ACL/ACL.xml`. Set `acl` to the folder where you found it and `pattern` to the matching pattern |
+| `typical` | `true` puts the example into the module documentation too |
 
 For the licences, see [Licence](README.md#licence) in the README.
