@@ -72,8 +72,8 @@ The collection needs ansible-core 2.20 or later, and CI tests 2.20 and 2.21. Rel
 
 ## Contributing
 
-Read [AGENTS.md](AGENTS.md) for the rules and [docs/testing.md](docs/testing.md) for the tests.
+See [CONTRIBUTING.md](CONTRIBUTING.md). Report a vulnerability as described in [SECURITY.md](SECURITY.md).
 
 ## Licence
 
-`plugins/module_utils/` is BSD-2-Clause, everything else GPL-3.0-or-later. See `LICENSES/`.
+`plugins/module_utils/` is BSD-2-Clause, everything else GPL-3.0-or-later. The texts are in `LICENSES/`, and `LICENSE` is a copy of the GPL.
