@@ -486,6 +486,76 @@ Read from `rules.rule` in [`Filter.xml`](https://github.com/opnsense/core/blob/2
         state: "absent"
 ```
 
+## Interface group
+
+| Setting | Value |
+|---|---|
+| Module | `routerops.opnsense.item` |
+| Path | `firewall/group` |
+| Key | `group` |
+| Actions | default |
+| Lookup | `ifname` |
+| Item ids | `uuid` |
+| Apply | `firewall/group/reconfigure` |
+| Write-only fields | - |
+| Ordered fields | - |
+| Always sent | `ifname` |
+| Secret fields | - |
+| Separators | - |
+| Privileges | `page-interfaces-groups-edit` ("Firewall: Groups", `api/firewall/group/*`) |
+| Minimum OPNsense | - |
+| Plugin | - |
+
+Every update sends `ifname`, because OPNsense renames the group in all rules when the name in the request differs, even if the request has none. `ifname` takes up to 15 letters, digits and underscores and must not start or end with a digit. `members` takes interface keys such as `lan` and needs at least one. The built-in groups `enc0`, `openvpn` and `wireguard` use their name as `uuid` and are not items of this area. `present` and `absent` do not find them, but `state: query` does.
+
+### Fields
+
+Read from `ifgroupentry` in [`Group.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Firewall/Group.xml) of `opnsense/core`.
+
+| Field | Type | Required | Default | Values |
+|---|---|---|---|---|
+| `ifname` | GroupNameField | yes |  |  |
+| `members` | InterfaceField, multiple | yes |  |  |
+| `nogroup` | BooleanField |  |  |  |
+| `sequence` | IntegerField | yes | `0` |  |
+| `descr` | DescriptionField |  |  |  |
+
+### Examples
+
+```yaml
+- name: Add an interface group
+  routerops.opnsense.item:
+    url: https://fw.example
+    api_key: "{{ opnsense_api_key }}"
+    api_secret: "{{ opnsense_api_secret }}"
+    path: "firewall/group"
+    key: "group"
+    lookup: ["ifname"]
+    always_send: ["ifname"]
+    apply: "firewall/group/reconfigure"
+    items:
+      - fields:
+          ifname: "rtexample"
+          members: ["lan"]
+          sequence: 10
+          descr: "routerops example"
+
+- name: Remove an interface group
+  routerops.opnsense.item:
+    url: https://fw.example
+    api_key: "{{ opnsense_api_key }}"
+    api_secret: "{{ opnsense_api_secret }}"
+    path: "firewall/group"
+    key: "group"
+    lookup: ["ifname"]
+    always_send: ["ifname"]
+    apply: "firewall/group/reconfigure"
+    items:
+      - fields:
+          ifname: "rtexample"
+        state: "absent"
+```
+
 ## Firewall one-to-one NAT
 
 | Setting | Value |
