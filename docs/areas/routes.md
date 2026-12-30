@@ -26,7 +26,7 @@ The gateway a route names must exist before the route; OPNsense caches its gatew
 
 ### Fields
 
-Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/Routes/Route.xml#route`.
+Read from `route` in [`Route.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Routes/Route.xml) of `opnsense/core`.
 
 | Field | Type | Required | Default | Values |
 |---|---|---|---|---|

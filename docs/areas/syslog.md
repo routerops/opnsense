@@ -26,7 +26,7 @@ Always send `transport`: the model default `udp` is not a valid option. TLS tran
 
 ### Fields
 
-Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/Syslog/Syslog.xml#destinations.destination`.
+Read from `destinations.destination` in [`Syslog.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Syslog/Syslog.xml) of `opnsense/core`.
 
 | Field | Type | Required | Default | Values |
 |---|---|---|---|---|

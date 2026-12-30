@@ -24,7 +24,7 @@
 
 ### Fields
 
-Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/Firewall/Alias.xml#aliases.alias`.
+Read from `aliases.alias` in [`Alias.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Firewall/Alias.xml) of `opnsense/core`.
 
 | Field | Type | Required | Default | Values |
 |---|---|---|---|---|
@@ -139,7 +139,7 @@ Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/Firewall/Alias.xml
 
 ### Fields
 
-Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/Firewall/DNat.xml#rule`.
+Read from `rule` in [`DNat.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Firewall/DNat.xml) of `opnsense/core`.
 
 | Field | Type | Required | Default | Values |
 |---|---|---|---|---|
@@ -246,7 +246,7 @@ Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/Firewall/DNat.xml#
 
 ### Fields
 
-Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/Firewall/Filter.xml#rules.rule`.
+Read from `rules.rule` in [`Filter.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Firewall/Filter.xml) of `opnsense/core`.
 
 | Field | Type | Required | Default | Values |
 |---|---|---|---|---|
@@ -404,7 +404,7 @@ Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/Firewall/Filter.xm
 
 ### Fields
 
-Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/Firewall/Filter.xml#onetoone.rule`.
+Read from `onetoone.rule` in [`Filter.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Firewall/Filter.xml) of `opnsense/core`.
 
 | Field | Type | Required | Default | Values |
 |---|---|---|---|---|
@@ -521,7 +521,7 @@ OPNsense lists source NAT rules only in the outbound NAT mode `hybrid` or `advan
 
 ### Fields
 
-Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/Firewall/Filter.xml#snatrules.rule`.
+Read from `snatrules.rule` in [`Filter.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Firewall/Filter.xml) of `opnsense/core`.
 
 | Field | Type | Required | Default | Values |
 |---|---|---|---|---|
@@ -620,7 +620,7 @@ Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/Firewall/Filter.xm
 
 ### Fields
 
-Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/Firewall/Filter.xml#general`.
+Read from `general` in [`Filter.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Firewall/Filter.xml) of `opnsense/core`.
 
 | Field | Type | Required | Default | Values |
 |---|---|---|---|---|

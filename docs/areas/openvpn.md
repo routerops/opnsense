@@ -26,7 +26,7 @@ OpenVPN reads the overrides when a client connects; there is nothing to apply. A
 
 ### Fields
 
-Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/OpenVPN/OpenVPN.xml#Overwrites.Overwrite`.
+Read from `Overwrites.Overwrite` in [`OpenVPN.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/OpenVPN/OpenVPN.xml) of `opnsense/core`.
 
 | Field | Type | Required | Default | Values |
 |---|---|---|---|---|
@@ -117,7 +117,7 @@ Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/OpenVPN/OpenVPN.xm
 
 ### Fields
 
-Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/OpenVPN/OpenVPN.xml#Instances.Instance`.
+Read from `Instances.Instance` in [`OpenVPN.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/OpenVPN/OpenVPN.xml) of `opnsense/core`.
 
 | Field | Type | Required | Default | Values |
 |---|---|---|---|---|
@@ -263,7 +263,7 @@ Generate `key` with `openvpn/instances/gen_key/tls-crypt`, or `tls-auth` and `tl
 
 ### Fields
 
-Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/OpenVPN/OpenVPN.xml#StaticKeys.StaticKey`.
+Read from `StaticKeys.StaticKey` in [`OpenVPN.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/OpenVPN/OpenVPN.xml) of `opnsense/core`.
 
 | Field | Type | Required | Default | Values |
 |---|---|---|---|---|

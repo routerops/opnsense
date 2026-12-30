@@ -26,7 +26,7 @@ Names are not unique; keep them unique, the lookup takes the name. Every apply r
 
 ### Fields
 
-Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/Unbound/Unbound.xml#acls.acl`.
+Read from `acls.acl` in [`Unbound.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Unbound/Unbound.xml) of `opnsense/core`.
 
 | Field | Type | Required | Default | Values |
 |---|---|---|---|---|
@@ -107,7 +107,7 @@ Forward and DNS over TLS items share one list; the action name sets `type` and o
 
 ### Fields
 
-Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/Unbound/Unbound.xml#dots.dot`.
+Read from `dots.dot` in [`Unbound.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Unbound/Unbound.xml) of `opnsense/core`.
 
 | Field | Type | Required | Default | Values |
 |---|---|---|---|---|
@@ -191,7 +191,7 @@ Every apply restarts Unbound, so DNS stops answering for a moment. A save that c
 
 ### Fields
 
-Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/Unbound/Unbound.xml#general`.
+Read from `general` in [`Unbound.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Unbound/Unbound.xml) of `opnsense/core`.
 
 | Field | Type | Required | Default | Values |
 |---|---|---|---|---|
@@ -255,7 +255,7 @@ Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/Unbound/Unbound.xm
 
 ### Fields
 
-Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/Unbound/Unbound.xml#aliases.alias`.
+Read from `aliases.alias` in [`Unbound.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Unbound/Unbound.xml) of `opnsense/core`.
 
 | Field | Type | Required | Default | Values |
 |---|---|---|---|---|
@@ -338,7 +338,7 @@ Do not send `aliases`: OPNsense adds and deletes alias items from it; manage the
 
 ### Fields
 
-Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/Unbound/Unbound.xml#hosts.host`.
+Read from `hosts.host` in [`Unbound.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Unbound/Unbound.xml) of `opnsense/core`.
 
 | Field | Type | Required | Default | Values |
 |---|---|---|---|---|

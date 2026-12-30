@@ -25,7 +25,7 @@ Kea serves DHCP only with `enabled: true` and at least one entry in `interfaces`
 
 ### Fields
 
-Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/Kea/KeaDhcpv4.xml#general`.
+Read from `general` in [`KeaDhcpv4.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Kea/KeaDhcpv4.xml) of `opnsense/core`.
 
 | Field | Type | Required | Default | Values |
 |---|---|---|---|---|
@@ -80,7 +80,7 @@ Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/Kea/KeaDhcpv4.xml#
 
 ### Fields
 
-Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/Kea/KeaDhcpv4.xml#reservations.reservation`.
+Read from `reservations.reservation` in [`KeaDhcpv4.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Kea/KeaDhcpv4.xml) of `opnsense/core`.
 
 | Field | Type | Required | Default | Values |
 |---|---|---|---|---|
@@ -180,7 +180,7 @@ While `option_data_autocollect` is on, leave the `option_data` fields unset, bec
 
 ### Fields
 
-Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/Kea/KeaDhcpv4.xml#subnets.subnet4`.
+Read from `subnets.subnet4` in [`KeaDhcpv4.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Kea/KeaDhcpv4.xml) of `opnsense/core`.
 
 | Field | Type | Required | Default | Values |
 |---|---|---|---|---|

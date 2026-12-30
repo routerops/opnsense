@@ -1,6 +1,7 @@
 {# SPDX-FileCopyrightText: routerops.opnsense contributors #}
 {# SPDX-License-Identifier: GPL-3.0-or-later #}
 {% from 'example.yml.j2' import example_task %}
+{% from 'source-url.j2' import source_url %}
 {% macro codes(values) %}{{ values | map('regex_replace', '^(.*)$', '`\\1`') | join(', ') if values else '-' }}{% endmacro %}
 <!-- Generated from meta/areas.yml by make docs; do not edit. -->
 # Area `{{ opnsense_docs_area }}`
@@ -37,7 +38,8 @@
 {% set f = lookup('ansible.builtin.file', opnsense_docs_root ~ '/meta/fields/' ~ entry['key'] ~ '.yml') | from_yaml %}
 ### Fields
 
-Read from `{{ f['source'] }}`.
+{% set model = e['model'] %}
+Read from {{ '`' ~ model['node'] ~ '` in ' if model.get('node') }}[`{{ model['file'] | basename }}`]({{ source_url(model, model['file'], opnsense_tested) }}) of `opnsense/{{ 'plugins' if model.get('plugin_dir') else 'core' }}`.
 
 | Field | Type | Required | Default | Values |
 |---|---|---|---|---|

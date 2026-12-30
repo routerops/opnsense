@@ -1,0 +1,5 @@
+{# SPDX-FileCopyrightText: routerops.opnsense contributors #}
+{# SPDX-License-Identifier: GPL-3.0-or-later #}
+{% macro source_url(model, file, release) -%}
+https://github.com/opnsense/{{ 'plugins' if model.get('plugin_dir') else 'core' }}/blob/{{ release }}/{{ model['plugin_dir'] ~ '/' if model.get('plugin_dir') }}src/opnsense/mvc/app/models/OPNsense/{{ file }}
+{%- endmacro %}

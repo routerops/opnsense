@@ -26,7 +26,7 @@ Items are keyed by the interface name (`opt1`); the outcome `uuid` is that name,
 
 ### Fields
 
-Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/Interfaces/NetworkInterface.xml#interface`.
+Read from `interface` in [`NetworkInterface.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Interfaces/NetworkInterface.xml) of `opnsense/core`.
 
 | Field | Type | Required | Default | Values |
 |---|---|---|---|---|
@@ -152,7 +152,7 @@ Send the address as `network`; OPNsense reads and returns it in that form, not a
 
 ### Fields
 
-Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/Interfaces/Vip.xml#vip`.
+Read from `vip` in [`Vip.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Interfaces/Vip.xml) of `opnsense/core`.
 
 | Field | Type | Required | Default | Values |
 |---|---|---|---|---|
@@ -236,7 +236,7 @@ Set `vlanif` (`vlan0.<tag>`) so the device name is known before the VLAN is assi
 
 ### Fields
 
-Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/Interfaces/Vlan.xml#vlan`.
+Read from `vlan` in [`Vlan.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Interfaces/Vlan.xml) of `opnsense/core`.
 
 | Field | Type | Required | Default | Values |
 |---|---|---|---|---|
