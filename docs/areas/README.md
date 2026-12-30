@@ -5,6 +5,9 @@ The integration tests of every item type run against OPNsense 26.7.11.
 
 | Area | Item type | Module | Path | Plugin | Minimum OPNsense | Stage |
 |---|---|---|---|---|---|---|
+| [acme](acme.md) | [ACME account](acme.md#acme-account) | `item` | `acmeclient/accounts` | `os-acme-client` | - | v0 |
+| [acme](acme.md) | [ACME certificate](acme.md#acme-certificate) | `item` | `acmeclient/certificates` | `os-acme-client` | - | v0 |
+| [acme](acme.md) | [ACME validation](acme.md#acme-validation) | `item` | `acmeclient/validations` | `os-acme-client` | - | v0 |
 | [auth](auth.md) | [Auth user](auth.md#auth-user) | `item` | `auth/user` | - | - | v0 |
 | [cron](cron.md) | [Cron job](cron.md#cron-job) | `item` | `cron/settings` | - | - | v0 |
 | [dnsmasq](dnsmasq.md) | [Dnsmasq domain override](dnsmasq.md#dnsmasq-domain-override) | `item` | `dnsmasq/settings` | - | - | v0 |
@@ -30,6 +33,7 @@ The integration tests of every item type run against OPNsense 26.7.11.
 | [kea](kea.md) | [Kea DHCPv4 general](kea.md#kea-dhcpv4-general) | `settings` | `kea/dhcpv4` | - | - | v0 |
 | [kea](kea.md) | [DHCPv4 reservation](kea.md#dhcpv4-reservation) | `item` | `kea/dhcpv4` | - | - | v0 |
 | [kea](kea.md) | [DHCPv4 subnet](kea.md#dhcpv4-subnet) | `item` | `kea/dhcpv4` | - | - | v0 |
+| [mdnsrepeater](mdnsrepeater.md) | [mDNS repeater](mdnsrepeater.md#mdns-repeater) | `settings` | `mdnsrepeater/settings` | `os-mdns-repeater` | - | v0 |
 | [nodeexporter](nodeexporter.md) | [node_exporter general](nodeexporter.md#node_exporter-general) | `settings` | `nodeexporter/general` | `os-node_exporter` | - | v0 |
 | [openvpn](openvpn.md) | [OpenVPN client-specific override](openvpn.md#openvpn-client-specific-override) | `item` | `openvpn/client_overwrites` | - | - | v0 |
 | [openvpn](openvpn.md) | [OpenVPN instance](openvpn.md#openvpn-instance) | `item` | `openvpn/instances` | - | - | v0 |

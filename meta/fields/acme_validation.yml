@@ -1,0 +1,1957 @@
+# SPDX-FileCopyrightText: routerops.opnsense contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Generated from the OPNsense model XML by make fields; do not edit.
+---
+source: "opnsense/plugins:security/acme-client/src/opnsense/mvc/app/models/OPNsense/AcmeClient/AcmeClient.xml#validations.validation"
+fields:
+  - name: "id"
+    type: "UniqueIdField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "enabled"
+    type: "BooleanField"
+    required: true
+    default: "1"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "name"
+    type: "TextField"
+    required: true
+    multiple: false
+    volatile: false
+    options: []
+  - name: "description"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "method"
+    type: "OptionField"
+    required: true
+    default: "dns01"
+    multiple: false
+    volatile: false
+    options:
+      - "http01"
+      - "dns01"
+      - "tlsalpn01"
+  - name: "http_service"
+    type: "OptionField"
+    required: true
+    default: "opnsense"
+    multiple: false
+    volatile: false
+    options:
+      - "opnsense"
+      - "haproxy"
+  - name: "http_opn_autodiscovery"
+    type: "BooleanField"
+    required: false
+    default: "1"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "http_opn_interface"
+    type: "InterfaceField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "http_opn_ipaddresses"
+    type: "CSVListField"
+    required: false
+    multiple: true
+    volatile: false
+    options: []
+  - name: "http_haproxyInject"
+    type: "BooleanField"
+    required: false
+    default: "1"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "http_haproxyFrontends"
+    type: "ModelRelationField"
+    required: false
+    multiple: true
+    volatile: false
+    options: []
+  - name: "tlsalpn_service"
+    type: "OptionField"
+    required: true
+    default: "acme"
+    multiple: false
+    volatile: false
+    options:
+      - "acme"
+  - name: "tlsalpn_acme_autodiscovery"
+    type: "BooleanField"
+    required: false
+    default: "1"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "tlsalpn_acme_interface"
+    type: "InterfaceField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "tlsalpn_acme_ipaddresses"
+    type: "CSVListField"
+    required: false
+    multiple: true
+    volatile: false
+    options: []
+  - name: "dns_service"
+    type: "OptionField"
+    required: true
+    default: "dns_freedns"
+    multiple: false
+    volatile: false
+    options:
+      - "dns_1984hosting"
+      - "dns_acmedns"
+      - "dns_acmeproxy"
+      - "dns_active24"
+      - "dns_ad"
+      - "dns_ali"
+      - "dns_kas"
+      - "dns_arvan"
+      - "dns_artfiles"
+      - "dns_aurora"
+      - "dns_autodns"
+      - "dns_aws"
+      - "dns_azure"
+      - "dns_bhosted"
+      - "dns_bunny"
+      - "dns_cloudns"
+      - "dns_cf"
+      - "dns_cx"
+      - "dns_cn"
+      - "dns_conoha"
+      - "dns_constellix"
+      - "dns_cpanel"
+      - "dns_cyon"
+      - "dns_ddnss"
+      - "dns_desec"
+      - "dns_dgon"
+      - "dns_da"
+      - "dns_dnsexit"
+      - "dns_dnshome"
+      - "dns_dnsimple"
+      - "dns_dnsmint"
+      - "dns_dnsservices"
+      - "dns_domeneshop"
+      - "dns_me"
+      - "dns_dp"
+      - "dns_doapi"
+      - "dns_do"
+      - "dns_dreamhost"
+      - "dns_duckdns"
+      - "dns_dyn"
+      - "dns_dynu"
+      - "dns_dynv6"
+      - "dns_easydns"
+      - "dns_edgecenter"
+      - "dns_euserv"
+      - "dns_exoscale"
+      - "dns_fornex"
+      - "dns_freedns"
+      - "dns_freemyip"
+      - "dns_gandi_livedns"
+      - "dns_gcore"
+      - "dns_gd"
+      - "dns_gcloud"
+      - "dns_googledomains"
+      - "dns_gdnsdk"
+      - "dns_hetzner"
+      - "dns_hetznercloud"
+      - "dns_hexonet"
+      - "dns_hostingde"
+      - "dns_hostinger"
+      - "dns_he"
+      - "dns_he_ddns"
+      - "dns_infoblox"
+      - "dns_infomaniak"
+      - "dns_internetbs"
+      - "dns_inwx"
+      - "dns_ionos"
+      - "dns_ipv64"
+      - "dns_ispconfig"
+      - "dns_jd"
+      - "dns_joker"
+      - "dns_kinghost"
+      - "dns_knot"
+      - "dns_leaseweb"
+      - "dns_lexicon"
+      - "dns_limacity"
+      - "dns_linode"
+      - "dns_linode_v4"
+      - "dns_loopia"
+      - "dns_lua"
+      - "dns_miab"
+      - "dns_mijnhost"
+      - "dns_mydnsjp"
+      - "dns_myloc"
+      - "dns_mythic_beasts"
+      - "dns_namecom"
+      - "dns_namecheap"
+      - "dns_namesilo"
+      - "dns_nederhost"
+      - "dns_netcup"
+      - "dns_nic"
+      - "dns_njalla"
+      - "dns_nsone"
+      - "dns_nsupdate"
+      - "dns_online"
+      - "dns_openprovider_rest"
+      - "dns_opnsense"
+      - "dns_oci"
+      - "dns_ovh"
+      - "dns_pdns"
+      - "dns_pleskxml"
+      - "dns_pointhq"
+      - "dns_porkbun"
+      - "dns_rackspace"
+      - "dns_rage4"
+      - "dns_rcode0"
+      - "dns_regru"
+      - "dns_scaleway"
+      - "dns_schlundtech"
+      - "dns_selectel"
+      - "dns_selfhost"
+      - "dns_servercow"
+      - "dns_simply"
+      - "dns_spaceship"
+      - "dns_technitium"
+      - "dns_timeweb"
+      - "dns_transip"
+      - "dns_udr"
+      - "dns_unoeuro"
+      - "dns_variomedia"
+      - "dns_vscale"
+      - "dns_vultr"
+      - "dns_websupport"
+      - "dns_wedos"
+      - "dns_world4you"
+      - "dns_yandex"
+      - "dns_zilore"
+      - "dns_zone"
+      - "dns_zoneedit"
+      - "dns_zonomi"
+  - name: "dns_sleep"
+    type: "IntegerField"
+    required: true
+    default: "0"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_active24_api_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_active24_api_secret"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_ad_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_ali_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_ali_secret"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_autodns_user"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_autodns_password"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_autodns_context"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_aws_id"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_aws_secret"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_azuredns_subscriptionid"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_azuredns_tenantid"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_azuredns_appid"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_azuredns_clientsecret"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_azuredns_managedidentity"
+    type: "BooleanField"
+    required: false
+    default: "0"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_bhosted_user"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_bhosted_password"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_bhosted_ttl"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_bhosted_sld"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_bhosted_tld"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_bunny_api_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_cf_email"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_cf_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_cf_token"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_cf_account_id"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_cf_zone_id"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_cloudns_auth_id"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_cloudns_sub_auth_id"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_cloudns_auth_password"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_cx_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_cx_secret"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_cyon_user"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_cyon_password"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_da_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_da_insecure"
+    type: "BooleanField"
+    required: false
+    default: "1"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_ddnss_token"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_dgon_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_dnsexit_auth_user"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_dnsexit_auth_pass"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_dnsexit_api"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_dnshome_password"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_dnshome_subdomain"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_dnsimple_token"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_dnsservices_user"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_dnsservices_password"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_doapi_token"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_do_pid"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_do_password"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_domeneshop_token"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_domeneshop_secret"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_dp_id"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_dp_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_dh_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_duckdns_token"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_dyn_customer"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_dyn_user"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_dyn_password"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_dynu_clientid"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_dynu_secret"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_freedns_user"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_freedns_password"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_freemyip_token"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_fornex_api_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_gandi_livedns_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_gandi_livedns_token"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_gcloud_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_gcore_token"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_googledomains_access_token"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_googledomains_zone"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_gd_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_gd_secret"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_hostingde_server"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_hostingde_apiKey"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_hostinger_token"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_he_user"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_he_password"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_he_ddns_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_infoblox_credentials"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_infoblox_server"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_inwx_user"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_inws_password"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_inwx_password"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_inwx_shared_secret"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_ionos_prefix"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_ionos_secret"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_ipv64_token"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_ispconfig_user"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_ispconfig_password"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_ispconfig_api"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_ispconfig_insecure"
+    type: "BooleanField"
+    required: false
+    default: "1"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_jd_id"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_jd_region"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_jd_secret"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_joker_username"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_joker_password"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_kinghost_username"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_kinghost_password"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_knot_server"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_knot_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_lexicon_provider"
+    type: "OptionField"
+    required: false
+    default: "cloudflare"
+    multiple: false
+    volatile: false
+    options:
+      - "aliyun"
+      - "aurora"
+      - "auto"
+      - "azure"
+      - "cloudflare"
+      - "cloudns"
+      - "cloudxns"
+      - "conoha"
+      - "constellix"
+      - "digitalocean"
+      - "dinahosting"
+      - "directadmin"
+      - "dnsimple"
+      - "dnsmadeeasy"
+      - "dnspark"
+      - "dnspod"
+      - "dreamhost"
+      - "easydns"
+      - "easyname"
+      - "exoscale"
+      - "gandi"
+      - "gehirn"
+      - "glesys"
+      - "godaddy"
+      - "googleclouddns"
+      - "gratisdns"
+      - "henet"
+      - "hetzner"
+      - "hover"
+      - "infoblox"
+      - "internetbs"
+      - "inwx"
+      - "linode"
+      - "linode4"
+      - "localzone"
+      - "luadns"
+      - "memset"
+      - "namecheap"
+      - "namesilo"
+      - "netcup"
+      - "nfsn"
+      - "nsone"
+      - "onapp"
+      - "online"
+      - "ovh"
+      - "plesk"
+      - "pointhq"
+      - "powerdns"
+      - "rackspace"
+      - "rage4"
+      - "route53"
+      - "safedns"
+      - "sakuracloud"
+      - "softlayer"
+      - "subreg"
+      - "transip"
+      - "vultr"
+      - "yandex"
+      - "zeit"
+      - "zilore"
+      - "zonomi"
+  - name: "dns_lexicon_user"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_lexicon_token"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_limacity_apikey"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_linode_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_linode_v4_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_loopia_api"
+    type: "TextField"
+    required: false
+    default: "https://api.loopia.se/RPCSERV"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_loopia_user"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_loopia_password"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_lua_email"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_lua_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_miab_user"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_miab_password"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_miab_server"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_me_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_me_secret"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_mydnsjp_masterid"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_mydnsjp_password"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_myloc_token"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_mythic_beasts_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_mythic_beasts_secret"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_namecheap_user"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_namecheap_api"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_namecheap_sourceip"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_namecom_user"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_namecom_token"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_namesilo_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_nederhost_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_netcup_cid"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_netcup_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_netcup_pw"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_njalla_token"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_nsone_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_nsupdate_server"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_nsupdate_zone"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_nsupdate_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_oci_cli_user"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_oci_cli_tenancy"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_oci_cli_region"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_oci_cli_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_online_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_openprovider_rest_username"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_openprovider_rest_password"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_opnsense_host"
+    type: "TextField"
+    required: false
+    default: "localhost"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_opnsense_port"
+    type: "TextField"
+    required: false
+    default: "443"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_opnsense_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_opnsense_token"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_opnsense_insecure"
+    type: "BooleanField"
+    required: false
+    default: "0"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_ovh_app_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_ovh_app_secret"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_ovh_consumer_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_ovh_endpoint"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_pleskxml_user"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_pleskxml_pass"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_pleskxml_uri"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_pdns_url"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_pdns_serverid"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_pdns_token"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_porkbun_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_porkbun_secret"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_sl_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_sl_apiver"
+    type: "OptionField"
+    required: false
+    multiple: false
+    volatile: false
+    options:
+      - "v1"
+      - "v2"
+  - name: "dns_sl_token_lifetime"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_sl_account_id"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_sl_project_name"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_sl_login_name"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_sl_password"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_selfhost_apikey"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_selfhost_map"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_servercow_username"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_servercow_password"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_simply_api_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_simply_account_name"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_spaceship_api_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_spaceship_api_secret"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_spaceship_root_domain"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_technitium_token"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_technitium_hostname"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_transip_username"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_transip_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_transip_token_global_key"
+    type: "BooleanField"
+    required: false
+    default: "0"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_timeweb_token"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_udr_user"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_udr_password"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_uno_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_uno_user"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_vscale_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_vultr_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_yandex_token"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_zilore_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_zm_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_gdnsdk_user"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_gdnsdk_password"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_acmedns_user"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_acmedns_password"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_acmedns_subdomain"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_acmedns_updateurl"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_acmedns_baseurl"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_acmeproxy_endpoint"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_acmeproxy_username"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_acmeproxy_password"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_variomedia_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_schlundtech_user"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_schlundtech_password"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_easydns_apitoken"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_easydns_apikey"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_edgecenter_apikey"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_euserv_user"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_euserv_password"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_leaseweb_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_cn_user"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_cn_password"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_arvan_token"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_artfiles_username"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_artfiles_password"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_hetzner_token"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_hetznercloud_token"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_hexonet_login"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_hexonet_password"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_1984hosting_user"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_1984hosting_password"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_1984hosting_totp_secret"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_kas_login"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_kas_authdata"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_kas_authtype"
+    type: "OptionField"
+    required: false
+    default: "plain"
+    multiple: false
+    volatile: false
+    options:
+      - "plain"
+      - "sha1"
+  - name: "dns_dnsmint_api_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_desec_token"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_desec_name"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_infomaniak_token"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_zone_username"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_zone_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_dynv6_token"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_cpanel_user"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_cpanel_token"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_cpanel_hostname"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_regru_username"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_regru_password"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_nic_username"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_nic_password"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_nic_client"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_nic_secret"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_websupport_api_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_websupport_api_secret"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_wedos_username"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_wedos_wapipass"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_world4you_username"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_world4you_password"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_aurora_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_aurora_secret"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_conoha_user"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_conoha_password"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_conoha_tenantid"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_conoha_idapi"
+    type: "TextField"
+    required: false
+    default: "https://identity.xxxx.conoha.io/v2.0"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_constellix_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_constellix_secret"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_exoscale_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_exoscale_secret"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_internetbs_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_internetbs_password"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_pointhq_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_pointhq_email"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_rackspace_user"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_rackspace_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_rage4_token"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_rage4_user"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_rcode0_api_token"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_rcode0_url"
+    type: "TextField"
+    required: false
+    default: "https://my.rcodezero.at"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_rcode0_ttl"
+    type: "IntegerField"
+    required: false
+    default: "60"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_mijnhost_api_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_scaleway_token"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_zoneedit_id"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "dns_zoneedit_token"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []

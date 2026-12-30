@@ -151,6 +151,136 @@ notes:
 
 # BEGIN EXAMPLES: generated from meta/areas.yml by make docs
 EXAMPLES = r"""
+- name: Add a Let's Encrypt staging account
+  routerops.opnsense.item:
+    url: https://fw.example
+    api_key: "{{ opnsense_api_key }}"
+    api_secret: "{{ opnsense_api_secret }}"
+    path: "acmeclient/accounts"
+    key: "account"
+    lookup: ["name"]
+    actions:
+      add: "add"
+      del: "del"
+      get: "get"
+      search: "search"
+      set: "update"
+    secret_fields: ["key", "eab_hmac"]
+    apply: "acmeclient/service/reconfigure"
+    items:
+      - fields:
+          name: "routerops example"
+          ca: "letsencrypt_test"
+          email: "acme@routerops.test"
+
+- name: Remove an account
+  routerops.opnsense.item:
+    url: https://fw.example
+    api_key: "{{ opnsense_api_key }}"
+    api_secret: "{{ opnsense_api_secret }}"
+    path: "acmeclient/accounts"
+    key: "account"
+    lookup: ["name"]
+    actions:
+      add: "add"
+      del: "del"
+      get: "get"
+      search: "search"
+      set: "update"
+    secret_fields: ["key", "eab_hmac"]
+    apply: "acmeclient/service/reconfigure"
+    items:
+      - fields:
+          name: "routerops example"
+        state: "absent"
+
+- name: Add a certificate
+  routerops.opnsense.item:
+    url: https://fw.example
+    api_key: "{{ opnsense_api_key }}"
+    api_secret: "{{ opnsense_api_secret }}"
+    path: "acmeclient/certificates"
+    key: "certificate"
+    lookup: ["name"]
+    actions:
+      add: "add"
+      del: "del"
+      get: "get"
+      search: "search"
+      set: "update"
+    apply: "acmeclient/service/reconfigure"
+    items:
+      - fields:
+          name: "rt-example.routerops.test"
+          altNames: ["www.rt-example.routerops.test"]
+          account: "EXAMPLE_ACCOUNT_UUID"
+          validationMethod: "EXAMPLE_VALIDATION_UUID"
+          description: "routerops example"
+
+- name: Remove a certificate
+  routerops.opnsense.item:
+    url: https://fw.example
+    api_key: "{{ opnsense_api_key }}"
+    api_secret: "{{ opnsense_api_secret }}"
+    path: "acmeclient/certificates"
+    key: "certificate"
+    lookup: ["name"]
+    actions:
+      add: "add"
+      del: "del"
+      get: "get"
+      search: "search"
+      set: "update"
+    apply: "acmeclient/service/reconfigure"
+    items:
+      - fields:
+          name: "rt-example.routerops.test"
+        state: "absent"
+
+- name: Validate through Cloudflare DNS
+  routerops.opnsense.item:
+    url: https://fw.example
+    api_key: "{{ opnsense_api_key }}"
+    api_secret: "{{ opnsense_api_secret }}"
+    path: "acmeclient/validations"
+    key: "validation"
+    lookup: ["name"]
+    actions:
+      add: "add"
+      del: "del"
+      get: "get"
+      search: "search"
+      set: "update"
+    secret_fields: ["dns_cf_token", "dns_cf_key"]
+    apply: "acmeclient/service/reconfigure"
+    items:
+      - fields:
+          name: "routerops example"
+          method: "dns01"
+          dns_service: "dns_cf"
+          dns_cf_token: "EXAMPLE_TOKEN"
+
+- name: Remove a validation
+  routerops.opnsense.item:
+    url: https://fw.example
+    api_key: "{{ opnsense_api_key }}"
+    api_secret: "{{ opnsense_api_secret }}"
+    path: "acmeclient/validations"
+    key: "validation"
+    lookup: ["name"]
+    actions:
+      add: "add"
+      del: "del"
+      get: "get"
+      search: "search"
+      set: "update"
+    secret_fields: ["dns_cf_token", "dns_cf_key"]
+    apply: "acmeclient/service/reconfigure"
+    items:
+      - fields:
+          name: "routerops example"
+        state: "absent"
+
 - name: Add a user
   routerops.opnsense.item:
     url: https://fw.example

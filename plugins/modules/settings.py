@@ -117,6 +117,19 @@ EXAMPLES = r"""
     fields:
       valid_lifetime: 7200
 
+- name: Repeat mDNS between two networks
+  routerops.opnsense.settings:
+    url: https://fw.example
+    api_key: "{{ opnsense_api_key }}"
+    api_secret: "{{ opnsense_api_secret }}"
+    path: "mdnsrepeater/settings"
+    key: "mdnsrepeater"
+    apply: "mdnsrepeater/service/reconfigure"
+    fields:
+      enabled: true
+      interfaces: ["lan", "wan"]
+      blocklist: ["10.250.120.0/24"]
+
 - name: Enable node_exporter on port 9100
   routerops.opnsense.settings:
     url: https://fw.example

@@ -1,0 +1,33 @@
+# SPDX-FileCopyrightText: routerops.opnsense contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Generated from the OPNsense model XML by make fields; do not edit.
+---
+source: "opnsense/plugins:net/mdns-repeater/src/opnsense/mvc/app/models/OPNsense/MDNSRepeater/MDNSRepeater.xml"
+fields:
+  - name: "enabled"
+    type: "BooleanField"
+    required: true
+    default: "0"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "enablecarp"
+    type: "BooleanField"
+    required: true
+    default: "0"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "interfaces"
+    type: "InterfaceField"
+    required: true
+    default: "lan"
+    multiple: true
+    volatile: false
+    options: []
+  - name: "blocklist"
+    type: "NetworkField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
