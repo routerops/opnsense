@@ -12,9 +12,9 @@ BIN ?= $(CURDIR)/$(VENV)/bin
 .PHONY: venv collection-tree collection-tree-oldest lint sanity units sanity-oldest units-oldest secrets changelog-lint licences fields fields-test api-inventory inventory-test key-agent-test tool-tests opnsense-release docs docs-generate docs-check check integration fault fault-run
 
 venv:
-	python3.12 -m venv $(VENV)
+	python3.13 -m venv --clear $(VENV)
 	$(VENV)/bin/pip install -q -r requirements-dev.txt
-	python3.12 -m venv $(VENV_OLDEST)
+	python3.12 -m venv --clear $(VENV_OLDEST)
 	$(VENV_OLDEST)/bin/pip install -q -r requirements-oldest.txt
 
 collection-tree: DEST = $(COLL)
@@ -28,10 +28,10 @@ lint:
 	$(BIN)/ansible-lint
 
 sanity: collection-tree
-	cd $(COLL) && $(BIN)/ansible-test sanity --venv --python 3.12
+	cd $(COLL) && $(BIN)/ansible-test sanity --venv --python 3.13
 
 units: collection-tree
-	cd $(COLL) && $(BIN)/ansible-test units --venv --python 3.12
+	cd $(COLL) && $(BIN)/ansible-test units --venv --python 3.13
 
 sanity-oldest: collection-tree-oldest
 	cd $(COLL_OLDEST) && $(CURDIR)/$(VENV_OLDEST)/bin/ansible-test sanity --venv --python 3.12

@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: routerops.opnsense contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
-ansible-core==2.21.5
+ansible-core==2.22.1
 ansible-lint==26.10.1
 pre-commit==4.7.0
 antsibull-changelog==0.35.1
