@@ -1,11 +1,26 @@
 {
   "extends": ["config:recommended"],
   "pip_requirements": {
-    "fileMatch": ["requirements-dev\\.txt$", "requirements-oldest\\.txt$"]
+    "managerFilePatterns": ["/^requirements-(dev|previous|oldest)\\.txt$/"]
   },
   "packageRules": [
     {
-      "matchFileNames": ["requirements-oldest.txt"],
+      "matchFileNames": ["requirements-previous.txt", "requirements-oldest.txt"],
+      "separateMinorPatch": true
+    },
+    {
+      "matchFileNames": ["requirements-previous.txt", "requirements-oldest.txt"],
+      "matchUpdateTypes": ["major", "minor"],
+      "enabled": false
+    },
+    {
+      "matchFileNames": ["mise.toml"],
+      "matchDepNames": ["python"],
+      "separateMinorPatch": true
+    },
+    {
+      "matchFileNames": ["mise.toml"],
+      "matchDepNames": ["python"],
       "matchUpdateTypes": ["major", "minor"],
       "enabled": false
     }

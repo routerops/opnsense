@@ -13,11 +13,21 @@ permissions:
 
 jobs:
   check:
+    name: check (${{ matrix.release }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        ansible-core: ["2.20.10", "2.21.5"]
+        include:
+          - release: oldest
+            requirements: requirements-oldest.txt
+            python: "3.12"
+          - release: previous
+            requirements: requirements-previous.txt
+            python: "3.12"
+          - release: newest
+            requirements: requirements-dev.txt
+            python: "3.13"
     defaults:
       run:
         working-directory: ansible_collections/routerops/opnsense
@@ -29,16 +39,17 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python }}
       - name: Install the tools
-        run: pip install "ansible-core==${{ matrix.ansible-core }}" ansible-lint==26.10.1 antsibull-changelog==0.35.1
+        run: pip install -r ${{ matrix.requirements }}
       - name: Run ansible-lint
-        if: matrix.ansible-core == '2.21.5'
+        if: matrix.release == 'newest'
         run: ansible-lint
       - name: Check the generated docs
-        if: matrix.ansible-core == '2.21.5'
+        if: matrix.release == 'newest'
         run: make docs-check BIN="$(dirname "$(command -v ansible-playbook)")"
       - name: Lint the changelog fragments
+        if: matrix.release == 'newest'
         run: antsibull-changelog lint
       - name: Run sanity tests
         run: ansible-test sanity --docker default
@@ -59,7 +70,7 @@ jobs:
       - name: Scan for secrets
         run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.30.1 git /repo --no-banner
       - name: Check licence headers
-        run: pip install "reuse[charset-normalizer]==6.2.0" && reuse lint
+        run: pip install "$(grep '^reuse' requirements-dev.txt)" && reuse lint
 
   tools:
     runs-on: ubuntu-latest
