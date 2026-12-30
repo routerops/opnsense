@@ -20,7 +20,6 @@
 | Privileges | `page-firewall-alias-edit` ("Firewall: Alias: Edit", `api/firewall/alias/*`) |
 | Minimum OPNsense | - |
 | Plugin | - |
-| Stage | v0 |
 
 ### Fields
 
@@ -135,7 +134,6 @@ Read from `aliases.alias` in [`Alias.xml`](https://github.com/opnsense/core/blob
 | Privileges | `page-firewall-nat-portforward-edit` ("Firewall: NAT: Destination NAT", `api/firewall/d_nat/*`) |
 | Minimum OPNsense | - |
 | Plugin | - |
-| Stage | v0 |
 
 ### Fields
 
@@ -242,7 +240,6 @@ Read from `rule` in [`DNat.xml`](https://github.com/opnsense/core/blob/26.7.11/s
 | Privileges | `page-filter-api` ("Firewall: Rules [new]", `api/firewall/filter/*`) |
 | Minimum OPNsense | - |
 | Plugin | - |
-| Stage | v0 |
 
 ### Fields
 
@@ -400,7 +397,6 @@ Read from `rules.rule` in [`Filter.xml`](https://github.com/opnsense/core/blob/2
 | Privileges | `page-firewall-nat-1-1-edit` ("Firewall: NAT: 1:1", `api/firewall/one_to_one/*`) |
 | Minimum OPNsense | - |
 | Plugin | - |
-| Stage | v0 |
 
 ### Fields
 
@@ -515,7 +511,6 @@ Read from `onetoone.rule` in [`Filter.xml`](https://github.com/opnsense/core/blo
 | Privileges | `page-filter-snat-api` ("Firewall: NAT: Source NAT", `api/firewall/source_nat/*`) |
 | Minimum OPNsense | - |
 | Plugin | - |
-| Stage | v0 |
 
 OPNsense lists source NAT rules only in the outbound NAT mode `hybrid` or `advanced` (default `automatic`). Set the mode with the outbound NAT mode entry first, or every run adds a duplicate rule and `absent` finds nothing.
 
@@ -616,7 +611,6 @@ Read from `snatrules.rule` in [`Filter.xml`](https://github.com/opnsense/core/bl
 | Privileges | `page-filter-snat-api` ("Firewall: NAT: Source NAT", `api/firewall/source_nat/*`) |
 | Minimum OPNsense | - |
 | Plugin | - |
-| Stage | v0 |
 
 ### Fields
 

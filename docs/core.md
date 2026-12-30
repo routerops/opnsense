@@ -181,11 +181,11 @@ Method: search every `src/www/*.php` file at tag 26.7.7 (26 files) for `write_co
 | Crash reporter: contact e-mail, deployment type | `crash_reporter.php` | none | no |
 | Own password and API token generation for the logged-in user (`user_allow_gen_token`) | `system_usermanager_passwordmg.php` | partial: `auth/user` sets any user's password and API keys. The `user_allow_gen_token` system flag is legacy only (unverified) | no |
 
-## Not in spec but writable through item/settings
+## Writable through item or settings, not in the area catalog
 
 Checked by hand at 26.7.7.
 
-These MVC model writes at 26.7.7 fit `item` or `settings`, but no stage in the spec names them.
+These MVC model writes at 26.7.7 fit `item` or `settings`, but the [area catalog](areas/README.md) has no entry for them.
 
 Core
 - `core/firmware` settings (mirror, flavour, type, subscription) via `getOptions`/`set`: partly. The response shape is unverified.

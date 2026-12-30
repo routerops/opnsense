@@ -19,7 +19,6 @@
 | Privileges | `page-services-mdnsrepeater` ("Services: mDNS Repeater", `api/mdnsrepeater/*`) |
 | Minimum OPNsense | - |
 | Plugin | `os-mdns-repeater` |
-| Stage | v0 |
 
 The repeater needs at least two interfaces. With only one, the apply answers that the service failed to start. Every apply restarts the repeater.
 

@@ -20,7 +20,6 @@
 | Privileges | `page-services-dnsforwarder` ("Services: Dnsmasq DNS/DHCP: Settings", `api/dnsmasq/*`) |
 | Minimum OPNsense | - |
 | Plugin | - |
-| Stage | v0 |
 
 The lookup includes `ip` and `ipset`, so one domain can go to several servers or feed several aliases. Send the unused one as `""`. With `ip` and `ipset` empty, Dnsmasq answers the domain from its hosts and leases only and never forwards it. With only `ipset` set, Dnsmasq forwards the domain as usual and adds its addresses to the alias. `!` is stored as empty and shows a change on every run. Every apply also reloads the firewall rules.
 
@@ -104,7 +103,6 @@ Read from `domainoverrides` in [`Dnsmasq.xml`](https://github.com/opnsense/core/
 | Privileges | `page-services-dnsforwarder` ("Services: Dnsmasq DNS/DHCP: Settings", `api/dnsmasq/*`) |
 | Minimum OPNsense | - |
 | Plugin | - |
-| Stage | v0 |
 
 Unbound holds port 53, and OPNsense runs Dnsmasq on port 53053 by default. Moving Dnsmasq onto a port another DNS service uses fails on save. Send `port: 0` to run Dnsmasq for DHCP only. Every apply also reloads the firewall rules.
 
@@ -187,7 +185,6 @@ Read from [`Dnsmasq.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opns
 | Privileges | `page-services-dnsforwarder` ("Services: Dnsmasq DNS/DHCP: Settings", `api/dnsmasq/*`) |
 | Minimum OPNsense | - |
 | Plugin | - |
-| Stage | v0 |
 
 ### Fields
 
@@ -300,7 +297,6 @@ Read from `hosts` in [`Dnsmasq.xml`](https://github.com/opnsense/core/blob/26.7.
 | Privileges | `page-services-dnsforwarder` ("Services: Dnsmasq DNS/DHCP: Settings", `api/dnsmasq/*`) |
 | Minimum OPNsense | - |
 | Plugin | - |
-| Stage | v0 |
 
 OPNsense clears the fields that do not fit `type` on a write that sends it, as the GUI always does, so the module sends `type` on every update. `type: set` clears `set_tag`, and `type: match` clears `tag`, `interface` and `force`. Send only the fields that fit, or every run shows a change. `option` takes the DHCP option number (`6` is dns-server). The module finds an option by its description, so keep descriptions unique. Options made in the GUI often have no description, and two of those collide, so give each one a description before managing it here.
 
@@ -388,7 +384,6 @@ Read from `dhcp_options` in [`Dnsmasq.xml`](https://github.com/opnsense/core/blo
 | Privileges | `page-services-dnsforwarder` ("Services: Dnsmasq DNS/DHCP: Settings", `api/dnsmasq/*`) |
 | Minimum OPNsense | - |
 | Plugin | - |
-| Stage | v0 |
 
 A range serves DHCP once Dnsmasq is enabled, which it is by default, and listens on the range's interface, by default only `lan`. With `dhcp.default_fw_rules` on, the firewall opens DHCP on the listen interfaces, or on every range interface when Dnsmasq listens on all. The lookup leaves out `constructor`, so two IPv6 ranges built from interfaces with the same `interface` and `start_addr` collide. Give them distinct start addresses. Every apply also reloads the firewall rules.
 

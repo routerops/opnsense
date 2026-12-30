@@ -21,7 +21,7 @@ Single source of rules for every contributor and agent. `CLAUDE.md` imports this
 | Docs | English. One fact in one place. Tables over long lists. No hard-wrapped prose. ASCII `->` arrows |
 | Changes | every user-visible change gets a fragment in `changelogs/fragments/`. Commit at logical checkpoints. A human reviews every change |
 | Confirm first | publishing to Galaxy, pushing tags, pushing to a shared branch, anything destructive or outward-facing |
-| Language | code, comments, commits and docs in English. Chat in the owner's language |
+| Language | code, comments, commits and docs in English. Chat in the language the user writes in |
 
 ## Ansible
 
@@ -65,4 +65,4 @@ Every module, playbook and role follows Tier A (the official Ansible documentati
 
 ## Confirm first
 
-Never publish to Galaxy, push tags or run integration tests against anything but the dedicated test VM without the owner's confirmation.
+Never publish to Galaxy, push tags or run integration tests against anything but the dedicated test VM without a maintainer's confirmation.

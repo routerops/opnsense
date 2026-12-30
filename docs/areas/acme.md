@@ -20,7 +20,6 @@
 | Privileges | `page-services-acmeclient` ("Services: ACME Client", `api/acmeclient/*`) |
 | Minimum OPNsense | - |
 | Plugin | `os-acme-client` |
-| Stage | v0 |
 
 Adding an account does not register it with the CA. `acmeclient/accounts/register/<uuid>` does that. Never send `key`, `statusCode` or `statusLastUpdate`. The API returns the account private key `key` and the EAB values. The module finds an account by its name, so keep names unique.
 
@@ -109,7 +108,6 @@ Read from `accounts.account` in [`AcmeClient.xml`](https://github.com/opnsense/p
 | Privileges | `page-services-acmeclient` ("Services: ACME Client", `api/acmeclient/*`) |
 | Minimum OPNsense | - |
 | Plugin | `os-acme-client` |
-| Stage | v0 |
 
 Adding a certificate does not issue it. `acmeclient/certificates/sign/<uuid>` issues it, and so does the renewal job (ACME enabled with auto renewal). Both contact the CA. `account` and `validationMethod` take the uuid of an enabled account and an enabled validation. Never send `certRefId`, `lastUpdate`, `statusCode` or `statusLastUpdate`. Deleting a certificate runs `acme.sh --remove` first and takes a few seconds. OPNsense deletes an account even while a certificate uses it, and the certificate's `account` is then empty. The module finds a certificate by its name, so keep names unique. In the examples, replace `EXAMPLE_ACCOUNT_UUID` and `EXAMPLE_VALIDATION_UUID` with the `uuid` values that the account and validation examples return.
 
@@ -206,7 +204,6 @@ Read from `certificates.certificate` in [`AcmeClient.xml`](https://github.com/op
 | Privileges | `page-services-acmeclient` ("Services: ACME Client", `api/acmeclient/*`) |
 | Minimum OPNsense | - |
 | Plugin | `os-acme-client` |
-| Stage | v0 |
 
 OPNsense calls this a challenge type. The API returns DNS provider credentials as plain fields. List the ones your provider uses in `secret_fields`, as the example does for Cloudflare. The module finds a validation by its name, so keep names unique.
 

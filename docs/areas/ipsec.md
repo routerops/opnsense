@@ -20,7 +20,6 @@
 | Privileges | `page-vpn-ipsec-connections` ("VPN: IPsec: Connections", `api/ipsec/connections/*`) |
 | Minimum OPNsense | - |
 | Plugin | - |
-| Stage | v0 |
 
 `connection` is the uuid of an IPsec connection. `connection` and `description` together identify a child, so keep descriptions unique per connection. Deleting the connection deletes its children too. A VTI pairs with a child through the same `reqid`. OPNsense does not check it. The apply needs IPsec enabled, as described for the IPsec connection. In the examples, replace `EXAMPLE_CONNECTION_UUID` with the `uuid` the connection example returns.
 
@@ -113,7 +112,6 @@ Read from `children.child` in [`Swanctl.xml`](https://github.com/opnsense/core/b
 | Privileges | `page-vpn-ipsec-connections` ("VPN: IPsec: Connections", `api/ipsec/connections/*`) |
 | Minimum OPNsense | - |
 | Plugin | - |
-| Stage | v0 |
 
 Deleting a connection also deletes its local and remote authentications and children. Do not send `local_ts` and `remote_ts`. OPNsense fills them from the children. Enable IPsec first with `ipsec/connections/toggle/1`. While IPsec is disabled, every apply fails with `Service "ipsec" failed to stop.` Every apply reloads the firewall rules. The module finds a connection by its description, so keep descriptions unique.
 
@@ -212,7 +210,6 @@ Read from `Connections.Connection` in [`Swanctl.xml`](https://github.com/opnsens
 | Privileges | `page-vpn-ipsec-connections` ("VPN: IPsec: Connections", `api/ipsec/connections/*`) |
 | Minimum OPNsense | - |
 | Plugin | - |
-| Stage | v0 |
 
 `connection` is the uuid of an IPsec connection. `connection` and `description` together identify an entry, so keep descriptions unique per connection. Deleting the connection deletes this entry too. The apply needs IPsec enabled, as described for the IPsec connection. In the examples, replace `EXAMPLE_CONNECTION_UUID` with the `uuid` the connection example returns.
 
@@ -298,7 +295,6 @@ Read from `locals.local` in [`Swanctl.xml`](https://github.com/opnsense/core/blo
 | Privileges | `page-vpn-ipsec-editkeys` ("VPN: IPsec: Edit Pre-Shared Keys", `api/ipsec/pre_shared_keys/*`) |
 | Minimum OPNsense | - |
 | Plugin | - |
-| Stage | v0 |
 
 `ident` and `remote_ident` together identify a key. The API returns the key. The diff and the return values mask it. The apply needs IPsec enabled, as described for the IPsec connection.
 
@@ -370,7 +366,6 @@ Read from `preSharedKeys.preSharedKey` in [`IPsec.xml`](https://github.com/opnse
 | Privileges | `page-vpn-ipsec-connections` ("VPN: IPsec: Connections", `api/ipsec/connections/*`) |
 | Minimum OPNsense | - |
 | Plugin | - |
-| Stage | v0 |
 
 `connection` is the uuid of an IPsec connection. `connection` and `description` together identify an entry, so keep descriptions unique per connection. Deleting the connection deletes this entry too. The apply needs IPsec enabled, as described for the IPsec connection. In the examples, replace `EXAMPLE_CONNECTION_UUID` with the `uuid` the connection example returns.
 
@@ -458,7 +453,6 @@ Read from `remotes.remote` in [`Swanctl.xml`](https://github.com/opnsense/core/b
 | Privileges | `page-vpn-ipsec-connections` ("VPN: IPsec: Connections", `api/ipsec/vti/*`) |
 | Minimum OPNsense | - |
 | Plugin | - |
-| Stage | v0 |
 
 `reqid` identifies a VTI and pairs it with the child of the same `reqid`. Send `local` and `remote` together or leave both out. Legacy tunnels show up in the search with ids like `ipsec1000`. The module leaves them alone. The apply needs IPsec enabled, as described for the IPsec connection.
 
