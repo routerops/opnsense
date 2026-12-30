@@ -1,0 +1,47 @@
+# SPDX-FileCopyrightText: routerops.opnsense contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Removes opnsense_test_one, opnsense_test_two and the items of every catalog example; belongs in an always section.
+---
+- name: Remove both test items
+  routerops.opnsense.item:
+    items:
+      - fields: "{{ opnsense_test_one }}"
+        state: absent
+      - fields: "{{ opnsense_test_two }}"
+        state: absent
+
+- name: Remove the catalog examples
+  routerops.opnsense.item:
+    items: >-
+      {{ ((item['items'] | rejectattr('state', 'defined') | list)
+          + (item['items'] | selectattr('state', 'defined') | rejectattr('state', 'equalto', 'query') | list))
+         | map('combine', {'state': 'absent'}) | list }}
+  loop: "{{ opnsense_test_area['examples'] }}"
+  loop_control:
+    label: "{{ item['name'] }}"
+
+- name: Look up the test items after the cleanup
+  routerops.opnsense.item:
+    items:
+      - fields: "{{ opnsense_test_one }}"
+        state: query
+      - fields: "{{ opnsense_test_two }}"
+        state: query
+  register: opnsense_test_left
+
+- name: Look up the catalog examples after the cleanup
+  routerops.opnsense.item:
+    items: >-
+      {{ ((item['items'] | rejectattr('state', 'defined') | list)
+          + (item['items'] | selectattr('state', 'defined') | rejectattr('state', 'equalto', 'query') | list))
+         | map('combine', {'state': 'query'}) | list }}
+  loop: "{{ opnsense_test_area['examples'] }}"
+  loop_control:
+    label: "{{ item['name'] }}"
+  register: opnsense_test_examples_left
+
+- name: Assert that the cleanup left nothing behind
+  ansible.builtin.assert:
+    that:
+      - opnsense_test_left['outcomes'] | map(attribute='uuid') | select | list | length == 0
+      - opnsense_test_examples_left['results'] | map(attribute='outcomes') | flatten | map(attribute='uuid') | select | list | length == 0

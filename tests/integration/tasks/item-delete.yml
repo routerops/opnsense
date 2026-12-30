@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: routerops.opnsense contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Deletes opnsense_test_one and opnsense_test_two; needs item-add.yml first.
+---
+- name: Remove both items
+  routerops.opnsense.item:
+    items:
+      - fields: "{{ opnsense_test_one }}"
+        state: absent
+      - fields: "{{ opnsense_test_two }}"
+        state: absent
+  register: opnsense_test_delete
+
+- name: Assert that both items were deleted
+  ansible.builtin.assert:
+    that:
+      - opnsense_test_delete['changed']
+      - opnsense_test_delete['outcomes'] | map(attribute='action') | list == ['deleted', 'deleted']
