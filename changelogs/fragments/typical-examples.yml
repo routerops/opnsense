@@ -1,0 +1,3 @@
+---
+minor_changes:
+  - item, settings - the module documentation shows a few typical examples. The pages under ``docs/areas/`` hold the examples of every area.

@@ -42,6 +42,12 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: Install the tools
         run: pip install -r ${{ matrix.requirements }}
+      - name: Install yq
+        if: matrix.release == 'newest'
+        uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
+        with:
+          install_args: yq
+          working_directory: ansible_collections/routerops/opnsense
       - name: Run ansible-lint
         if: matrix.release == 'newest'
         run: ansible-lint

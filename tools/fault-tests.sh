@@ -18,7 +18,7 @@ fault() {
     local file=$1 task=$2 change=$3 assertion=$4 copy="$work/tests/integration" test log
     for test in "${tests[@]}"; do
         grep -q "tasks/$file\$" "$test" || continue
-        cp -R tests/integration meta "$work/" && mkdir -p "$work/tests" && mv "$work/integration" "$copy"
+        mkdir -p "$work/tests" "$work/build" && cp build/areas.yml "$work/build/" && cp -R tests/integration "$work/" && mv "$work/integration" "$copy"
         TASK=$task yq -i "(.[] | select(.name == strenv(TASK))) |= ($change)" "$copy/tasks/$file"
         log="build/fault-$(basename "$test" .yml).log"
         if cmp -s "tests/integration/tasks/$file" "$copy/tasks/$file"; then
@@ -30,14 +30,14 @@ fault() {
         elif ! grep -qF "\"assertion\": \"$assertion\"" "$log"; then
             echo "FAILED  $(basename "$test"): the fault in '$task' failed elsewhere, see $log"
             failed=1
-        elif [[ $file == settings-* ]] && ! grep -A3 -F "TASK [Assert that the original settings are back]" "$log" | grep -q "All assertions passed" &&
-            [ "$file" != settings-restore.yml ]; then
+        elif [[ $file == settings-* && $file != settings-restore.yml ]] &&
+            ! grep -q "All assertions passed" <<< "$(grep -A3 -F "TASK [Assert that the original settings are back]" "$log")"; then
             echo "FAILED  $(basename "$test"): after the fault in '$task' the original settings are not back, see $log"
             failed=1
         else
             echo "ok      $(basename "$test"): '$task'"
         fi
-        rm -r "$copy" "$work/meta"
+        rm -r "$copy" "$work/build"
     done
 }
 

@@ -5,7 +5,7 @@
   hosts: localhost
   gather_facts: false
   vars_files:
-    - ../../meta/areas.yml
+    - ../../build/areas.yml
   vars:
     opnsense_test_subnet_area: "{{ opnsense_areas['kea_dhcpv4_subnet'] }}"
     opnsense_test_reservation_area: "{{ opnsense_areas['kea_dhcpv4_reservation'] }}"

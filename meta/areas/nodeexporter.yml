@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: routerops.opnsense contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+---
+opnsense_areas:
+  nodeexporter_general:
+    area: nodeexporter
+    title: node_exporter general
+    module: settings
+    path: nodeexporter/general
+    key: general
+    apply: nodeexporter/service/reconfigure
+    model:
+      plugin_dir: sysutils/node_exporter
+      file: NodeExporter/General.xml
+    privileges:
+      - name: page-services-nodeexporter
+        title: "Services: Prometheus Exporter"
+        pattern: api/nodeexporter/*
+        acl: NodeExporter
+    plugin: os-node_exporter
+    examples:
+      - name: Enable node_exporter on port 9100
+        fields:
+          enabled: true
+          listenport: 9100

@@ -181,47 +181,6 @@ Method: search every `src/www/*.php` file at tag 26.7.11 (25 files) for `write_c
 | Crash reporter: contact e-mail, deployment type | `crash_reporter.php` | none | no |
 | Own password and API token generation for the logged-in user (`user_allow_gen_token`) | `system_usermanager_passwordmg.php` | partial: `auth/user` sets any user's password and API keys. The `user_allow_gen_token` system flag is legacy only (unverified) | no |
 
-## Writable through item or settings, not in the area catalog
+## Writable, not in the area catalog
 
-Checked by hand at 26.7.11.
-
-These MVC model writes at 26.7.11 fit `item` or `settings`, but the [area catalog](areas/README.md) has no entry for them.
-
-Core
-- `core/firmware` settings (mirror, flavour, type, subscription): `get` returns them, but `set` answers `status` and not `result`, so `settings` does not accept the write.
-
-Diagnostics
-- `diagnostics/lvtemplate` items: saved log-view templates.
-- `diagnostics/netflow` settings via `getconfig`/`setconfig` (key `netflow`): NetFlow export, listening interfaces, capture.
-- `diagnostics/systemhealth` settings: RRD collection on/off.
-
-Firewall
-- `firewall/alias` general: GeoIP database URL.
-
-Hostdiscovery
-- `hostdiscovery/settings` general (hostwatch).
-
-Interfaces
-- `interfaces/settings`: global offloading, VLAN hardware filter, IPv6 DUID, DHCP defaults.
-- `interfaces/tap_settings` items: TAP devices (26.7.9 or later).
-- `interfaces/wireless_settings` items: wlan clone devices (needs a wireless NIC to test).
-
-IPsec
-- `ipsec/settings`: `general` and `charon` (strongSwan tuning, enable/passthrough).
-
-Kea
-- `kea/dhcpv4` option items (DHCPv4 custom options); `kea/dhcpv6` has no entry at all yet.
-
-OpenVPN
-- `openvpn/export` presets via `storePresets`: partly, custom action, not a model item API.
-
-Syslog
-- `syslog/settings` general: local log retention, preserve days, max size.
-
-Unbound
-- `unbound/settings` advanced. Also DNS over TLS forwarding: the query forward entry of the area catalog covers plain forwarding only.
-
-Auth
-- `auth/user_api_key` items (26.7.10 or later): partly, search, get, set and del. Creating a key works only through `auth/user/add_api_key`.
-
-Not verified: Snapshots/CRL write results, Tunables search rows, the exact Unbound general vs. advanced split the spec intends.
+[`meta/uncovered.yml`](../meta/uncovered.yml) names every controller and item type that has no entry in the [area catalog](areas/README.md), with the reason. `make coverage-check` compares it with the controller table above.

@@ -1,0 +1,98 @@
+# SPDX-FileCopyrightText: routerops.opnsense contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+---
+opnsense_areas:
+  wireguard_server:
+    area: wireguard
+    title: WireGuard server
+    module: item
+    path: wireguard/server
+    key: server
+    lookup: [name]
+    actions:
+      search: searchServer
+      get: getServer
+      add: addServer
+      set: setServer
+      del: delServer
+    apply: wireguard/service/reconfigure
+    secret_fields: [privkey]
+    model:
+      file: Wireguard/Server.xml
+      node: servers.server
+    privileges:
+      - name: page-wireguard-config
+        title: "VPN: WireGuard: Configuration"
+        pattern: api/wireguard/server/*
+        acl: Wireguard
+    note: >-
+      Create the key pair with `wireguard/server/key_pair` and send `privkey` and `pubkey`. OPNsense does not derive the public key.
+      Attach peers through the peer's `servers`, never through `peers`.
+      OPNsense numbers servers itself (`instance`, interface `wgN`).
+      WireGuard runs only after `wireguard/general` `enabled` is set. The apply answers `ok` even when the configuration fails.
+      The API returns the private key. The diff and the return values mask it.
+      The module finds a server by its name, so keep names unique.
+      In the examples, replace `EXAMPLE_SERVER_PRIVKEY` and `EXAMPLE_SERVER_PUBKEY` with a generated key pair.
+    examples:
+      - name: Add a WireGuard server
+        items:
+          - fields:
+              name: rt-example
+              privkey: EXAMPLE_SERVER_PRIVKEY
+              pubkey: EXAMPLE_SERVER_PUBKEY
+              port: "51822"
+              tunneladdress: [10.250.92.1/24]
+      - name: Remove a WireGuard server
+        items:
+          - fields:
+              name: rt-example
+            state: absent
+  wireguard_peer:
+    area: wireguard
+    title: WireGuard peer
+    module: item
+    path: wireguard/client
+    key: client
+    lookup: [name]
+    actions:
+      search: searchClient
+      get: getClient
+      add: addClient
+      set: setClient
+      del: delClient
+    apply: wireguard/service/reconfigure
+    always_send: [servers]
+    ordered_fields: [tunneladdress]
+    secret_fields: [psk, privkey]
+    model:
+      file: Wireguard/Client.xml
+      node: clients.client
+    privileges:
+      - name: page-wireguard-config
+        title: "VPN: WireGuard: Configuration"
+        pattern: api/wireguard/client/*
+        acl: Wireguard
+    note: >-
+      `servers` lists the uuids of the servers the peer belongs to.
+      OPNsense reads it on every write and drops the peer from every server when it is missing, so the module always sends it. List it in every present item.
+      `tunneladdress` keeps the order you send.
+      `keepalive` takes 1 to 65535. Leave it out for none.
+      The API returns the pre-shared key and the peer private key OPNsense keeps for its configuration generator.
+      The diff and the return values mask both.
+      The module finds a peer by its name, so keep names unique.
+      In the examples, replace `EXAMPLE_PEER_PUBKEY` with the peer's public key
+      and `SERVER_UUID` with the `uuid` the example in the WireGuard server section returns.
+    examples:
+      - name: Add a WireGuard peer
+        typical: true
+        items:
+          - fields:
+              name: rt-example-peer
+              pubkey: EXAMPLE_PEER_PUBKEY
+              tunneladdress: [10.250.92.2/32]
+              servers: [SERVER_UUID]
+      - name: Remove a WireGuard peer
+        items:
+          - fields:
+              name: rt-example-peer
+            state: absent

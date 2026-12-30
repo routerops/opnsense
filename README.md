@@ -40,7 +40,7 @@ Pass the connection as the options `url`, `api_key` and `api_secret`, or set the
 
 Open your area below and copy from its page. It lists the path, key, actions, lookup and apply path a call needs, the fields the OPNsense model accepts, and example tasks that run in the integration tests.
 
-<!-- BEGIN areas: generated from meta/areas.yml by make docs -->
+<!-- BEGIN areas: generated from meta/areas/ by make docs -->
 | Area | Item types |
 |---|---|
 | [acme](docs/areas/acme.md) | [ACME account](docs/areas/acme.md#acme-account), [ACME certificate](docs/areas/acme.md#acme-certificate), [ACME validation](docs/areas/acme.md#acme-validation) |
@@ -62,7 +62,7 @@ Open your area below and copy from its page. It lists the path, key, actions, lo
 | [wireguard](docs/areas/wireguard.md) | [WireGuard peer](docs/areas/wireguard.md#wireguard-peer), [WireGuard server](docs/areas/wireguard.md#wireguard-server) |
 
 All item types with plugin and minimum OPNsense version: [docs/areas/README.md](docs/areas/README.md). The integration tests run against OPNsense 26.7.11.
-<!-- END areas: generated from meta/areas.yml by make docs -->
+<!-- END areas: generated from meta/areas/ by make docs -->
 
 For an API that the area catalog doesn't cover, [docs/core.md](docs/core.md) lists every API controller of OPNsense core and [docs/plugins.md](docs/plugins.md) those of the plugins.
 

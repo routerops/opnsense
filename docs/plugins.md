@@ -4,7 +4,7 @@ The two tables below list the plugins of `opnsense/plugins` at one release tag, 
 
 Most plugins name their actions after the item type (`searchNeighbor`, `addRecord`) instead of `search_item`/`add_item`. Pass those names with `actions`.
 
-`devel/grid_example` and `devel/helloworld` are example plugins and are not managed. `os-frr`, `os-haproxy`, `os-ddclient` and `os-bind` are planned for a later release.
+`devel/grid_example` and `devel/helloworld` are example plugins and are not managed. Tested entries for `os-frr`, `os-haproxy`, `os-ddclient` and `os-bind` are planned for 1.0.0.
 
 ## Plugins
 

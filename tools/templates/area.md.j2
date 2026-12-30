@@ -3,7 +3,7 @@
 {% from 'example.yml.j2' import example_task %}
 {% from 'source-url.j2' import source_url %}
 {% macro codes(values) %}{{ values | map('regex_replace', '^(.*)$', '`\\1`') | join(', ') if values else '-' }}{% endmacro %}
-<!-- Generated from meta/areas.yml by make docs; do not edit. -->
+<!-- Generated from meta/areas/ by make docs; do not edit. -->
 # Area `{{ opnsense_docs_area }}`
 {% for entry in opnsense_docs_entries if entry['value']['area'] == opnsense_docs_area %}
 {% set e = entry['value'] %}

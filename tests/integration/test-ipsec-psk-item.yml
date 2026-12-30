@@ -5,7 +5,7 @@
   hosts: localhost
   gather_facts: false
   vars_files:
-    - ../../meta/areas.yml
+    - ../../build/areas.yml
   module_defaults:
     group/routerops.opnsense.opnsense:
       path: "{{ opnsense_test_area['path'] }}"

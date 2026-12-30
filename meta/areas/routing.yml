@@ -1,0 +1,42 @@
+# SPDX-FileCopyrightText: routerops.opnsense contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+---
+opnsense_areas:
+  routing_gateway:
+    area: routing
+    title: Gateway
+    module: item
+    path: routing/settings
+    key: gateway_item
+    lookup: [name]
+    actions:
+      search: searchGateway
+      get: getGateway
+      add: addGateway
+      set: setGateway
+      del: delGateway
+    apply: routing/settings/reconfigure
+    model:
+      file: Routing/Gateways.xml
+      node: gateway_item
+    privileges:
+      - name: page-system-gateways
+        title: "System: Gateways"
+        pattern: api/routing/settings/*
+        acl: Core
+    note: >-
+      Gateways OPNsense generates for dynamic interfaces, such as `WAN_DHCP`, carry their name as `uuid` and are not items of this area.
+      `present` and `absent` do not find them, so `present` with such a name sends an add. `state: query` finds them.
+    examples:
+      - name: Add a LAN gateway
+        items:
+          - fields:
+              name: RT_EXAMPLE_GW
+              interface: lan
+              gateway: 10.250.1.254
+              descr: routerops example
+      - name: Remove a gateway
+        items:
+          - fields:
+              name: RT_EXAMPLE_GW
+            state: absent

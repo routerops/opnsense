@@ -81,20 +81,8 @@ notes:
   - Settings configured through legacy PHP pages (system general settings, NTP, PPPoE) have no MVC API and cannot be managed.
 """
 
-# BEGIN EXAMPLES: generated from meta/areas.yml by make docs
+# BEGIN EXAMPLES: generated from meta/areas/ by make docs
 EXAMPLES = r"""
-- name: Raise the lease limit
-  routerops.opnsense.settings:
-    url: https://fw.example
-    api_key: "{{ opnsense_api_key }}"
-    api_secret: "{{ opnsense_api_secret }}"
-    path: "dnsmasq/settings"
-    key: "dnsmasq"
-    apply: "dnsmasq/service/reconfigure"
-    fields:
-      dhcp:
-        lease_max: 2000
-
 - name: Use hybrid outbound NAT
   routerops.opnsense.settings:
     url: https://fw.example
@@ -105,42 +93,6 @@ EXAMPLES = r"""
     apply: "firewall/source_nat/apply"
     fields:
       snat_mode: "hybrid"
-
-- name: Set the default lease time
-  routerops.opnsense.settings:
-    url: https://fw.example
-    api_key: "{{ opnsense_api_key }}"
-    api_secret: "{{ opnsense_api_secret }}"
-    path: "kea/dhcpv4"
-    key: "dhcpv4.general"
-    apply: "kea/service/reconfigure"
-    fields:
-      valid_lifetime: 7200
-
-- name: Repeat mDNS between two networks
-  routerops.opnsense.settings:
-    url: https://fw.example
-    api_key: "{{ opnsense_api_key }}"
-    api_secret: "{{ opnsense_api_secret }}"
-    path: "mdnsrepeater/settings"
-    key: "mdnsrepeater"
-    apply: "mdnsrepeater/service/reconfigure"
-    fields:
-      enabled: true
-      interfaces: ["lan", "wan"]
-      blocklist: ["10.250.120.0/24"]
-
-- name: Enable node_exporter on port 9100
-  routerops.opnsense.settings:
-    url: https://fw.example
-    api_key: "{{ opnsense_api_key }}"
-    api_secret: "{{ opnsense_api_secret }}"
-    path: "nodeexporter/general"
-    key: "general"
-    apply: "nodeexporter/service/reconfigure"
-    fields:
-      enabled: true
-      listenport: 9100
 
 - name: Enable TXT records for host overrides
   routerops.opnsense.settings:
@@ -153,7 +105,7 @@ EXAMPLES = r"""
     fields:
       txtsupport: true
 """
-# END EXAMPLES: generated from meta/areas.yml by make docs
+# END EXAMPLES: generated from meta/areas/ by make docs
 
 RETURN = r"""
 settings:

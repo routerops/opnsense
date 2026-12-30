@@ -1,0 +1,49 @@
+# SPDX-FileCopyrightText: routerops.opnsense contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+---
+opnsense_areas:
+  auth_user:
+    area: auth
+    title: Auth user
+    module: item
+    path: auth/user
+    key: user
+    lookup: [name]
+    actions:
+      search: search
+      get: get
+      add: add
+      set: set
+      del: del
+    write_only: [password]
+    always_send: [name]
+    secret_fields: [password, otp_seed]
+    model:
+      file: Auth/User.xml
+      node: user
+    privileges:
+      - name: page-system-usermanager
+        title: "System: Access: Management"
+        pattern: api/auth/user/*
+        acl: Core
+    note: >-
+      The API never returns `password`, so the module sets it when it creates the user. Rotate it with `update_write_only: always`.
+      Every update sends `name`, because OPNsense syncs the system account only when the name is in the request.
+      Never send `uid` or `apikeys`.
+      `group_memberships` takes group GIDs.
+      Never use `purge`. The list holds `root` and the API user, OPNsense refuses to delete them,
+      and `purge` stops with an error there after deleting any user the search lists before them.
+      The API returns the OTP seed.
+    examples:
+      - name: Add a user
+        items:
+          - fields:
+              name: rt-example
+              descr: routerops example
+            write_only:
+              password: EXAMPLE_PASSWORD
+      - name: Remove a user
+        items:
+          - fields:
+              name: rt-example
+            state: absent

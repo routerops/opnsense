@@ -17,6 +17,7 @@ Single source of rules for every contributor and agent. `CLAUDE.md` imports this
 | Ansible style | see "Ansible" below |
 | Tests | TDD: a test fails before the code exists. A new check or assert counts only after it failed once against a real fault. Check mode must not fail on a fresh target, a rerun shows `changed=0` |
 | Modules | full `DOCUMENTATION`, `EXAMPLES`, `RETURN`. Generated tables are never edited by hand |
+| Area catalog | one file per area in `meta/areas/`, merged into `build/areas.yml` by `make catalog`. A few examples marked `typical: true` go into the module `EXAMPLES`, all of them into `docs/areas/`. A writable controller or item type without an entry has its reason in `meta/uncovered.yml` (`make coverage-check`) |
 | Comments | see "Ansible" below |
 | Docs | English. One fact in one place. Tables over long lists. No hard-wrapped prose. ASCII `->` arrows |
 | Changes | every user-visible change gets a fragment in `changelogs/fragments/`. Commit at logical checkpoints. A human reviews every change |

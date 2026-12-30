@@ -1,0 +1,236 @@
+# SPDX-FileCopyrightText: routerops.opnsense contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+---
+opnsense_areas:
+  firewall_alias:
+    area: firewall
+    title: Firewall alias
+    module: item
+    path: firewall/alias
+    key: alias
+    lookup: [name]
+    secret_fields: [password]
+    separators:
+      content: "\n"
+    apply: firewall/alias/reconfigure
+    model:
+      file: Firewall/Alias.xml
+      node: aliases.alias
+    privileges:
+      - name: page-firewall-alias-edit
+        title: "Firewall: Alias: Edit"
+        pattern: api/firewall/alias/*
+        acl: Core
+    examples:
+      - name: Keep a host alias
+        typical: true
+        items:
+          - fields:
+              name: web_servers
+              type: host
+              content: [192.0.2.21, 192.0.2.22]
+              description: Web servers
+      - name: Keep a port alias
+        items:
+          - fields:
+              name: web_ports
+              type: port
+              content: ["80", "443"]
+              description: Web ports
+      - name: Read a built-in alias
+        typical: true
+        return_fields: [type]
+        items:
+          - fields:
+              name: bogons
+            state: query
+
+  firewall_destination_nat:
+    area: firewall
+    title: Firewall destination NAT
+    module: item
+    path: firewall/d_nat
+    key: rule
+    lookup: [descr]
+    actions:
+      search: searchRule
+      get: getRule
+      add: addRule
+      set: setRule
+      del: delRule
+    apply: firewall/d_nat/apply
+    model:
+      file: Firewall/DNat.xml
+      node: rule
+    privileges:
+      - name: page-firewall-nat-portforward-edit
+        title: "Firewall: NAT: Destination NAT"
+        pattern: api/firewall/d_nat/*
+        acl: Core
+    examples:
+      - name: Forward port 8080 on WAN to a LAN web server
+        items:
+          - fields:
+              interface: wan
+              protocol: tcp
+              destination:
+                network: wanip
+                port: "8080"
+              target: 10.250.1.50
+              local-port: "80"
+              descr: routerops example web
+      - name: Remove a port forward
+        items:
+          - fields:
+              descr: routerops example web
+            state: absent
+
+  firewall_filter_rule:
+    area: firewall
+    title: Firewall filter rule
+    module: item
+    path: firewall/filter
+    key: rule
+    lookup: [description]
+    actions:
+      search: searchRule
+      get: getRule
+      add: addRule
+      set: setRule
+      del: delRule
+    apply: firewall/filter/apply
+    model:
+      file: Firewall/Filter.xml
+      node: rules.rule
+    privileges:
+      - name: page-filter-api
+        title: "Firewall: Rules [new]"
+        pattern: api/firewall/filter/*
+        acl: Firewall
+    examples:
+      - name: Allow HTTPS to the firewall from LAN
+        typical: true
+        items:
+          - fields:
+              interface: lan
+              protocol: TCP
+              source_net: lan
+              destination_net: (self)
+              destination_port: "443"
+              description: routerops example https
+      - name: Block a host on LAN
+        items:
+          - fields:
+              action: block
+              source_net: 10.250.1.99
+              description: routerops example block
+      - name: Remove a filter rule
+        items:
+          - fields:
+              description: routerops example block
+            state: absent
+
+  firewall_one_to_one_nat:
+    area: firewall
+    title: Firewall one-to-one NAT
+    module: item
+    path: firewall/one_to_one
+    key: rule
+    lookup: [description]
+    actions:
+      search: searchRule
+      get: getRule
+      add: addRule
+      set: setRule
+      del: delRule
+    apply: firewall/one_to_one/apply
+    model:
+      file: Firewall/Filter.xml
+      node: onetoone.rule
+    privileges:
+      - name: page-firewall-nat-1-1-edit
+        title: "Firewall: NAT: 1:1"
+        pattern: api/firewall/one_to_one/*
+        acl: Firewall
+    examples:
+      - name: Map a LAN host to a WAN address
+        items:
+          - fields:
+              source_net: 10.250.1.50
+              external: 10.250.0.50
+              description: routerops example one
+      - name: Keep only the listed one-to-one rules
+        purge: true
+        items:
+          - fields:
+              source_net: 10.250.1.50
+              external: 10.250.0.50
+              description: routerops example one
+          - fields:
+              source_net: 10.250.1.51
+              external: 10.250.0.51
+              description: routerops example two
+      - name: Remove a one-to-one rule
+        items:
+          - fields:
+              description: routerops example two
+            state: absent
+
+  firewall_source_nat:
+    area: firewall
+    title: Firewall source NAT rule
+    module: item
+    path: firewall/source_nat
+    key: rule
+    lookup: [description]
+    actions:
+      search: searchRule
+      get: getRule
+      add: addRule
+      set: setRule
+      del: delRule
+    apply: firewall/source_nat/apply
+    model:
+      file: Firewall/Filter.xml
+      node: snatrules.rule
+    privileges:
+      - name: page-filter-snat-api
+        title: "Firewall: NAT: Source NAT"
+        pattern: api/firewall/source_nat/*
+        acl: Firewall
+    note: >-
+      OPNsense lists source NAT rules only in the outbound NAT mode `hybrid` or `advanced` (default `automatic`).
+      Set the mode with the outbound NAT mode entry first, or every run adds a duplicate rule and `absent` finds nothing.
+    examples:
+      - name: Translate a LAN subnet on WAN
+        items:
+          - fields:
+              interface: wan
+              source_net: 10.250.1.0/24
+              description: routerops example lan
+      - name: Remove a source NAT rule
+        items:
+          - fields:
+              description: routerops example lan
+            state: absent
+
+  firewall_source_nat_general:
+    area: firewall
+    title: Firewall outbound NAT mode
+    module: settings
+    path: firewall/source_nat
+    key: filter.general
+    apply: firewall/source_nat/apply
+    model:
+      file: Firewall/Filter.xml
+      node: general
+    privileges:
+      - name: page-filter-snat-api
+        title: "Firewall: NAT: Source NAT"
+        pattern: api/firewall/source_nat/*
+        acl: Firewall
+    examples:
+      - name: Use hybrid outbound NAT
+        typical: true
+        fields:
+          snat_mode: hybrid
