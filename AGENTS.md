@@ -2,8 +2,6 @@
 
 Single source of rules for every contributor and agent. `CLAUDE.md` imports this file.
 
-Kickoff and its reasoning: `docs/kickoff.md`.
-
 ## Gate
 
 `make venv` once, then `make check` before every commit: `ansible-lint` (production profile), `ansible-test sanity` and `ansible-test units` on the newest and the oldest supported ansible-core (`requirements-dev.txt`, `requirements-oldest.txt`), gitleaks, `antsibull-changelog lint`, `reuse lint`. `make integration` runs only against the dedicated test VM (`docs/testing.md`), never against a production router.
