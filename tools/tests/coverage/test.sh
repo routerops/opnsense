@@ -27,3 +27,6 @@ expect 'unbound/settings addAcl has a catalog entry; remove its line' . '.opnsen
 expect '"no/such" in' . '.opnsense_uncovered["no/such"] = "a reason"'
 expect '"core/firmware" has no reason' . '.opnsense_uncovered["core/firmware"] = ""'
 expect 'os-nothing is not in' . '.opnsense_plugins_tested += ["os-nothing"]'
+expect 'core/firmware does not fit, but its actions are not listed' . 'del(.opnsense_limits["core/firmware"])'
+expect 'trust/crl has other actions now' . '.opnsense_limits["trust/crl"] = "search"'
+expect '"auth/user" in opnsense_limits' . '.opnsense_limits["auth/user"] = "search"'
