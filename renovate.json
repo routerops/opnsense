@@ -19,7 +19,7 @@
       "separateMinorPatch": true
     },
     {
-      "matchFileNames": ["mise.toml"],
+      "matchFileNames": ["mise.toml", ".github/workflows/ci.yml"],
       "matchDepNames": ["python"],
       "matchUpdateTypes": ["major", "minor"],
       "enabled": false
