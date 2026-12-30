@@ -5,7 +5,7 @@
   hosts: localhost
   gather_facts: false
   vars_files:
-    - ../../meta/areas.yml
+    - ../../build/areas.yml
   vars:
     opnsense_test_alias_area: "{{ opnsense_areas['firewall_alias'] }}"
     opnsense_test_rule_area: "{{ opnsense_areas['firewall_filter_rule'] }}"

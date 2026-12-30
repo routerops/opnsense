@@ -1,10 +1,9 @@
 {# SPDX-FileCopyrightText: routerops.opnsense contributors #}
 {# SPDX-License-Identifier: GPL-3.0-or-later #}
 {% from 'source-url.j2' import source_url %}
-| Test | Privilege | Source |
+| Privilege | Source | Tests |
 |---|---|---|
-{% for entry in opnsense_docs_entries %}
-{% for p in entry['value']['privileges'] %}
-| `test-{{ entry['key'] | replace('_', '-') }}-{{ entry['value']['module'] }}` | `{{ p['name'] }}` ("{{ p['title'] }}", `{{ p['pattern'] }}`) | [`{{ p['acl'] }}/ACL/ACL.xml`]({{ source_url(entry['value']['model'], p['acl'] ~ '/ACL/ACL.xml', opnsense_tested) }}) |
-{% endfor %}
+{% for pair in opnsense_docs_entries | subelements('value.privileges') | groupby('1.name') %}
+{% set p = pair[1][0][1] %}
+| `{{ p['name'] }}` ("{{ p['title'] }}", {% for x in pair[1] | map(attribute='1.pattern') | unique | sort %}`{{ x }}`{{ ', ' if not loop.last }}{% endfor %}) | [`{{ p['acl'] }}/ACL/ACL.xml`]({{ source_url(pair[1][0][0]['value']['model'], p['acl'] ~ '/ACL/ACL.xml', opnsense_tested) }}) | {% for e in pair[1] | map(attribute=0) %}`test-{{ e['key'] | replace('_', '-') }}-{{ e['value']['module'] }}`{{ ', ' if not loop.last }}{% endfor %} |
 {% endfor %}

@@ -1,4 +1,4 @@
-<!-- Generated from meta/areas.yml by make docs; do not edit. -->
+<!-- Generated from meta/areas/ by make docs; do not edit. -->
 # Areas
 
 The integration tests of every item type run against OPNsense 26.7.11.

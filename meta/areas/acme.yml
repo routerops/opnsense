@@ -1,0 +1,135 @@
+# SPDX-FileCopyrightText: routerops.opnsense contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+---
+opnsense_areas:
+  acme_account:
+    area: acme
+    title: ACME account
+    module: item
+    path: acmeclient/accounts
+    key: account
+    lookup: [name]
+    actions:
+      search: search
+      get: get
+      add: add
+      set: update
+      del: del
+    secret_fields: [key, eab_hmac]
+    apply: acmeclient/service/reconfigure
+    model:
+      plugin_dir: security/acme-client
+      file: AcmeClient/AcmeClient.xml
+      node: accounts.account
+    privileges:
+      - name: page-services-acmeclient
+        title: "Services: ACME Client"
+        pattern: api/acmeclient/*
+        acl: AcmeClient
+    plugin: os-acme-client
+    note: >-
+      Adding an account does not register it with the CA. `acmeclient/accounts/register/<uuid>` does that.
+      Never send `key`, `statusCode` or `statusLastUpdate`.
+      The API returns the account private key `key` and the EAB values.
+      The module finds an account by its name, so keep names unique.
+    examples:
+      - name: Add a Let's Encrypt staging account
+        items:
+          - fields:
+              name: routerops example
+              ca: letsencrypt_test
+              email: acme@routerops.test
+      - name: Remove an account
+        items:
+          - fields:
+              name: routerops example
+            state: absent
+  acme_validation:
+    area: acme
+    title: ACME validation
+    module: item
+    path: acmeclient/validations
+    key: validation
+    lookup: [name]
+    actions:
+      search: search
+      get: get
+      add: add
+      set: update
+      del: del
+    secret_fields: [dns_cf_token, dns_cf_key]
+    apply: acmeclient/service/reconfigure
+    model:
+      plugin_dir: security/acme-client
+      file: AcmeClient/AcmeClient.xml
+      node: validations.validation
+    privileges:
+      - name: page-services-acmeclient
+        title: "Services: ACME Client"
+        pattern: api/acmeclient/*
+        acl: AcmeClient
+    plugin: os-acme-client
+    note: >-
+      OPNsense calls this a challenge type.
+      The API returns DNS provider credentials as plain fields. List the ones your provider uses in `secret_fields`, as the example does for Cloudflare.
+      The module finds a validation by its name, so keep names unique.
+    examples:
+      - name: Validate through Cloudflare DNS
+        items:
+          - fields:
+              name: routerops example
+              method: dns01
+              dns_service: dns_cf
+              dns_cf_token: EXAMPLE_TOKEN
+      - name: Remove a validation
+        items:
+          - fields:
+              name: routerops example
+            state: absent
+  acme_certificate:
+    area: acme
+    title: ACME certificate
+    module: item
+    path: acmeclient/certificates
+    key: certificate
+    lookup: [name]
+    actions:
+      search: search
+      get: get
+      add: add
+      set: update
+      del: del
+    apply: acmeclient/service/reconfigure
+    model:
+      plugin_dir: security/acme-client
+      file: AcmeClient/AcmeClient.xml
+      node: certificates.certificate
+    privileges:
+      - name: page-services-acmeclient
+        title: "Services: ACME Client"
+        pattern: api/acmeclient/*
+        acl: AcmeClient
+    plugin: os-acme-client
+    note: >-
+      Adding a certificate does not issue it. `acmeclient/certificates/sign/<uuid>` issues it, and so does the renewal job (ACME enabled with auto renewal).
+      Both contact the CA.
+      `account` and `validationMethod` take the uuid of an enabled account and an enabled validation.
+      Never send `certRefId`, `lastUpdate`, `statusCode` or `statusLastUpdate`.
+      Deleting a certificate runs `acme.sh --remove` first and takes a few seconds.
+      OPNsense deletes an account even while a certificate uses it, and the certificate's `account` is then empty.
+      The module finds a certificate by its name, so keep names unique.
+      In the examples, replace `EXAMPLE_ACCOUNT_UUID` and `EXAMPLE_VALIDATION_UUID` with the `uuid` values that the account and validation examples return.
+    examples:
+      - name: Add a certificate
+        items:
+          - fields:
+              name: rt-example.routerops.test
+              altNames: [www.rt-example.routerops.test]
+              account: EXAMPLE_ACCOUNT_UUID
+              validationMethod: EXAMPLE_VALIDATION_UUID
+              description: routerops example
+      - name: Remove a certificate
+        items:
+          - fields:
+              name: rt-example.routerops.test
+            state: absent

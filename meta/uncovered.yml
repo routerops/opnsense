@@ -1,0 +1,94 @@
+# SPDX-FileCopyrightText: routerops.opnsense contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# API controllers without a catalog entry and why, checked by make coverage-check. "<path> <action>" names one part of a covered controller.
+# "<path> set" stands for settings beside the covered ones. The check cannot tell when those are covered, so remove such a line by hand.
+---
+opnsense_plugins_tested:
+  - os-acme-client
+  - os-bind
+  - os-ddclient
+  - os-frr
+  - os-haproxy
+  - os-mdns-repeater
+  - os-node_exporter
+opnsense_uncovered:
+  acmeclient/actions: an automation runs on a certificate renewal, which the isolated test VM cannot do
+  acmeclient/settings: automatic renewal contacts a CA, which the isolated test VM cannot do
+  auth/group: planned for 1.0.0
+  auth/priv: planned for 1.0.0 if it fits item, its model is in memory and its writes change users and groups
+  auth/user_api_key: planned for 1.0.0 if it fits item, creating a key works only through auth/user/addApiKey
+  bind/acl: planned for 1.0.0
+  bind/dnsbl: planned for 1.0.0
+  bind/domain: planned for 1.0.0
+  bind/general: planned for 1.0.0
+  bind/record: planned for 1.0.0
+  captiveportal/settings: planned for 1.0.0
+  captiveportal/template: does not fit item, saveTemplate is the only write action and answers without the result item checks
+  core/firmware: does not fit settings, set answers status instead of result
+  core/hasync: planned for 1.0.0
+  core/initial_setup: runs the setup wizard from an in-memory model, holds no configuration
+  core/snapshots: does not fit item, add and set manage ZFS boot environments and answer status instead of result
+  core/tunables: planned for 1.0.0
+  dhcrelay/settings: planned for 1.0.0
+  diagnostics/dns_diagnostics: runs a diagnostic job from an in-memory model, holds no configuration
+  diagnostics/lvtemplate: planned for 1.0.0
+  diagnostics/netflow setconfig: planned for 1.0.0, NetFlow export and capture
+  diagnostics/packet_capture: runs a diagnostic job from an in-memory model, holds no configuration
+  diagnostics/ping: runs a diagnostic job from an in-memory model, holds no configuration
+  diagnostics/portprobe: runs a diagnostic job from an in-memory model, holds no configuration
+  diagnostics/systemhealth: planned for 1.0.0
+  diagnostics/traceroute: runs a diagnostic job from an in-memory model, holds no configuration
+  dnsmasq/settings addBoot: planned for 1.0.0
+  dnsmasq/settings addTag: planned for 1.0.0
+  dyndns/accounts: planned for 1.0.0
+  dyndns/settings: planned for 1.0.0
+  firewall/alias setGeoIP: planned for 1.0.0, GeoIP database URL
+  firewall/category: planned for 1.0.0
+  firewall/group: planned for 1.0.0
+  firewall/npt: planned for 1.0.0
+  haproxy/export: exports the configuration, writes nothing
+  haproxy/maintenance: planned for 1.0.0
+  haproxy/settings: planned for 1.0.0
+  haproxy/statistics: reads statistics, writes nothing
+  hostdiscovery/settings: planned for 1.0.0
+  ids/settings: planned for 1.0.0, except the ruleset properties, whose own set action does not fit item
+  interfaces/bridge_settings: planned for 1.0.0
+  interfaces/gif_settings: planned for 1.0.0
+  interfaces/gre_settings: planned for 1.0.0
+  interfaces/lagg_settings: planned for 1.0.0
+  interfaces/loopback_settings: planned for 1.0.0
+  interfaces/neighbor_settings: planned for 1.0.0
+  interfaces/settings: planned for 1.0.0
+  interfaces/tap_settings: planned for 1.0.0
+  interfaces/vxlan_settings: planned for 1.0.0
+  interfaces/wireless_settings: cannot be tested, needs a wireless network card
+  ipsec/key_pairs: planned for 1.0.0
+  ipsec/manual_spd: planned for 1.0.0
+  ipsec/pools: planned for 1.0.0
+  ipsec/settings: planned for 1.0.0, general and charon settings
+  kea/ctrl_agent: planned for 1.0.0
+  kea/ddns: planned for 1.0.0
+  kea/dhcpv4 addOption: planned for 1.0.0
+  kea/dhcpv4 addPeer: planned for 1.0.0
+  kea/dhcpv4 set: planned for 1.0.0, high availability and lease expiry
+  kea/dhcpv6: planned for 1.0.0
+  monit/settings: planned for 1.0.0
+  openvpn/export: does not fit settings, storePresets is the only write action and takes the ID of an OpenVPN instance
+  quagga/bfd: planned for 1.0.0
+  quagga/bgp: planned for 1.0.0
+  quagga/diagnostics: reads routing state, writes nothing
+  quagga/general: planned for 1.0.0
+  quagga/ospf6settings: planned for 1.0.0
+  quagga/ospfsettings: planned for 1.0.0
+  quagga/rip: planned for 1.0.0
+  quagga/static: planned for 1.0.0
+  radvd/settings: planned for 1.0.0
+  routing/group_settings: planned for 1.0.0
+  syslog/settings set: planned for 1.0.0, local log retention
+  trafficshaper/settings: planned for 1.0.0
+  trust/crl: does not fit item, there is no add action and set takes the refid of a CA
+  trust/settings: planned for 1.0.0
+  unbound/settings addDnsbl: planned for 1.0.0
+  unbound/settings set: planned for 1.0.0, advanced settings, query forwarding switch, ACL default action and DNS over TLS
+  wireguard/client addClientBuilder: adds the same peer as addClient, for the peer generator of the web interface
+  wireguard/general: planned for 1.0.0

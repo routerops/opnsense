@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: routerops.opnsense contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Validates meta/areas.yml and renders the generated docs into opnsense_docs_out.
+# Validates the merged catalog and renders the generated docs into opnsense_docs_out.
 # Run through `make docs` or `make docs-check`; touches only the output tree.
 ---
 - name: Generate the docs from the area catalog
@@ -9,7 +9,7 @@
   gather_facts: false
   vars:
     opnsense_docs_root: "{{ playbook_dir ~ '/..' }}"
-    opnsense_docs_catalog: "{{ opnsense_docs_root ~ '/meta/areas.yml' }}"
+    opnsense_docs_catalog: "{{ opnsense_docs_root ~ '/build/areas.yml' }}"
     opnsense_docs_out: "{{ opnsense_docs_root ~ '/build/docs' }}"
     opnsense_docs_spliced: [README.md, docs/testing.md, plugins/modules/item.py, plugins/modules/settings.py]
     opnsense_docs_spec:
@@ -104,6 +104,8 @@
           name:
             type: str
             required: true
+          typical:
+            type: bool
           purge:
             type: bool
           return_fields:
@@ -201,6 +203,16 @@
       loop: "{{ opnsense_docs_entries }}"
       loop_control:
         label: "{{ item['key'] }}"
+
+    - name: Check that every module has a typical example
+      ansible.builtin.assert:
+        that:
+          - >-
+            opnsense_docs_entries | map(attribute='value') | selectattr('module', '==', item) | map(attribute='examples') | flatten
+            | selectattr('typical', 'defined') | selectattr('typical') | list | length > 0
+        fail_msg: "no catalog example of the module {{ item }} is marked typical: true; its EXAMPLES would be empty"
+        quiet: true
+      loop: [item, settings]
 
     - name: Find the field files
       ansible.builtin.find:
@@ -362,19 +374,19 @@
     - name: Render the README area table
       ansible.builtin.blockinfile:
         path: "{{ opnsense_docs_out ~ '/README.md' }}"
-        marker: "<!-- {mark} areas: generated from meta/areas.yml by make docs -->"
+        marker: "<!-- {mark} areas: generated from meta/areas/ by make docs -->"
         block: "{{ lookup('ansible.builtin.template', 'templates/readme-areas.md.j2') | trim }}"
 
     - name: Render the privileges table
       ansible.builtin.blockinfile:
         path: "{{ opnsense_docs_out ~ '/docs/testing.md' }}"
-        marker: "<!-- {mark} privileges: generated from meta/areas.yml by make docs -->"
+        marker: "<!-- {mark} privileges: generated from meta/areas/ by make docs -->"
         block: "{{ lookup('ansible.builtin.template', 'templates/testing-privileges.md.j2') | trim }}"
 
     - name: Render the module examples
       ansible.builtin.blockinfile:
         path: "{{ opnsense_docs_out ~ '/plugins/modules/' ~ item ~ '.py' }}"
-        marker: "# {mark} EXAMPLES: generated from meta/areas.yml by make docs"
+        marker: "# {mark} EXAMPLES: generated from meta/areas/ by make docs"
         block: >-
           {{ lookup('ansible.builtin.template', 'templates/examples.py.j2',
              template_vars={'opnsense_docs_module': item}) | trim }}

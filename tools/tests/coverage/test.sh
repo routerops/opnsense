@@ -1,0 +1,29 @@
+# shellcheck shell=bash
+# Checks tools/coverage-check.sh against the real files with one fault at a time. Usage: bash tools/tests/coverage/test.sh <catalog>, from the repository root.
+set -euo pipefail
+
+catalog=$1
+tmp=$(mktemp -d)
+trap 'rm -r "$tmp"' EXIT
+
+check() { bash tools/coverage-check.sh "$tmp/catalog.yml" "$tmp/uncovered.yml" docs/core.md docs/plugins.md > "$tmp/log" 2>&1; }
+
+# expect <message> <yq expression for the catalog> <yq expression for the uncovered list>
+expect() {
+    yq "$2" "$catalog" > "$tmp/catalog.yml"
+    yq "$3" meta/uncovered.yml > "$tmp/uncovered.yml"
+    if check || ! grep -qF "$1" "$tmp/log" || [ "$(wc -l < "$tmp/log")" -ne 1 ]; then
+        echo "coverage-check test: expected only '$1', got:" >&2
+        cat "$tmp/log" >&2
+        exit 1
+    fi
+}
+
+expect 'cron/settings has neither' 'del(.opnsense_areas.cron_job)' .
+expect 'unbound/settings addAcl has neither' 'del(.opnsense_areas.unbound_acl)' .
+expect 'nodeexporter/general (os-node_exporter) has neither' 'del(.opnsense_areas.nodeexporter_general)' .
+expect 'cron/settings has a catalog entry; remove its line' . '.opnsense_uncovered["cron/settings"] = "a reason"'
+expect 'unbound/settings addAcl has a catalog entry; remove its line' . '.opnsense_uncovered["unbound/settings addAcl"] = "a reason"'
+expect '"no/such" in' . '.opnsense_uncovered["no/such"] = "a reason"'
+expect '"core/firmware" has no reason' . '.opnsense_uncovered["core/firmware"] = ""'
+expect 'os-nothing is not in' . '.opnsense_plugins_tested += ["os-nothing"]'

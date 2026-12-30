@@ -5,7 +5,7 @@
   hosts: localhost
   gather_facts: false
   vars_files:
-    - ../../meta/areas.yml
+    - ../../build/areas.yml
   vars:
     opnsense_test_account_area: "{{ opnsense_areas['acme_account'] }}"
     opnsense_test_validation_area: "{{ opnsense_areas['acme_validation'] }}"

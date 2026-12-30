@@ -1,0 +1,29 @@
+# SPDX-FileCopyrightText: routerops.opnsense contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+---
+opnsense_areas:
+  mdnsrepeater_general:
+    area: mdnsrepeater
+    title: mDNS repeater
+    module: settings
+    path: mdnsrepeater/settings
+    key: mdnsrepeater
+    apply: mdnsrepeater/service/reconfigure
+    model:
+      plugin_dir: net/mdns-repeater
+      file: MDNSRepeater/MDNSRepeater.xml
+    privileges:
+      - name: page-services-mdnsrepeater
+        title: "Services: mDNS Repeater"
+        pattern: api/mdnsrepeater/*
+        acl: MDNSRepeater
+    plugin: os-mdns-repeater
+    note: >-
+      The repeater needs at least two interfaces. With only one, the apply answers that the service failed to start.
+      Every apply restarts the repeater.
+    examples:
+      - name: Repeat mDNS between two networks
+        fields:
+          enabled: true
+          interfaces: [lan, wan]
+          blocklist: [10.250.120.0/24]

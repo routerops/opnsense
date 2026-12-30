@@ -1,0 +1,247 @@
+# SPDX-FileCopyrightText: routerops.opnsense contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+---
+opnsense_areas:
+  ipsec_connection:
+    area: ipsec
+    title: IPsec connection
+    module: item
+    path: ipsec/connections
+    key: connection
+    lookup: [description]
+    actions:
+      search: searchConnection
+      get: getConnection
+      add: addConnection
+      set: setConnection
+      del: delConnection
+    apply: ipsec/service/reconfigure
+    model:
+      file: IPsec/Swanctl.xml
+      node: Connections.Connection
+    privileges:
+      - name: page-vpn-ipsec-connections
+        title: "VPN: IPsec: Connections"
+        pattern: api/ipsec/connections/*
+        acl: IPsec
+    note: >-
+      Deleting a connection also deletes its local and remote authentications and children.
+      Do not send `local_ts` and `remote_ts`. OPNsense fills them from the children.
+      Enable IPsec first with `ipsec/connections/toggle/1`. While IPsec is disabled, every apply fails with `Service "ipsec" failed to stop.`
+      Every apply reloads the firewall rules.
+      The module finds a connection by its description, so keep descriptions unique.
+    examples:
+      - name: Add a site-to-site connection
+        items:
+          - fields:
+              description: routerops example
+              version: "2"
+              local_addrs: [10.250.1.1]
+              remote_addrs: [10.250.110.4]
+      - name: Remove a connection
+        items:
+          - fields:
+              description: routerops example
+            state: absent
+  ipsec_local:
+    area: ipsec
+    title: IPsec local authentication
+    module: item
+    path: ipsec/connections
+    key: local
+    lookup: [connection, description]
+    actions:
+      search: searchLocal
+      get: getLocal
+      add: addLocal
+      set: setLocal
+      del: delLocal
+    apply: ipsec/service/reconfigure
+    model:
+      file: IPsec/Swanctl.xml
+      node: locals.local
+    privileges:
+      - name: page-vpn-ipsec-connections
+        title: "VPN: IPsec: Connections"
+        pattern: api/ipsec/connections/*
+        acl: IPsec
+    note: >-
+      `connection` is the uuid of an IPsec connection. `connection` and `description` together identify an entry, so keep descriptions unique per connection.
+      Deleting the connection deletes this entry too.
+      The apply needs IPsec enabled, as described for the IPsec connection.
+      In the examples, replace `EXAMPLE_CONNECTION_UUID` with the `uuid` the connection example returns.
+    examples:
+      - name: Authenticate the local side with a pre-shared key
+        items:
+          - fields:
+              connection: EXAMPLE_CONNECTION_UUID
+              auth: psk
+              id: rt-example-local.routerops.test
+              description: routerops example local
+      - name: Remove the local authentication
+        items:
+          - fields:
+              connection: EXAMPLE_CONNECTION_UUID
+              description: routerops example local
+            state: absent
+  ipsec_remote:
+    area: ipsec
+    title: IPsec remote authentication
+    module: item
+    path: ipsec/connections
+    key: remote
+    lookup: [connection, description]
+    actions:
+      search: searchRemote
+      get: getRemote
+      add: addRemote
+      set: setRemote
+      del: delRemote
+    apply: ipsec/service/reconfigure
+    model:
+      file: IPsec/Swanctl.xml
+      node: remotes.remote
+    privileges:
+      - name: page-vpn-ipsec-connections
+        title: "VPN: IPsec: Connections"
+        pattern: api/ipsec/connections/*
+        acl: IPsec
+    note: >-
+      `connection` is the uuid of an IPsec connection. `connection` and `description` together identify an entry, so keep descriptions unique per connection.
+      Deleting the connection deletes this entry too.
+      The apply needs IPsec enabled, as described for the IPsec connection.
+      In the examples, replace `EXAMPLE_CONNECTION_UUID` with the `uuid` the connection example returns.
+    examples:
+      - name: Authenticate the remote side with a pre-shared key
+        items:
+          - fields:
+              connection: EXAMPLE_CONNECTION_UUID
+              auth: psk
+              id: rt-example-remote.routerops.test
+              description: routerops example remote
+      - name: Remove the remote authentication
+        items:
+          - fields:
+              connection: EXAMPLE_CONNECTION_UUID
+              description: routerops example remote
+            state: absent
+  ipsec_child:
+    area: ipsec
+    title: IPsec child
+    module: item
+    path: ipsec/connections
+    key: child
+    lookup: [connection, description]
+    actions:
+      search: searchChild
+      get: getChild
+      add: addChild
+      set: setChild
+      del: delChild
+    apply: ipsec/service/reconfigure
+    model:
+      file: IPsec/Swanctl.xml
+      node: children.child
+    privileges:
+      - name: page-vpn-ipsec-connections
+        title: "VPN: IPsec: Connections"
+        pattern: api/ipsec/connections/*
+        acl: IPsec
+    note: >-
+      `connection` is the uuid of an IPsec connection. `connection` and `description` together identify a child, so keep descriptions unique per connection.
+      Deleting the connection deletes its children too.
+      A VTI pairs with a child through the same `reqid`. OPNsense does not check it.
+      The apply needs IPsec enabled, as described for the IPsec connection.
+      In the examples, replace `EXAMPLE_CONNECTION_UUID` with the `uuid` the connection example returns.
+    examples:
+      - name: Add a tunnel child
+        items:
+          - fields:
+              connection: EXAMPLE_CONNECTION_UUID
+              mode: tunnel
+              local_ts: [10.250.111.0/24]
+              remote_ts: [10.250.116.0/24]
+              description: routerops example child
+      - name: Remove a child
+        items:
+          - fields:
+              connection: EXAMPLE_CONNECTION_UUID
+              description: routerops example child
+            state: absent
+  ipsec_psk:
+    area: ipsec
+    title: IPsec pre-shared key
+    module: item
+    path: ipsec/pre_shared_keys
+    key: preSharedKey
+    lookup: [ident, remote_ident]
+    apply: ipsec/service/reconfigure
+    secret_fields: [Key]
+    model:
+      file: IPsec/IPsec.xml
+      node: preSharedKeys.preSharedKey
+    privileges:
+      - name: page-vpn-ipsec-editkeys
+        title: "VPN: IPsec: Edit Pre-Shared Keys"
+        pattern: api/ipsec/pre_shared_keys/*
+        acl: IPsec
+    note: >-
+      `ident` and `remote_ident` together identify a key.
+      The API returns the key. The diff and the return values mask it.
+      The apply needs IPsec enabled, as described for the IPsec connection.
+    examples:
+      - name: Add a pre-shared key
+        items:
+          - fields:
+              ident: rt-example-local.routerops.test
+              remote_ident: rt-example-remote.routerops.test
+              keyType: PSK
+              Key: EXAMPLE_PSK
+      - name: Remove a pre-shared key
+        items:
+          - fields:
+              ident: rt-example-local.routerops.test
+              remote_ident: rt-example-remote.routerops.test
+            state: absent
+  ipsec_vti:
+    area: ipsec
+    title: IPsec VTI
+    module: item
+    path: ipsec/vti
+    key: vti
+    lookup: [reqid]
+    actions:
+      search: search
+      get: get
+      add: add
+      set: set
+      del: del
+    apply: ipsec/service/reconfigure
+    model:
+      file: IPsec/Swanctl.xml
+      node: VTIs.VTI
+    privileges:
+      - name: page-vpn-ipsec-connections
+        title: "VPN: IPsec: Connections"
+        pattern: api/ipsec/vti/*
+        acl: IPsec
+    note: >-
+      `reqid` identifies a VTI and pairs it with the child of the same `reqid`.
+      Send `local` and `remote` together or leave both out.
+      Legacy tunnels show up in the search with ids like `ipsec1000`. The module leaves them alone.
+      The apply needs IPsec enabled, as described for the IPsec connection.
+    examples:
+      - name: Add a route-based tunnel interface
+        items:
+          - fields:
+              reqid: "103"
+              local: 10.250.117.1
+              remote: 10.250.117.2
+              tunnel_local: 10.250.115.5
+              tunnel_remote: 10.250.115.6
+              description: routerops example
+      - name: Remove a VTI
+        items:
+          - fields:
+              reqid: "103"
+            state: absent

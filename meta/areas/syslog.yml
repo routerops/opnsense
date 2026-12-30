@@ -1,0 +1,46 @@
+# SPDX-FileCopyrightText: routerops.opnsense contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+---
+opnsense_areas:
+  syslog_destination:
+    area: syslog
+    title: Syslog destination
+    module: item
+    path: syslog/settings
+    key: destination
+    lookup: [description]
+    actions:
+      search: searchDestinations
+      get: getDestination
+      add: addDestination
+      set: setDestination
+      del: delDestination
+    apply: syslog/service/reconfigure
+    model:
+      file: Syslog/Syslog.xml
+      node: destinations.destination
+    privileges:
+      - name: page-diagnostics-logs-settings-targets
+        title: "System: Settings: Logging"
+        pattern: api/syslog/*
+        acl: Syslog
+    note: >-
+      Always send `transport`, because the model default `udp` is not a valid option.
+      TLS transports need `certificate`, the refid of a Trust certificate.
+      An IP address in `hostname` must match the transport's address family.
+      The module finds a destination by its description, so keep descriptions unique.
+    examples:
+      - name: Send firewall logs to a collector
+        items:
+          - fields:
+              description: routerops example
+              transport: udp4
+              hostname: 10.250.1.42
+              port: "514"
+              facility: [local0]
+              level: [info, notice, warn, err, crit, alert, emerg]
+      - name: Remove a destination
+        items:
+          - fields:
+              description: routerops example
+            state: absent

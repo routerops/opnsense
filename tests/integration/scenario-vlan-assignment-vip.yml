@@ -5,7 +5,7 @@
   hosts: localhost
   gather_facts: false
   vars_files:
-    - ../../meta/areas.yml
+    - ../../build/areas.yml
   vars:
     opnsense_test_vlan_area: "{{ opnsense_areas['interfaces_vlan'] }}"
     opnsense_test_assignment_area: "{{ opnsense_areas['interfaces_assignment'] }}"

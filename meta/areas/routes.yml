@@ -1,0 +1,52 @@
+# SPDX-FileCopyrightText: routerops.opnsense contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+---
+opnsense_areas:
+  routes_static_route:
+    area: routes
+    title: Static route
+    module: item
+    path: routes/routes
+    key: route
+    lookup: [network]
+    actions:
+      search: searchroute
+      get: getroute
+      add: addroute
+      set: setroute
+      del: delroute
+    apply: routes/routes/reconfigure
+    model:
+      file: Routes/Route.xml
+      node: route
+    privileges:
+      - name: page-system-staticroutes
+        title: "System: Static Routes"
+        pattern: api/routes/*
+        acl: Core
+    note: >-
+      The gateway a route names must exist before the route. OPNsense caches its gateway list for 20 seconds,
+      so a route sent right after a new gateway can fail validation.
+    examples:
+      - name: Route a remote network through a LAN gateway
+        items:
+          - fields:
+              network: 10.99.0.0/24
+              gateway: RT_EXAMPLE_GW
+              descr: routerops example
+      - name: Keep only the listed static routes
+        purge: true
+        items:
+          - fields:
+              network: 10.99.0.0/24
+              gateway: RT_EXAMPLE_GW
+              descr: routerops example
+          - fields:
+              network: 10.99.1.0/24
+              gateway: RT_EXAMPLE_GW
+              descr: routerops example
+      - name: Remove a static route
+        items:
+          - fields:
+              network: 10.99.1.0/24
+            state: absent
