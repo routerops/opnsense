@@ -21,7 +21,6 @@ def request(path, verb):
         try:
             client.connect(path)
             client.sendall(verb)
-            client.shutdown(socket.SHUT_WR)
             return b"".join(iter(lambda: client.recv(4096), b""))
         except OSError:
             return None
@@ -68,7 +67,8 @@ def serve(path, ttl):
                         verb = connection.recv(16)
                         if verb == b"stop":
                             # Unlink before the connection closes, because the successor binds this path right after.
-                            os.unlink(path)
+                            if owns(path, identity):
+                                os.unlink(path)
                             identity = None
                             return 0
                         if verb == b"get" and time.time() < deadline:
