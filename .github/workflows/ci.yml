@@ -72,3 +72,12 @@ jobs:
           install_args: yq
       - name: Test the tools
         run: make tool-tests
+
+  ci:
+    if: always()
+    needs: [check, secrets-and-licences, tools]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail when a job did not succeed
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped')
+        run: exit 1
