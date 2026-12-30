@@ -30,7 +30,7 @@ unset OPNSENSE_API_KEY OPNSENSE_API_SECRET OPNSENSE_URL OPNSENSE_VALIDATE_CERTS
 
 Omit `TARGET` to run every test. `TARGET` takes a shell glob, so `TARGET='fault-*'` runs every fault-injected copy. With `KEEP_GOING=1` the remaining playbooks still run after one fails, and the run ends with an error. Scenario playbooks (`scenario-*.yml`) run after the area tests, and `TARGET=scenario-<name>` runs one alone. `make integration` has no Proxmox access, so reset the VM between runs on the Proxmox node: `qm rollback 9090 clean && qm start 9090`.
 
-To move to a new OPNsense release, update the test VM and retake its snapshot. Then set `opnsense_tested` in `meta/areas.yml` and run `make fields`, `make docs` and `make integration-full`. No other file names the tested release.
+To move to a new OPNsense release, update the test VM and retake its snapshot. Then run `make opnsense-release VERSION=<release>`. It sets `opnsense_tested` in `meta/areas.yml`, the only place you would edit by hand, regenerates the field files, the docs and the API inventory, and shows which fields changed. Run `make integration-full` before you commit the result.
 
 A test whose catalog entry names a `plugin` fails when the endpoint is not found. On a target without that plugin, set `OPNSENSE_SKIP_MISSING_PLUGINS=1` to end the play with a skip message instead; the test VM has every plugin installed, so runs against it leave the variable unset.
 
