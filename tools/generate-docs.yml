@@ -266,28 +266,30 @@
     - name: Check that each rendered example parses back to its catalog values
       ansible.builtin.assert:
         that:
-          - opnsense_docs_task['name'] == item[1]['name']
-          - opnsense_docs_args['path'] == item[0]['value']['path']
-          - opnsense_docs_args['key'] == item[0]['value']['key']
-          - opnsense_docs_args.get('lookup') == item[0]['value'].get('lookup')
-          - opnsense_docs_args.get('actions', {}) == item[0]['value'].get('actions', {})
-          - opnsense_docs_args.get('separators', {}) == item[0]['value'].get('separators', {})
-          - opnsense_docs_args.get('ordered_fields', []) == item[0]['value'].get('ordered_fields', [])
-          - opnsense_docs_args.get('always_send', []) == item[0]['value'].get('always_send', [])
-          - opnsense_docs_args.get('secret_fields', []) == item[0]['value'].get('secret_fields', [])
-          - opnsense_docs_args.get('apply') == item[0]['value'].get('apply')
-          - opnsense_docs_args.get('id_format') == item[0]['value'].get('id_format')
-          - opnsense_docs_args.get('purge', false) == item[1].get('purge', false)
-          - opnsense_docs_args.get('return_fields', []) == item[1].get('return_fields', [])
-          - opnsense_docs_args.get('items') == item[1].get('items')
-          - opnsense_docs_args.get('fields') == item[1].get('fields')
+          - opnsense_docs_example_matches
         fail_msg: "catalog entry '{{ item[0]['key'] }}', example '{{ item[1]['name'] }}': the rendered example does not parse back to the catalog values"
         quiet: true
       vars:
-        opnsense_docs_task: >-
-          {{ (lookup('ansible.builtin.template', 'templates/example-check.yml.j2',
-              template_vars={'opnsense_docs_entry': item[0]['value'], 'opnsense_docs_example': item[1]}) | from_yaml)[0] }}
-        opnsense_docs_args: "{{ opnsense_docs_task['routerops.opnsense.' ~ item[0]['value']['module']] }}"
+        # One expression: Ansible renders a variable again on every use, and the template takes most of the time.
+        opnsense_docs_example_matches: >-
+          {%- set task = (lookup('ansible.builtin.template', 'templates/example-check.yml.j2',
+              template_vars={'opnsense_docs_entry': item[0]['value'], 'opnsense_docs_example': item[1]}) | from_yaml)[0] -%}
+          {%- set args = task['routerops.opnsense.' ~ item[0]['value']['module']] -%}
+          {{ task['name'] == item[1]['name']
+             and args['path'] == item[0]['value']['path']
+             and args['key'] == item[0]['value']['key']
+             and args.get('lookup') == item[0]['value'].get('lookup')
+             and args.get('actions', {}) == item[0]['value'].get('actions', {})
+             and args.get('separators', {}) == item[0]['value'].get('separators', {})
+             and args.get('ordered_fields', []) == item[0]['value'].get('ordered_fields', [])
+             and args.get('always_send', []) == item[0]['value'].get('always_send', [])
+             and args.get('secret_fields', []) == item[0]['value'].get('secret_fields', [])
+             and args.get('apply') == item[0]['value'].get('apply')
+             and args.get('id_format') == item[0]['value'].get('id_format')
+             and args.get('purge', false) == item[1].get('purge', false)
+             and args.get('return_fields', []) == item[1].get('return_fields', [])
+             and args.get('items') == item[1].get('items')
+             and args.get('fields') == item[1].get('fields') }}
       loop: "{{ opnsense_docs_entries | subelements('value.examples') }}"
       loop_control:
         label: "{{ item[0]['key'] }}: {{ item[1]['name'] }}"
