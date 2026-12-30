@@ -6,7 +6,8 @@ catalog=$1
 tmp=$(mktemp -d)
 trap 'rm -r "$tmp"' EXIT
 
-check() { bash tools/coverage-check.sh "$tmp/catalog.yml" "$tmp/uncovered.yml" docs/core.md docs/plugins.md > "$tmp/log" 2>&1; }
+core_doc=docs/core.md
+check() { bash tools/coverage-check.sh "$tmp/catalog.yml" "$tmp/uncovered.yml" "$core_doc" docs/plugins.md > "$tmp/log" 2>&1; }
 
 # expect <message> <yq expression for the catalog> <yq expression for the uncovered list>
 expect() {
@@ -30,3 +31,9 @@ expect 'os-nothing is not in' . '.opnsense_plugins_tested += ["os-nothing"]'
 expect 'core/firmware does not fit, but its actions are not listed' . 'del(.opnsense_limits["core/firmware"])'
 expect 'trust/crl has other actions now' . '.opnsense_limits["trust/crl"] = "search"'
 expect '"auth/user" in opnsense_limits' . '.opnsense_limits["auth/user"] = "search"'
+sed 's/.auth_group.//' docs/core.md > "$tmp/core.md"
+core_doc=$tmp/core.md
+expect 'auth_group is missing in the Catalog column' . .
+sed 's/.auth_group./&, auth_gone/' docs/core.md > "$tmp/core.md"
+core_doc=$tmp/core.md
+expect 'auth_gone in the Catalog column' . .
