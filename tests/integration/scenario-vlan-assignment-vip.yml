@@ -10,6 +10,7 @@
     opnsense_test_vlan_area: "{{ opnsense_areas['interfaces_vlan'] }}"
     opnsense_test_assignment_area: "{{ opnsense_areas['interfaces_assignment'] }}"
     opnsense_test_vip_area: "{{ opnsense_areas['interfaces_vip'] }}"
+    opnsense_test_rule_area: "{{ opnsense_areas['firewall_filter_rule'] }}"
     opnsense_test_vlan:
       if: vtnet1
       tag: 4003
@@ -27,6 +28,9 @@
       mode: ipalias
       network: 10.250.42.10/24
       descr: routerops test scenario
+    opnsense_test_rule:
+      protocol: TCP
+      description: routerops test vlan scenario
   tasks:
     - name: Run the VLAN, assignment and virtual IP scenario
       block:
@@ -104,6 +108,49 @@
           register: opnsense_test_vlan_in_use
           ignore_errors: true
 
+        - name: Add a filter rule on the assigned VLAN
+          routerops.opnsense.item:
+            path: "{{ opnsense_test_rule_area['path'] }}"
+            key: "{{ opnsense_test_rule_area['key'] }}"
+            lookup: "{{ opnsense_test_rule_area['lookup'] }}"
+            actions: "{{ opnsense_test_rule_area['actions'] }}"
+            apply: "{{ opnsense_test_rule_area['apply'] }}"
+            items:
+              - fields: "{{ opnsense_test_rule | combine({'interface': opnsense_test_assignment_add['outcomes'][0]['uuid']}) }}"
+          register: opnsense_test_rule_add
+
+        - name: Remove the assignment while a rule and a virtual IP use it
+          routerops.opnsense.item:
+            path: "{{ opnsense_test_assignment_area['path'] }}"
+            key: "{{ opnsense_test_assignment_area['key'] }}"
+            lookup: "{{ opnsense_test_assignment_area['lookup'] }}"
+            id_format: "{{ opnsense_test_assignment_area['id_format'] }}"
+            apply: "{{ opnsense_test_assignment_area['apply'] }}"
+            items:
+              - fields: "{{ opnsense_test_assignment }}"
+                state: absent
+
+        - name: Look up the rule without its assignment
+          routerops.opnsense.item:
+            path: "{{ opnsense_test_rule_area['path'] }}"
+            key: "{{ opnsense_test_rule_area['key'] }}"
+            lookup: "{{ opnsense_test_rule_area['lookup'] }}"
+            actions: "{{ opnsense_test_rule_area['actions'] }}"
+            items:
+              - fields: "{{ opnsense_test_rule }}"
+                state: query
+          register: opnsense_test_rule_after
+
+        - name: Look up the virtual IP without its assignment
+          routerops.opnsense.item:
+            path: "{{ opnsense_test_vip_area['path'] }}"
+            key: "{{ opnsense_test_vip_area['key'] }}"
+            lookup: "{{ opnsense_test_vip_area['lookup'] }}"
+            items:
+              - fields: "{{ opnsense_test_vip }}"
+                state: query
+          register: opnsense_test_vip_after
+
         - name: Assert the results
           ansible.builtin.assert:
             that:
@@ -114,7 +161,21 @@
               - opnsense_test_vlan_in_use['failed']
               - not opnsense_test_vlan_in_use['changed']
               - "'assigned as an interface' in opnsense_test_vlan_in_use['msg']"
+              - opnsense_test_rule_add['outcomes'][0]['action'] == 'added'
+              - opnsense_test_rule_after['outcomes'][0]['uuid'] is none
+              - opnsense_test_vip_after['outcomes'][0]['uuid'] is not none
       always:
+        - name: Remove the filter rule
+          routerops.opnsense.item:
+            path: "{{ opnsense_test_rule_area['path'] }}"
+            key: "{{ opnsense_test_rule_area['key'] }}"
+            lookup: "{{ opnsense_test_rule_area['lookup'] }}"
+            actions: "{{ opnsense_test_rule_area['actions'] }}"
+            apply: "{{ opnsense_test_rule_area['apply'] }}"
+            items:
+              - fields: "{{ opnsense_test_rule }}"
+                state: absent
+
         - name: Remove the virtual IP
           routerops.opnsense.item:
             path: "{{ opnsense_test_vip_area['path'] }}"
