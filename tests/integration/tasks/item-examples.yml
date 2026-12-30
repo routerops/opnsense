@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: routerops.opnsense contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Runs every example of the catalog entry opnsense_test_area twice.
+---
+- name: Run each catalog example twice in a row
+  routerops.opnsense.item:
+    purge: "{{ item[0]['purge'] | default(false) }}"
+    return_fields: "{{ item[0]['return_fields'] | default([]) }}"
+    items: "{{ item[0]['items'] }}"
+  loop: "{{ opnsense_test_area['examples'] | product([1, 2]) | list }}"
+  loop_control:
+    label: "{{ item[0]['name'] }} ({{ item[1] }})"
+  register: opnsense_test_example_runs
+
+- name: Assert that no second example run changed anything
+  ansible.builtin.assert:
+    that:
+      - opnsense_test_example_runs['results'] | selectattr('item.1', '==', 2) | selectattr('changed') | list | length == 0

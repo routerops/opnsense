@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: routerops.opnsense contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Updates opnsense_test_one with the fields in opnsense_test_change and repeats the update; needs item-add.yml first.
+---
+- name: Update the first item
+  routerops.opnsense.item:
+    items:
+      - fields: "{{ opnsense_test_one | combine(opnsense_test_change, recursive=true) }}"
+  register: opnsense_test_update
+
+- name: Update the first item again
+  routerops.opnsense.item:
+    items:
+      - fields: "{{ opnsense_test_one | combine(opnsense_test_change, recursive=true) }}"
+  register: opnsense_test_update_again
+
+- name: Assert that only the first update changed the item
+  ansible.builtin.assert:
+    that:
+      - opnsense_test_update['changed']
+      - opnsense_test_update['outcomes'][0]['action'] == 'updated'
+      - opnsense_test_update['outcomes'][0]['uuid'] == opnsense_test_add['outcomes'][0]['uuid']
+      - not opnsense_test_update_again['changed']

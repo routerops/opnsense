@@ -1,0 +1,43 @@
+# SPDX-FileCopyrightText: routerops.opnsense contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Adds opnsense_test_one and opnsense_test_two and repeats the add; the result stays in opnsense_test_add.
+---
+- name: Add the first item in check mode
+  routerops.opnsense.item:
+    items:
+      - fields: "{{ opnsense_test_one }}"
+  check_mode: true
+  register: opnsense_test_check_add
+
+- name: Add both items
+  routerops.opnsense.item:
+    items:
+      - fields: "{{ opnsense_test_one }}"
+      - fields: "{{ opnsense_test_two }}"
+  register: opnsense_test_add
+
+- name: Add both items again
+  routerops.opnsense.item:
+    items:
+      - fields: "{{ opnsense_test_one }}"
+      - fields: "{{ opnsense_test_two }}"
+  register: opnsense_test_again
+
+- name: Add both items again in check mode
+  routerops.opnsense.item:
+    items:
+      - fields: "{{ opnsense_test_one }}"
+      - fields: "{{ opnsense_test_two }}"
+  check_mode: true
+  register: opnsense_test_again_check
+
+- name: Assert that only the first add changed anything
+  ansible.builtin.assert:
+    that:
+      - opnsense_test_check_add['changed']
+      - opnsense_test_check_add['outcomes'][0]['uuid'] is none
+      - opnsense_test_add['changed']
+      - opnsense_test_add['outcomes'] | map(attribute='action') | list == ['added', 'added']
+      - opnsense_test_add['outcomes'] | map(attribute='uuid') | select | list | length == 2
+      - not opnsense_test_again['changed']
+      - not opnsense_test_again_check['changed']
