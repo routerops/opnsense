@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: routerops.opnsense contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Reads the original values of the fields in opnsense_test_fields into opnsense_test_original.
+# Ends the play when the plugin of opnsense_test_area is missing and OPNSENSE_SKIP_MISSING_PLUGINS is 1.
+---
+- name: Read the original settings
+  routerops.opnsense.settings:
+    fields: "{{ opnsense_test_fields }}"
+  check_mode: true
+  register: opnsense_test_original
+  failed_when:
+    - opnsense_test_original['failed'] | default(false)
+    - >-
+      not (opnsense_test_area['plugin'] is defined
+      and lookup('ansible.builtin.env', 'OPNSENSE_SKIP_MISSING_PLUGINS', default='0') | bool
+      and opnsense_test_original['msg'] | default('') is search('the area or its plugin may be missing'))
+
+- name: Report the missing plugin
+  ansible.builtin.debug:
+    msg: "Skipping the test: endpoint not found, plugin {{ opnsense_test_area['plugin'] }} may be missing"
+    verbosity: 0
+  when: opnsense_test_original['settings'] is not defined
+
+- name: End the play without the plugin
+  ansible.builtin.meta: end_play
+  when: opnsense_test_original['settings'] is not defined

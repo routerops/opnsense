@@ -17,48 +17,36 @@
       apply: "{{ opnsense_test_area['apply'] | default(none) }}"
   vars:
     opnsense_test_area: "{{ opnsense_areas['mdnsrepeater_general'] }}"
-    opnsense_test_wanted:
+    opnsense_test_fields:
       enabled: true
       interfaces: [lan, wan]
       blocklist: []
+    opnsense_test_change:
+      enabled: true
+      interfaces: [lan, wan]
+      blocklist: ["10.250.{{ 122 if '10.250.121.0/24' in opnsense_test_original['settings']['blocklist'] else 121 }}.0/24"]
   tasks:
     - name: Read the original settings
-      routerops.opnsense.settings:
-        fields: "{{ opnsense_test_wanted }}"
-      check_mode: true
-      register: opnsense_test_original
+      ansible.builtin.include_tasks: tasks/settings-read.yml
 
     - name: Run the mDNS repeater tests
       block:
-        - name: Set the wanted settings
-          routerops.opnsense.settings:
-            fields: "{{ opnsense_test_wanted }}"
-          register: opnsense_test_first
+        - name: Change the settings
+          ansible.builtin.include_tasks: tasks/settings-change.yml
 
-        - name: Set the same settings again
+        - name: Clear the blocklist
           routerops.opnsense.settings:
-            fields: "{{ opnsense_test_wanted }}"
-          register: opnsense_test_second
+            fields: "{{ opnsense_test_fields }}"
+          register: opnsense_test_clear
 
-        - name: Set the same settings in check mode
+        - name: Clear the blocklist again
           routerops.opnsense.settings:
-            fields: "{{ opnsense_test_wanted }}"
-          check_mode: true
-          register: opnsense_test_check
-
-        - name: Block a network
-          routerops.opnsense.settings:
-            fields: "{{ opnsense_test_wanted | combine({'blocklist': ['10.250.121.0/24']}) }}"
-          register: opnsense_test_update
-
-        - name: Block the same network again
-          routerops.opnsense.settings:
-            fields: "{{ opnsense_test_wanted | combine({'blocklist': ['10.250.121.0/24']}) }}"
-          register: opnsense_test_update_again
+            fields: "{{ opnsense_test_fields }}"
+          register: opnsense_test_clear_again
 
         - name: Repeat on a single interface
           routerops.opnsense.settings:
-            fields: "{{ opnsense_test_wanted | combine({'interfaces': ['lan']}) }}"
+            fields: "{{ opnsense_test_fields | combine({'interfaces': ['lan']}) }}"
           register: opnsense_test_single
           ignore_errors: true
 
@@ -72,40 +60,15 @@
         - name: Assert the results
           ansible.builtin.assert:
             that:
-              - opnsense_test_first['changed']
-              - not opnsense_test_second['changed']
-              - not opnsense_test_check['changed']
-              - opnsense_test_update['changed']
-              - not opnsense_test_update_again['changed']
+              - opnsense_test_clear['changed']
+              - not opnsense_test_clear_again['changed']
               - opnsense_test_single['failed']
               - opnsense_test_single['msg'] is search('mdnsrepeater\" failed to start')
               - opnsense_test_invalid['failed']
               - "'mdnsrepeater.blocklist' in opnsense_test_invalid['validations']"
 
-        - name: Run each catalog example twice in a row
-          routerops.opnsense.settings:
-            fields: "{{ item[0]['fields'] }}"
-          loop: "{{ opnsense_test_area['examples'] | product([1, 2]) | list }}"
-          loop_control:
-            label: "{{ item[0]['name'] }} ({{ item[1] }})"
-          register: opnsense_test_examples
-
-        - name: Assert that no second example run changed anything
-          ansible.builtin.assert:
-            that:
-              - opnsense_test_examples['results'] | selectattr('item.1', '==', 2) | selectattr('changed') | list | length == 0
+        - name: Run the catalog examples
+          ansible.builtin.include_tasks: tasks/settings-examples.yml
       always:
-        - name: Restore the original settings
-          routerops.opnsense.settings:
-            fields: "{{ opnsense_test_original['settings'] }}"
-
-        - name: Read the settings after the restore
-          routerops.opnsense.settings:
-            fields: "{{ opnsense_test_original['settings'] }}"
-          check_mode: true
-          register: opnsense_test_restored
-
-        - name: Assert that the original settings are back
-          ansible.builtin.assert:
-            that:
-              - not opnsense_test_restored['changed']
+        - name: Restore the settings
+          ansible.builtin.include_tasks: tasks/settings-restore.yml

@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: routerops.opnsense contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Restores opnsense_test_original and asserts that the original values are back. Belongs in always.
+---
+- name: Restore the original settings
+  routerops.opnsense.settings:
+    fields: "{{ opnsense_test_original['settings'] }}"
+
+- name: Read the settings after the restore
+  routerops.opnsense.settings:
+    fields: "{{ opnsense_test_original['settings'] }}"
+  check_mode: true
+  register: opnsense_test_restored
+
+- name: Assert that the original settings are back
+  ansible.builtin.assert:
+    that:
+      - not opnsense_test_restored['changed']
