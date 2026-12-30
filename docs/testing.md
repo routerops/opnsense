@@ -28,23 +28,23 @@ OPNSENSE_INTEGRATION=1 make integration TARGET=test-nodeexporter-general-setting
 unset OPNSENSE_API_KEY OPNSENSE_API_SECRET OPNSENSE_URL OPNSENSE_VALIDATE_CERTS
 ```
 
-Omit `TARGET` to run every test. Scenario playbooks (`scenario-*.yml`) run after the area tests; `TARGET=scenario-<name>` runs one alone. Reset the VM between runs on the Proxmox node: `qm rollback 9090 clean && qm start 9090` (VMID 9090 on the owner's node); `make integration` has no Proxmox access.
+Omit `TARGET` to run every test. `TARGET` takes a shell glob, so `TARGET='fault-*'` runs every fault-injected copy. With `KEEP_GOING=1` the remaining playbooks still run after one fails, and the run ends with an error. Scenario playbooks (`scenario-*.yml`) run after the area tests, and `TARGET=scenario-<name>` runs one alone. `make integration` has no Proxmox access, so reset the VM between runs on the Proxmox node: `qm rollback 9090 clean && qm start 9090`.
 
 A test whose catalog entry names a `plugin` fails when the endpoint is not found. On a target without that plugin, set `OPNSENSE_SKIP_MISSING_PLUGINS=1` to end the play with a skip message instead; the test VM has every plugin installed, so runs against it leave the variable unset.
 
-A new check counts only after it failed once against a real fault: copy the test playbook outside the repository, change one wanted value in the idempotency task, run it with `ANSIBLE_COLLECTIONS_PATH=$PWD/build .venv/bin/ansible-playbook <copy>` and see the assert fail, then roll the VM back.
+A new check counts only after it failed once against a real fault. To get that failure, copy the test playbook to `tests/integration/fault-<name>.yml` (gitignored) and change one wanted value in the idempotency task. Run it with `make integration-local TARGET=fault-<name>` and see the assert fail. Then delete the copy and roll the VM back.
 
 ## Unattended local run
 
-`make integration-local` opens the tunnel itself, reads the credentials, runs `make integration` and closes the tunnel again; an agent can run it without help. `make integration-gui` opens the same tunnel, opens the web GUI of the test VM in the browser and keeps the tunnel up until Ctrl+C.
+`make integration-local` opens the tunnel, reads the credentials, runs `make integration` and closes the tunnel. Once the key is loaded, a coding agent can run it without help. `make integration-full` resets the VM first. `make integration-gui` opens the same tunnel and the web GUI of the test VM in your browser, and keeps the tunnel up until Ctrl+C.
 
 | Input | Source |
 |---|---|
-| `PROXMOX_HOST` | set in the untracked `integration.local.mk` (gitignored), which the Makefile includes |
-| Tunnel | `socat` on `127.0.0.1:18443` (`TUNNEL_PORT`) forwarding through `ssh -o BatchMode=yes root@$PROXMOX_HOST nc 10.250.1.1 443`; the connections share one SSH master (`ControlMaster=auto`, socket `~/.ssh/routerops-%C`, closed when the run ends); the tunnel's error output goes to `build/tunnel.log`, so the run also works without a terminal |
-| API key and secret | the Bitwarden login item `routerops-opnsense-test` (username = key, password = secret), read with `bw get` in a silent recipe line; `bw` must be unlocked, either through `BW_SESSION` or through the session key `make bw-unlock` puts in the macOS clipboard; `make integration-local` then clears the clipboard and locks the vault when the run ends, so each run needs a new `make bw-unlock` |
+| `PROXMOX_HOST` | set in `integration.local.mk`, an untracked (gitignored) file that the Makefile includes |
+| Tunnel | `socat` on `127.0.0.1:18443` (`TUNNEL_PORT`) forwards through `ssh -o BatchMode=yes root@$PROXMOX_HOST nc 10.250.1.1 443`. The connections share one SSH master (`ControlMaster=auto`, socket `~/.ssh/routerops-%C`), which closes when the run ends. The tunnel's error output goes to `build/tunnel.log`, so the run also works without a terminal |
+| API key and secret | the key agent (`tools/key-agent.py`), which keeps them in memory for 12 hours. Run `make integration-unlock` in your own terminal to load them: it asks for the Bitwarden master password, reads the login item `routerops-opnsense-test` (username = key, password = secret) and locks the vault again. `make integration-lock` stops the key agent early |
 
-Nothing is printed or written to a file; the values exist only in the environment of the test run. The session key from `make bw-unlock` unlocks the whole vault and sits in the clipboard until the next run reads it, where clipboard managers and other apps can read it.
+The key and secret are never printed or written to a file. While the key agent runs, every program of the same user can read the key from its socket `~/.cache/routerops-opnsense/key.sock`. Load only the key of the test VM, never one of a production router.
 
 ## API privileges
 

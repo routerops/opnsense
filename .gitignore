@@ -9,3 +9,4 @@ build/
 *.pyc
 tests/output/
 integration.local.mk
+tests/integration/fault-*.yml
