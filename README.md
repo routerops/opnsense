@@ -68,7 +68,7 @@ For an API that the area catalog doesn't cover, [docs/core.md](docs/core.md) lis
 
 ## Requirements and versions
 
-The collection needs ansible-core 2.20 or later, and CI tests 2.20, 2.21 and 2.22. Releases follow SemVer: a patch release only fixes bugs, a minor release may add features and deprecations, and only a major release breaks compatibility. Until 1.0 a breaking change bumps the minor version.
+The collection needs ansible-core 2.20 or later, and CI tests 2.20, 2.21 and 2.22. Releases follow SemVer: a patch release only fixes bugs, a minor release may add features and deprecations, and only a major release breaks compatibility.
 
 ## Contributing
 

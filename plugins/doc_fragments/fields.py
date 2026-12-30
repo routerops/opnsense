@@ -20,5 +20,5 @@ options:
     type: list
     elements: str
     default: []
-    version_added: "0.1.0"
+    version_added: "1.0.0"
 """
