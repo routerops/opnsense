@@ -1,0 +1,5 @@
+# SPDX-FileCopyrightText: routerops.opnsense contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The OPNsense release meta/fields/ was read from; written by make fields, do not edit.
+---
+opnsense_fields_release: "26.7.11"

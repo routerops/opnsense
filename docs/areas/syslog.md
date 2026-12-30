@@ -19,7 +19,6 @@
 | Separators | - |
 | Privileges | `page-diagnostics-logs-settings-targets` ("System: Settings: Logging", `api/syslog/*`) |
 | Minimum OPNsense | - |
-| Tested on | 26.7.9 |
 | Plugin | - |
 | Stage | v0 |
 
@@ -27,7 +26,7 @@ Always send `transport`: the model default `udp` is not a valid option. TLS tran
 
 ### Fields
 
-Read from `opnsense/core@26.7.9:src/opnsense/mvc/app/models/OPNsense/Syslog/Syslog.xml#destinations.destination`.
+Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/Syslog/Syslog.xml#destinations.destination`.
 
 | Field | Type | Required | Default | Values |
 |---|---|---|---|---|

@@ -23,10 +23,12 @@
     opnsense_test_one:
       subnet: 10.250.60.0/24
       pools: [10.250.60.100-10.250.60.199]
+      option_data_autocollect: true
       description: routerops test one
     opnsense_test_two:
       subnet: 10.250.1.0/24
       pools: [10.250.1.100-10.250.1.199]
+      option_data_autocollect: true
       description: routerops test two
   tasks:
     - name: Read the original default lease time

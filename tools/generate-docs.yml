@@ -81,10 +81,6 @@
             required: true
       min_version:
         type: str
-      tested:
-        type: list
-        elements: str
-        required: true
       plugin:
         type: str
       note:
@@ -218,6 +214,16 @@
         patterns: "*.yml"
       register: opnsense_docs_field_files
 
+    - name: Check that the field files are for the tested release
+      ansible.builtin.assert:
+        that:
+          - opnsense_docs_fields_release == opnsense_tested
+        fail_msg: "meta/fields/ is for OPNsense {{ opnsense_docs_fields_release }}, the catalog names {{ opnsense_tested }}; run make fields"
+        quiet: true
+      vars:
+        opnsense_docs_fields_release: >-
+          {{ (lookup('ansible.builtin.file', opnsense_docs_root ~ '/meta/fields.yml') | from_yaml)['opnsense_fields_release'] }}
+
     - name: Check that every entry has its field file
       ansible.builtin.assert:
         that:
@@ -241,14 +247,10 @@
     - name: Check the field files against the catalog
       ansible.builtin.assert:
         that:
-          - opnsense_docs_entry_fields['version'] == item['value']['tested'][-1]
           - opnsense_docs_unknown | length == 0
         fail_msg: >-
-          catalog entry '{{ item['key'] }}': {{
-          ('meta/fields/' ~ item['key'] ~ '.yml is for ' ~ opnsense_docs_entry_fields['version'] ~ ', the newest tested version is '
-           ~ item['value']['tested'][-1] ~ '; run make fields ID=' ~ item['key'])
-          if opnsense_docs_entry_fields['version'] != item['value']['tested'][-1] else
-          ('example, write-only, always_send or secret fields not in the model: ' ~ opnsense_docs_unknown | join(', ')) }}
+          catalog entry '{{ item['key'] }}': example, write-only, always_send or secret fields not in the model:
+          {{ opnsense_docs_unknown | join(', ') }}
         quiet: true
       vars:
         opnsense_docs_entry_fields: "{{ lookup('ansible.builtin.file', opnsense_docs_root ~ '/meta/fields/' ~ item['key'] ~ '.yml') | from_yaml }}"

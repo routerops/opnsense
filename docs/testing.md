@@ -7,7 +7,7 @@
 | Item | Setting |
 |---|---|
 | Host | the owner's Proxmox |
-| OPNsense | latest 26.7.x, at least 26.7.6 (the interface assignment tests need it); currently 26.7.9_1 (amd64, FreeBSD 15.1-RELEASE-p6) |
+| OPNsense | latest 26.7.x, at least 26.7.6 (the interface assignment tests need it); currently 26.7.11p3 (amd64) |
 | VM | VMID 9090 (`opnsense-test`), `onboot 0`, disk excluded from backups (`backup=0`) |
 | WAN | `vtnet0` on `vmbr-optwan`, a bridge without a physical port: VM 10.250.0.2/30, the Proxmox host 10.250.0.1 as gateway, DNS 1.1.1.1; the host masquerades it, and the nft table `opnsense_test` lets the VM reach the internet but neither the home network nor the ISP network |
 | LAN | `vtnet1` on `vmbr-optlan`, a bridge without a physical port: VM 10.250.1.1/24, the Proxmox host 10.250.1.2; DHCP is off (dhcpd and Kea not running, port 67 closed) |
@@ -29,6 +29,8 @@ unset OPNSENSE_API_KEY OPNSENSE_API_SECRET OPNSENSE_URL OPNSENSE_VALIDATE_CERTS
 ```
 
 Omit `TARGET` to run every test. `TARGET` takes a shell glob, so `TARGET='fault-*'` runs every fault-injected copy. With `KEEP_GOING=1` the remaining playbooks still run after one fails, and the run ends with an error. Scenario playbooks (`scenario-*.yml`) run after the area tests, and `TARGET=scenario-<name>` runs one alone. `make integration` has no Proxmox access, so reset the VM between runs on the Proxmox node: `qm rollback 9090 clean && qm start 9090`.
+
+To move to a new OPNsense release, update the test VM and retake its snapshot. Then set `opnsense_tested` in `meta/areas.yml` and run `make fields`, `make docs` and `make integration-full`. No other file names the tested release.
 
 A test whose catalog entry names a `plugin` fails when the endpoint is not found. On a target without that plugin, set `OPNSENSE_SKIP_MISSING_PLUGINS=1` to end the play with a skip message instead; the test VM has every plugin installed, so runs against it leave the variable unset.
 

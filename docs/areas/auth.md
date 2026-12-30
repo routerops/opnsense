@@ -19,7 +19,6 @@
 | Separators | - |
 | Privileges | `page-system-usermanager` ("System: Access: Management", `api/auth/user/*`) |
 | Minimum OPNsense | - |
-| Tested on | 26.7.9 |
 | Plugin | - |
 | Stage | v0 |
 
@@ -27,7 +26,7 @@
 
 ### Fields
 
-Read from `opnsense/core@26.7.9:src/opnsense/mvc/app/models/OPNsense/Auth/User.xml#user`.
+Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/Auth/User.xml#user`.
 
 | Field | Type | Required | Default | Values |
 |---|---|---|---|---|
