@@ -111,7 +111,7 @@ Open the tunnel in one terminal:
 socat TCP-LISTEN:8443,bind=127.0.0.1,reuseaddr,fork EXEC:"ssh -o BatchMode=yes root@<proxmox-host> nc 10.250.1.1 443"
 ```
 
-Then run the tests from the repository root in a second one. The secret is read without echo and never lands in the shell history.
+Then run the tests from the repository root in a second one, in zsh (`read` works differently in bash). The secret is read without echo and never lands in the shell history.
 
 ```sh
 read -r "OPNSENSE_API_KEY?API key: "; read -rs "OPNSENSE_API_SECRET?API secret: "; echo
