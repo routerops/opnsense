@@ -224,6 +224,45 @@ opnsense_areas:
               ifname: rtexample
             state: absent
 
+  firewall_npt:
+    area: firewall
+    title: Firewall NPT
+    module: item
+    path: firewall/npt
+    key: rule
+    lookup: [description]
+    actions:
+      search: searchRule
+      get: getRule
+      add: addRule
+      set: setRule
+      del: delRule
+    apply: firewall/npt/apply
+    model:
+      file: Firewall/Filter.xml
+      node: npt.rule
+    privileges:
+      - name: page-firewall-nat-npt
+        title: "Firewall: NAT: NPTv6"
+        pattern: api/firewall/npt/*
+        acl: Core
+    note: >-
+      `source_net` and `destination_net` need the same prefix length. Omit `destination_net` only with `trackif`.
+      OPNsense stores a prefix as written, so a different notation of the same prefix counts as a change.
+    examples:
+      - name: Add an NPT rule
+        items:
+          - fields:
+              interface: lan
+              source_net: 2001:db8:120::/48
+              destination_net: 2001:db8:121::/48
+              description: routerops example
+      - name: Remove an NPT rule
+        items:
+          - fields:
+              description: routerops example
+            state: absent
+
   firewall_one_to_one_nat:
     area: firewall
     title: Firewall one-to-one NAT
