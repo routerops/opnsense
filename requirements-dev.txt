@@ -4,4 +4,4 @@ ansible-core==2.22.1
 ansible-lint==26.11.1
 pre-commit==4.7.0
 antsibull-changelog==0.38.0
-reuse[charset-normalizer]==6.2.0
+reuse[charset-normalizer]==6.3.0
