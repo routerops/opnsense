@@ -8,6 +8,7 @@ The integration tests of every item type run against OPNsense 26.7.11.
 | [acme](acme.md) | [ACME account](acme.md#acme-account) | `item` | `acmeclient/accounts` | `os-acme-client` | - |
 | [acme](acme.md) | [ACME certificate](acme.md#acme-certificate) | `item` | `acmeclient/certificates` | `os-acme-client` | - |
 | [acme](acme.md) | [ACME validation](acme.md#acme-validation) | `item` | `acmeclient/validations` | `os-acme-client` | - |
+| [auth](auth.md) | [Auth group](auth.md#auth-group) | `item` | `auth/group` | - | - |
 | [auth](auth.md) | [Auth user](auth.md#auth-user) | `item` | `auth/user` | - | - |
 | [cron](cron.md) | [Cron job](cron.md#cron-job) | `item` | `cron/settings` | - | - |
 | [dnsmasq](dnsmasq.md) | [Dnsmasq domain override](dnsmasq.md#dnsmasq-domain-override) | `item` | `dnsmasq/settings` | - | - |

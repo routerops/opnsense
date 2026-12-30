@@ -1,0 +1,48 @@
+# SPDX-FileCopyrightText: routerops.opnsense contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Generated from the OPNsense model XML by make fields; do not edit.
+---
+fields:
+  - name: "gid"
+    type: "GidField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "name"
+    type: "TextField"
+    required: true
+    multiple: false
+    volatile: false
+    options: []
+  - name: "scope"
+    type: "TextField"
+    required: true
+    default: "user"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "description"
+    type: "DescriptionField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "priv"
+    type: "PrivField"
+    required: false
+    multiple: true
+    volatile: false
+    options: []
+  - name: "member"
+    type: "MemberField"
+    required: false
+    multiple: true
+    volatile: false
+    options: []
+  - name: "source_networks"
+    type: "NetworkField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []

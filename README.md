@@ -44,7 +44,7 @@ Open your area below and copy from its page. It lists the path, key, actions, lo
 | Area | Item types |
 |---|---|
 | [acme](docs/areas/acme.md) | [ACME account](docs/areas/acme.md#acme-account), [ACME certificate](docs/areas/acme.md#acme-certificate), [ACME validation](docs/areas/acme.md#acme-validation) |
-| [auth](docs/areas/auth.md) | [Auth user](docs/areas/auth.md#auth-user) |
+| [auth](docs/areas/auth.md) | [Auth group](docs/areas/auth.md#auth-group), [Auth user](docs/areas/auth.md#auth-user) |
 | [cron](docs/areas/cron.md) | [Cron job](docs/areas/cron.md#cron-job) |
 | [dnsmasq](docs/areas/dnsmasq.md) | [Dnsmasq domain override](docs/areas/dnsmasq.md#dnsmasq-domain-override), [Dnsmasq general](docs/areas/dnsmasq.md#dnsmasq-general), [Dnsmasq host](docs/areas/dnsmasq.md#dnsmasq-host), [Dnsmasq DHCP option](docs/areas/dnsmasq.md#dnsmasq-dhcp-option), [Dnsmasq DHCP range](docs/areas/dnsmasq.md#dnsmasq-dhcp-range) |
 | [firewall](docs/areas/firewall.md) | [Firewall alias](docs/areas/firewall.md#firewall-alias), [Firewall alias GeoIP URL](docs/areas/firewall.md#firewall-alias-geoip-url), [Firewall category](docs/areas/firewall.md#firewall-category), [Firewall destination NAT](docs/areas/firewall.md#firewall-destination-nat), [Firewall filter rule](docs/areas/firewall.md#firewall-filter-rule), [Interface group](docs/areas/firewall.md#interface-group), [Firewall NPT](docs/areas/firewall.md#firewall-npt), [Firewall one-to-one NAT](docs/areas/firewall.md#firewall-one-to-one-nat), [Firewall source NAT rule](docs/areas/firewall.md#firewall-source-nat-rule), [Firewall outbound NAT mode](docs/areas/firewall.md#firewall-outbound-nat-mode) |

@@ -15,7 +15,6 @@ opnsense_plugins_tested:
 opnsense_uncovered:
   acmeclient/actions: an automation runs on a certificate renewal, which the isolated test VM cannot do
   acmeclient/settings: automatic renewal contacts a CA, which the isolated test VM cannot do
-  auth/group: planned for 1.0.0
   auth/priv: does not fit item, its search rows have an id but no uuid, and there is no add or delete action
   auth/user_api_key: does not fit item, there is no add action and auth/user/addApiKey shows the secret only once
   bind/acl: planned for 1.0.0
