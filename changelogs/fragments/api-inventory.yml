@@ -1,0 +1,5 @@
+---
+minor_changes:
+  - >-
+    Documentation - ``docs/core.md`` and ``docs/plugins.md`` list every API controller of OPNsense core and its plugins.
+    ``make api-inventory`` generates the lists from a release tag.
