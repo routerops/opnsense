@@ -1,0 +1,246 @@
+# SPDX-FileCopyrightText: routerops.opnsense contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Fails when a documented limit of OPNsense is gone. Then update the note or the reason that describes it, and this test.
+---
+- name: Test that the documented limits of OPNsense still hold
+  hosts: localhost
+  gather_facts: false
+  vars_files:
+    - ../../build/areas.yml
+  module_defaults:
+    group/routerops.opnsense.opnsense:
+      path: "{{ opnsense_test_area['path'] }}"
+      key: "{{ opnsense_test_area['key'] }}"
+      lookup: "{{ opnsense_test_area['lookup'] }}"
+      actions: "{{ opnsense_test_area['actions'] | default({}) }}"
+      separators: "{{ opnsense_test_area['separators'] | default({}) }}"
+      secret_fields: "{{ opnsense_test_area['secret_fields'] | default([]) }}"
+      ordered_fields: "{{ opnsense_test_area['ordered_fields'] | default([]) }}"
+      always_send: "{{ opnsense_test_area['always_send'] | default([]) }}"
+      apply: "{{ opnsense_test_area['apply'] | default(none) }}"
+    ansible.builtin.uri:
+      url_username: "{{ lookup('ansible.builtin.env', 'OPNSENSE_API_KEY') }}"
+      url_password: "{{ lookup('ansible.builtin.env', 'OPNSENSE_API_SECRET') }}"
+      force_basic_auth: true
+      validate_certs: "{{ lookup('ansible.builtin.env', 'OPNSENSE_VALIDATE_CERTS') | default('true', true) | bool }}"
+  vars:
+    opnsense_test_url: "{{ lookup('ansible.builtin.env', 'OPNSENSE_URL') }}/api"
+    opnsense_test_ca:
+      fields:
+        descr: routerops test limits ca
+    opnsense_test_cert:
+      fields:
+        descr: routerops test limits server
+    opnsense_test_static_key:
+      description: routerops test limits
+    opnsense_test_instance:
+      enabled: false
+      role: server
+      dev_type: tun
+      proto: udp
+      port: "11949"
+      server: 10.250.89.0/24
+      description: routerops test limits
+    opnsense_test_psk:
+      ident: rt-limits-local.routerops.test
+      remote_ident: rt-limits-remote.routerops.test
+      keyType: PSK
+      Key: EXAMPLE-psk-limits
+    opnsense_test_destination:
+      description: routerops test limits
+      hostname: 10.250.1.40
+  tasks:
+    - name: Run the limit tests
+      block:
+        - name: Search the privileges
+          ansible.builtin.uri:
+            url: "{{ opnsense_test_url }}/auth/priv/search"
+          register: opnsense_test_privileges
+
+        - name: Add an API key through its own controller
+          ansible.builtin.uri:
+            url: "{{ opnsense_test_url }}/auth/user_api_key/add"
+            method: POST
+            body_format: json
+            body:
+              apikey:
+                descr: routerops test limits
+            status_code: [200, 400, 404]
+          register: opnsense_test_api_key
+
+        - name: Delete the user root
+          routerops.opnsense.item:
+            items:
+              - fields:
+                  name: root
+                state: absent
+          vars:
+            opnsense_test_area: "{{ opnsense_areas['auth_user'] }}"
+          register: opnsense_test_root
+          ignore_errors: true
+
+        - name: Add a CA
+          routerops.opnsense.item:
+            return_fields: [refid]
+            items:
+              - fields: "{{ opnsense_test_ca['fields'] }}"
+                write_only:
+                  action: internal
+                  commonname: routerops-limits-ca
+          vars:
+            opnsense_test_area: "{{ opnsense_areas['trust_ca'] }}"
+          register: opnsense_test_ca_add
+
+        - name: Add a certificate that the CA signs
+          routerops.opnsense.item:
+            return_fields: [refid]
+            items:
+              - fields: "{{ opnsense_test_cert['fields'] | combine({'caref': opnsense_test_ca_add['outcomes'][0]['fields']['refid']}) }}"
+                write_only:
+                  action: internal
+                  cert_type: server_cert
+                  commonname: rt-limits-server
+          vars:
+            opnsense_test_area: "{{ opnsense_areas['trust_cert'] }}"
+          register: opnsense_test_cert_add
+
+        - name: Delete the CA while the certificate uses it
+          routerops.opnsense.item:
+            items:
+              - fields: "{{ opnsense_test_ca['fields'] }}"
+                state: absent
+          vars:
+            opnsense_test_area: "{{ opnsense_areas['trust_ca'] }}"
+          register: opnsense_test_ca_delete
+          ignore_errors: true
+
+        - name: Generate an OpenVPN static key
+          ansible.builtin.uri:
+            url: "{{ opnsense_test_url }}/openvpn/instances/gen_key/tls-crypt"
+          register: opnsense_test_key_pair
+          no_log: true
+
+        - name: Add the static key
+          routerops.opnsense.item:
+            apply: null
+            items:
+              - fields: "{{ opnsense_test_static_key | combine({'mode': 'crypt', 'key': opnsense_test_key_pair['json']['key']}) }}"
+          vars:
+            opnsense_test_area: "{{ opnsense_areas['openvpn_static_key'] }}"
+          register: opnsense_test_key_add
+          no_log: true
+
+        - name: Add a disabled OpenVPN instance that uses the static key
+          routerops.opnsense.item:
+            apply: null
+            items:
+              - fields: >-
+                  {{ opnsense_test_instance
+                     | combine({'cert': opnsense_test_cert_add['outcomes'][0]['fields']['refid'],
+                                'tls_key': opnsense_test_key_add['outcomes'][0]['uuid']}) }}
+                write_only:
+                  vpnid: ""
+          vars:
+            opnsense_test_area: "{{ opnsense_areas['openvpn_instance'] }}"
+
+        - name: Delete the static key while the instance uses it
+          routerops.opnsense.item:
+            apply: null
+            items:
+              - fields: "{{ opnsense_test_static_key }}"
+                state: absent
+          vars:
+            opnsense_test_area: "{{ opnsense_areas['openvpn_static_key'] }}"
+          register: opnsense_test_key_delete
+          ignore_errors: true
+
+        - name: Stop IPsec if an earlier test left it running
+          ansible.builtin.uri:
+            url: "{{ opnsense_test_url }}/ipsec/service/reconfigure"
+            method: POST
+            body_format: json
+            body: {}
+
+        - name: Add a pre-shared key while IPsec is disabled and stopped
+          routerops.opnsense.item:
+            items:
+              - fields: "{{ opnsense_test_psk }}"
+          vars:
+            opnsense_test_area: "{{ opnsense_areas['ipsec_psk'] }}"
+          register: opnsense_test_ipsec_apply
+          ignore_errors: true
+
+        - name: Add a syslog destination without a transport
+          routerops.opnsense.item:
+            items:
+              - fields: "{{ opnsense_test_destination }}"
+          vars:
+            opnsense_test_area: "{{ opnsense_areas['syslog_destination'] }}"
+          register: opnsense_test_transport
+          ignore_errors: true
+
+        - name: Assert that search rows of privileges have no uuid
+          ansible.builtin.assert:
+            that:
+              - opnsense_test_privileges['json']['rows'] | length > 0
+              - opnsense_test_privileges['json']['rows'] | selectattr('uuid', 'defined') | list | length == 0
+
+        - name: Assert that the API key controller adds no key
+          ansible.builtin.assert:
+            that:
+              - opnsense_test_api_key['status'] == 404
+
+        - name: Assert that OPNsense refuses to delete root
+          ansible.builtin.assert:
+            that:
+              - opnsense_test_root['failed']
+              - "'Not allowed to delete system user root' in opnsense_test_root['msg']"
+
+        - name: Assert that OPNsense refuses to delete a CA in use
+          ansible.builtin.assert:
+            that:
+              - opnsense_test_ca_delete['failed']
+              - "'CA in use' in opnsense_test_ca_delete['msg']"
+
+        - name: Assert that OPNsense deletes a static key in use
+          ansible.builtin.assert:
+            that:
+              - opnsense_test_key_delete is not failed
+              - opnsense_test_key_delete['outcomes'][0]['action'] == 'deleted'
+
+        - name: Assert that the IPsec apply fails while IPsec is disabled and stopped
+          ansible.builtin.assert:
+            that:
+              - opnsense_test_ipsec_apply['failed']
+              - "'failed to stop' in opnsense_test_ipsec_apply['msg']"
+
+        - name: Assert that a syslog destination needs a transport
+          ansible.builtin.assert:
+            that:
+              - opnsense_test_transport['failed']
+              - "'destination.transport' in opnsense_test_transport['validations']"
+      always:
+        - name: Remove the test items
+          routerops.opnsense.item:
+            apply: null
+            items:
+              - fields: "{{ item['fields'] }}"
+                state: absent
+          loop:
+            - area: "{{ opnsense_areas['openvpn_instance'] }}"
+              fields: "{{ opnsense_test_instance }}"
+            - area: "{{ opnsense_areas['openvpn_static_key'] }}"
+              fields: "{{ opnsense_test_static_key }}"
+            - area: "{{ opnsense_areas['trust_cert'] }}"
+              fields: "{{ opnsense_test_cert['fields'] }}"
+            - area: "{{ opnsense_areas['trust_ca'] }}"
+              fields: "{{ opnsense_test_ca['fields'] }}"
+            - area: "{{ opnsense_areas['ipsec_psk'] }}"
+              fields: "{{ opnsense_test_psk }}"
+            - area: "{{ opnsense_areas['syslog_destination'] }}"
+              fields: "{{ opnsense_test_destination }}"
+          loop_control:
+            label: "{{ item['area']['title'] }}"
+          vars:
+            opnsense_test_area: "{{ item['area'] }}"
+          no_log: true

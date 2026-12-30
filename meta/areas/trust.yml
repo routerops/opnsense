@@ -30,7 +30,7 @@ opnsense_areas:
       so they go in `write_only` and are sent only when the CA is added.
       OPNsense applies a CA as soon as it is saved, so there is nothing to apply.
       Read the `refid` that certificates and OpenVPN instances refer to with `return_fields: [refid]`.
-      OPNsense deletes a CA even while certificates or instances use it.
+      You cannot delete a CA that a certificate or an OpenVPN instance uses. OPNsense answers HTTP 500 "CA in use".
       The API returns the private key. The diff and the return values mask it. Put an imported key (`prv_payload`) in `write_only`.
       The module finds a CA by its description, so keep descriptions unique.
     examples:
