@@ -115,6 +115,50 @@ Read from `aliases.alias` in [`Alias.xml`](https://github.com/opnsense/core/blob
         state: "query"
 ```
 
+## Firewall alias GeoIP URL
+
+| Setting | Value |
+|---|---|
+| Module | `routerops.opnsense.settings` |
+| Path | `firewall/alias` |
+| Key | `alias.geoip` |
+| Actions | default |
+| Lookup | - |
+| Apply | `firewall/alias/reconfigure` |
+| Write-only fields | - |
+| Ordered fields | - |
+| Always sent | - |
+| Secret fields | - |
+| Separators | - |
+| Privileges | `page-firewall-alias-edit` ("Firewall: Alias: Edit", `api/firewall/alias/*`) |
+| Minimum OPNsense | - |
+| Plugin | - |
+
+OPNsense downloads the country database for GeoIP aliases from `url`. A download URL containing a licence key is a secret, so add `secret_fields: [url]` to the task.
+
+### Fields
+
+Read from `geoip` in [`Alias.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Firewall/Alias.xml) of `opnsense/core`.
+
+| Field | Type | Required | Default | Values |
+|---|---|---|---|---|
+| `url` | UrlField |  |  |  |
+
+### Example
+
+```yaml
+- name: Set the GeoIP database URL
+  routerops.opnsense.settings:
+    url: https://fw.example
+    api_key: "{{ opnsense_api_key }}"
+    api_secret: "{{ opnsense_api_secret }}"
+    path: "firewall/alias"
+    key: "alias.geoip"
+    apply: "firewall/alias/reconfigure"
+    fields:
+      url: "https://geoip.example.test/GeoLite2-Country-CSV.zip"
+```
+
 ## Firewall destination NAT
 
 | Setting | Value |

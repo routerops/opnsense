@@ -1,0 +1,51 @@
+# SPDX-FileCopyrightText: routerops.opnsense contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+---
+- name: Test the settings module against the alias GeoIP URL
+  hosts: localhost
+  gather_facts: false
+  vars_files:
+    - ../../build/areas.yml
+  module_defaults:
+    group/routerops.opnsense.opnsense:
+      path: "{{ opnsense_test_area['path'] }}"
+      key: "{{ opnsense_test_area['key'] }}"
+      ordered_fields: "{{ opnsense_test_area['ordered_fields'] | default([]) }}"
+      separators: "{{ opnsense_test_area['separators'] | default({}) }}"
+      secret_fields: "{{ opnsense_test_area['secret_fields'] | default([]) }}"
+      actions: "{{ opnsense_test_area['actions'] | default({}) }}"
+      apply: "{{ opnsense_test_area['apply'] | default(none) }}"
+  vars:
+    opnsense_test_area: "{{ opnsense_areas['firewall_alias_geoip'] }}"
+    opnsense_test_fields:
+      url: https://geoip.example.test/test.zip
+    opnsense_test_change:
+      url: https://geoip.example.test/changed.zip
+  tasks:
+    - name: Read the original settings
+      ansible.builtin.include_tasks: tasks/settings-read.yml
+
+    - name: Run the GeoIP URL tests
+      block:
+        - name: Change the settings
+          ansible.builtin.include_tasks: tasks/settings-change.yml
+
+        - name: Set an invalid URL
+          routerops.opnsense.settings:
+            fields:
+              url: not a url
+          register: opnsense_test_invalid
+          ignore_errors: true
+
+        - name: Assert that OPNsense rejected the URL
+          ansible.builtin.assert:
+            that:
+              - opnsense_test_invalid['failed']
+              - not opnsense_test_invalid['changed']
+              - "'alias.geoip.url' in opnsense_test_invalid['validations']"
+
+        - name: Run the catalog examples
+          ansible.builtin.include_tasks: tasks/settings-examples.yml
+      always:
+        - name: Restore the settings
+          ansible.builtin.include_tasks: tasks/settings-restore.yml
