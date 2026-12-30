@@ -3,6 +3,7 @@
 .ansible/
 .references/
 .superpowers/
+docs/superpowers/
 build/
 .venv/
 .venv-oldest/

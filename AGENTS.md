@@ -2,7 +2,7 @@
 
 Single source of rules for every contributor and agent. `CLAUDE.md` imports this file.
 
-Spec: `docs/superpowers/specs/2026-10-17-routerops-opnsense-design.md`. Plans: `docs/superpowers/plans/` (start with the tracking file). Kickoff and its reasoning: `docs/kickoff.md`.
+Kickoff and its reasoning: `docs/kickoff.md`.
 
 ## Gate
 
