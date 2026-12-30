@@ -50,6 +50,8 @@ options:
     description:
       - Action path below C(/api/) that applies the configuration after a write, for example C(nodeexporter/service/reconfigure).
       - Omit it to skip applying.
+      - The module calls it only after it wrote something. After a failed apply, a rerun finds no difference and does not apply.
+        Fix the cause and call the action yourself, for example with M(ansible.builtin.uri).
     type: str
   write_only:
     description:
@@ -124,6 +126,7 @@ from ansible.module_utils.basic import AnsibleModule
 
 from ansible_collections.routerops.opnsense.plugins.module_utils._client import (
     OPNsenseError,
+    not_applied,
     require_ok,
     require_saved,
 )
@@ -228,7 +231,7 @@ def main():
             if p["apply"]:
                 require_ok(client.post(p["apply"]))
     except OPNsenseError as e:
-        msg = e.msg + "; saved but not applied" if saved else e.msg
+        msg = "%s; saved but %s" % (e.msg, not_applied(p["apply"])) if saved else e.msg
         module.fail_json(msg=msg, validations=e.validations, changed=saved)
 
     module.exit_json(

@@ -436,6 +436,15 @@ def test_apply_failure_after_write_reports_changed(run_module):
     assert result["failed"] is True
     assert result["changed"] is True
     assert "already saved but not applied" in result["msg"]
+    assert "POST to /api/%s yourself" % APPLY in result["msg"]
+
+
+def test_failure_without_apply_names_no_apply_path(run_module):
+    client = fake(items={U1: alias("web"), U9: {"other": {}}},
+                  post_responses={"firewall/alias/add_item": {"result": "saved", "uuid": U9}})
+    result = run_module(item, dict(args(present(name="mail"), return_fields=["name"]), apply=None), client)
+    assert "already saved" in result["msg"]
+    assert "POST to" not in result["msg"]
 
 
 def test_always_send_rides_along_with_a_change(run_module):
@@ -586,6 +595,7 @@ def test_failure_after_saved_add_reports_changed(run_module):
     assert result["failed"] is True
     assert result["changed"] is True
     assert "already saved but not applied" in result["msg"]
+    assert "POST to /api/%s yourself" % APPLY in result["msg"]
 
 
 def test_secret_field_naming_a_container_fails(run_module):
