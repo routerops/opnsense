@@ -31,7 +31,7 @@ Each area page lists the path, key, actions, lookup and apply path a call needs,
 | [unbound](docs/areas/unbound.md) | [ACL](docs/areas/unbound.md#acl), [Query forward](docs/areas/unbound.md#query-forward), [Unbound general](docs/areas/unbound.md#unbound-general), [Host alias](docs/areas/unbound.md#host-alias), [Host override](docs/areas/unbound.md#host-override) |
 | [wireguard](docs/areas/wireguard.md) | [WireGuard peer](docs/areas/wireguard.md#wireguard-peer), [WireGuard server](docs/areas/wireguard.md#wireguard-server) |
 
-All item types with plugin, version and stage: [docs/areas/README.md](docs/areas/README.md).
+All item types with plugin, version and stage: [docs/areas/README.md](docs/areas/README.md). The integration tests run against OPNsense 26.7.11.
 <!-- END areas: generated from meta/areas.yml by make docs -->
 
 ## Licence

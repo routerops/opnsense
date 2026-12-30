@@ -18,7 +18,6 @@
 | Separators | - |
 | Privileges | `page-dhcp-kea-v4` ("Services: DHCP: Kea(v4)", `api/kea/dhcpv4/*`) |
 | Minimum OPNsense | - |
-| Tested on | 26.7.9 |
 | Plugin | - |
 | Stage | v0 |
 
@@ -26,7 +25,7 @@ Kea serves DHCP only with `enabled: true` and at least one entry in `interfaces`
 
 ### Fields
 
-Read from `opnsense/core@26.7.9:src/opnsense/mvc/app/models/OPNsense/Kea/KeaDhcpv4.xml#general`.
+Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/Kea/KeaDhcpv4.xml#general`.
 
 | Field | Type | Required | Default | Values |
 |---|---|---|---|---|
@@ -74,7 +73,6 @@ Read from `opnsense/core@26.7.9:src/opnsense/mvc/app/models/OPNsense/Kea/KeaDhcp
 | Separators | - |
 | Privileges | `page-dhcp-kea-v4` ("Services: DHCP: Kea(v4)", `api/kea/dhcpv4/*`) |
 | Minimum OPNsense | - |
-| Tested on | 26.7.9 |
 | Plugin | - |
 | Stage | v0 |
 
@@ -82,7 +80,7 @@ Read from `opnsense/core@26.7.9:src/opnsense/mvc/app/models/OPNsense/Kea/KeaDhcp
 
 ### Fields
 
-Read from `opnsense/core@26.7.9:src/opnsense/mvc/app/models/OPNsense/Kea/KeaDhcpv4.xml#reservations.reservation`.
+Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/Kea/KeaDhcpv4.xml#reservations.reservation`.
 
 | Field | Type | Required | Default | Values |
 |---|---|---|---|---|
@@ -93,6 +91,8 @@ Read from `opnsense/core@26.7.9:src/opnsense/mvc/app/models/OPNsense/Kea/KeaDhcp
 | `hostname` | HostnameField |  |  |  |
 | `description` | DescriptionField |  |  |  |
 | `next_server` | NetworkField |  |  |  |
+| `server_hostname` | StrictTextField |  |  |  |
+| `boot_file_name` | StrictTextField |  |  |  |
 | `option_data.domain_name_servers` | NetworkField |  |  |  |
 | `option_data.domain_search` | HostnameField |  |  |  |
 | `option_data.routers` | NetworkField |  |  |  |
@@ -173,15 +173,14 @@ Read from `opnsense/core@26.7.9:src/opnsense/mvc/app/models/OPNsense/Kea/KeaDhcp
 | Separators | `pools`: `"\n"` |
 | Privileges | `page-dhcp-kea-v4` ("Services: DHCP: Kea(v4)", `api/kea/dhcpv4/*`) |
 | Minimum OPNsense | - |
-| Tested on | 26.7.9 |
 | Plugin | - |
 | Stage | v0 |
 
-Leave the `option_data` fields unset while `option_data_autocollect` is on; OPNsense fills them on every general save. A subnet a reservation uses cannot be deleted; delete the reservations first. `pools` takes one `start-end` range or CIDR per entry.
+While `option_data_autocollect` is on, leave the `option_data` fields unset, because OPNsense fills them on every general save. Since 26.7.11 new subnets have `option_data_autocollect` off. Set it to `true` if OPNsense should collect the options. You cannot delete a subnet that a reservation uses, so delete its reservations first. Each `pools` entry is one `start-end` range or one CIDR.
 
 ### Fields
 
-Read from `opnsense/core@26.7.9:src/opnsense/mvc/app/models/OPNsense/Kea/KeaDhcpv4.xml#subnets.subnet4`.
+Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/Kea/KeaDhcpv4.xml#subnets.subnet4`.
 
 | Field | Type | Required | Default | Values |
 |---|---|---|---|---|
@@ -193,7 +192,9 @@ Read from `opnsense/core@26.7.9:src/opnsense/mvc/app/models/OPNsense/Kea/KeaDhcp
 | `subnet` | NetworkField | yes |  |  |
 | `valid_lifetime` | IntegerField |  |  |  |
 | `next_server` | NetworkField |  |  |  |
-| `option_data_autocollect` | BooleanField | yes | `1` |  |
+| `server_hostname` | StrictTextField |  |  |  |
+| `boot_file_name` | StrictTextField |  |  |  |
+| `option_data_autocollect` | BooleanField | yes | `0` |  |
 | `option_data.domain_name_servers` | NetworkField |  |  |  |
 | `option_data.domain_search` | HostnameField |  |  |  |
 | `option_data.routers` | NetworkField |  |  |  |

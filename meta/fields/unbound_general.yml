@@ -2,8 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Generated from the OPNsense model XML by make fields; do not edit.
 ---
-version: "26.7.9"
-source: "opnsense/core@26.7.9:src/opnsense/mvc/app/models/OPNsense/Unbound/Unbound.xml#general"
+source: "opnsense/core:src/opnsense/mvc/app/models/OPNsense/Unbound/Unbound.xml#general"
 fields:
   - name: "enabled"
     type: "BooleanField"
@@ -97,12 +96,18 @@ fields:
     multiple: false
     volatile: false
     options: []
-  - name: "safesearch"
-    type: "BooleanField"
+  - name: "safesearch_providers"
+    type: "OptionField"
     required: false
-    multiple: false
+    multiple: true
     volatile: false
-    options: []
+    options:
+      - "google"
+      - "duckduckgo"
+      - "bing"
+      - "youtube"
+      - "pixabay"
+      - "ecosia"
   - name: "local_zone_type"
     type: "OptionField"
     required: true

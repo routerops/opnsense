@@ -19,7 +19,6 @@
 | Separators | - |
 | Privileges | `page-system-cron` ("System: Settings: Cron", `api/cron/*`) |
 | Minimum OPNsense | - |
-| Tested on | 26.7.9 |
 | Plugin | - |
 | Stage | v0 |
 
@@ -27,7 +26,7 @@
 
 ### Fields
 
-Read from `opnsense/core@26.7.9:src/opnsense/mvc/app/models/OPNsense/Cron/Cron.xml#jobs.job`.
+Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/Cron/Cron.xml#jobs.job`.
 
 | Field | Type | Required | Default | Values |
 |---|---|---|---|---|
