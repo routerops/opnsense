@@ -1,0 +1,4 @@
+---
+minor_changes:
+  - Documentation - a usage page explains the API key, the connection, which module to use and common errors.
+    The area pages show which options to copy and which fields to set.

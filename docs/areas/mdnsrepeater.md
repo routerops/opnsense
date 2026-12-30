@@ -3,49 +3,42 @@
 
 ## mDNS repeater
 
-| Setting | Value |
+Module: `routerops.opnsense.settings`. The API user needs the privilege "Services: mDNS Repeater" (`page-services-mdnsrepeater`). Install the plugin `os-mdns-repeater`. [Usage](../usage.md) shows how to connect.
+
+```yaml
+- name: mDNS repeater
+  module_defaults:
+    routerops.opnsense.settings:
+      path: "mdnsrepeater/settings"
+      key: "mdnsrepeater"
+      apply: "mdnsrepeater/service/reconfigure"
+  block:
+    - name: Repeat mDNS between two networks
+      routerops.opnsense.settings:
+        fields:
+          enabled: true
+          interfaces: ["lan", "wan"]
+          blocklist: ["10.250.120.0/24"]
+```
+
+Copy the options under `module_defaults` as they are. Put your own values under `fields`, and list only the fields you want to manage.
+
+| Option | What it does here |
 |---|---|
-| Module | `routerops.opnsense.settings` |
-| Path | `mdnsrepeater/settings` |
-| Key | `mdnsrepeater` |
-| Actions | default |
-| Lookup | - |
-| Apply | `mdnsrepeater/service/reconfigure` |
-| Write-only fields | - |
-| Ordered fields | - |
-| Always sent | - |
-| Secret fields | - |
-| Separators | - |
-| Privileges | `page-services-mdnsrepeater` ("Services: mDNS Repeater", `api/mdnsrepeater/*`) |
-| Minimum OPNsense | - |
-| Plugin | `os-mdns-repeater` |
+| `path`, `key` | the API controller, and the name under which its answers hold the data |
+| `apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+
+### Good to know
 
 The repeater needs at least two interfaces. With only one, the apply answers that the service failed to start. Every apply restarts the repeater.
 
 ### Fields
 
-Read from [`MDNSRepeater.xml`](https://github.com/opnsense/plugins/blob/26.7.11/net/mdns-repeater/src/opnsense/mvc/app/models/OPNsense/MDNSRepeater/MDNSRepeater.xml) of `opnsense/plugins`.
+Fields you leave out keep their value. The list comes from [`MDNSRepeater.xml`](https://github.com/opnsense/plugins/blob/26.7.11/net/mdns-repeater/src/opnsense/mvc/app/models/OPNsense/MDNSRepeater/MDNSRepeater.xml).
 
-| Field | Type | Required | Default | Values |
-|---|---|---|---|---|
-| `enabled` | BooleanField | yes | `0` |  |
-| `enablecarp` | BooleanField | yes | `0` |  |
-| `interfaces` | InterfaceField, multiple | yes | `lan` |  |
-| `blocklist` | NetworkField |  |  |  |
-
-### Example
-
-```yaml
-- name: Repeat mDNS between two networks
-  routerops.opnsense.settings:
-    url: https://fw.example
-    api_key: "{{ opnsense_api_key }}"
-    api_secret: "{{ opnsense_api_secret }}"
-    path: "mdnsrepeater/settings"
-    key: "mdnsrepeater"
-    apply: "mdnsrepeater/service/reconfigure"
-    fields:
-      enabled: true
-      interfaces: ["lan", "wan"]
-      blocklist: ["10.250.120.0/24"]
-```
+| Field | Default | Values | Type |
+|---|---|---|---|
+| `enabled` | `0` |  | BooleanField |
+| `enablecarp` | `0` |  | BooleanField |
+| `interfaces` | `lan` |  | InterfaceField, multiple |
+| `blocklist` |  |  | NetworkField |

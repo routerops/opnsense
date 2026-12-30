@@ -186,7 +186,6 @@ opnsense_areas:
       OPNsense clears the fields that do not fit `type` on a write that sends it, as the GUI always does, so the module sends `type` on every update.
       `type: set` clears `set_tag`, and `type: match` clears `tag`, `interface` and `force`. Send only the fields that fit, or every run shows a change.
       `option` takes the DHCP option number (`6` is dns-server).
-      The module finds an option by its description, so keep descriptions unique.
       Options made in the GUI often have no description, and two of those collide, so give each one a description before managing it here.
     examples:
       - name: Hand out the LAN DNS server

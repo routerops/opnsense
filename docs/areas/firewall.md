@@ -3,92 +3,35 @@
 
 ## Firewall alias
 
-| Setting | Value |
-|---|---|
-| Module | `routerops.opnsense.item` |
-| Path | `firewall/alias` |
-| Key | `alias` |
-| Actions | default |
-| Lookup | `name` |
-| Item ids | `uuid` |
-| Apply | `firewall/alias/reconfigure` |
-| Write-only fields | - |
-| Ordered fields | - |
-| Always sent | - |
-| Secret fields | `password` |
-| Separators | `content`: `"\n"` |
-| Privileges | `page-firewall-alias-edit` ("Firewall: Alias: Edit", `api/firewall/alias/*`) |
-| Minimum OPNsense | - |
-| Plugin | - |
-
-### Fields
-
-Read from `aliases.alias` in [`Alias.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Firewall/Alias.xml) of `opnsense/core`.
-
-| Field | Type | Required | Default | Values |
-|---|---|---|---|---|
-| `enabled` | BooleanField | yes | `1` |  |
-| `name` | AliasNameField | yes |  |  |
-| `type` | OptionField | yes | `alert` | `host`, `network`, `port`, `url`, `urltable`, `urljson`, `geoip`, `networkgroup`, `mac`, `asn`, `dynipv6host`, `authgroup`, `internal`, `external` |
-| `path_expression` | TextField |  |  |  |
-| `proto` | OptionField, multiple |  |  | `IPv4`, `IPv6` |
-| `interface` | InterfaceField |  |  |  |
-| `counters` | BooleanField |  |  |  |
-| `updatefreq` | NumericField |  |  |  |
-| `content` | AliasContentField |  |  |  |
-| `password` (secret) | TextField |  |  |  |
-| `username` | TextField |  |  |  |
-| `authtype` | OptionField |  |  | `Basic`, `Bearer`, `Header` |
-| `expire` | IntegerField |  |  |  |
-| `categories` | ModelRelationField, multiple |  |  |  |
-| `current_items` | IntegerField, not stored |  |  |  |
-| `last_updated` | TextField, not stored |  |  |  |
-| `eval_nomatch` | IntegerField, not stored |  |  |  |
-| `eval_match` | IntegerField, not stored |  |  |  |
-| `in_block_p` | IntegerField, not stored |  |  |  |
-| `in_block_b` | IntegerField, not stored |  |  |  |
-| `in_pass_p` | IntegerField, not stored |  |  |  |
-| `in_pass_b` | IntegerField, not stored |  |  |  |
-| `out_block_p` | IntegerField, not stored |  |  |  |
-| `out_block_b` | IntegerField, not stored |  |  |  |
-| `out_pass_p` | IntegerField, not stored |  |  |  |
-| `out_pass_b` | IntegerField, not stored |  |  |  |
-| `description` | DescriptionField |  |  |  |
-
-### Examples
+Module: `routerops.opnsense.item`. The API user needs the privilege "Firewall: Alias: Edit" (`page-firewall-alias-edit`). [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: Keep a host alias
-  routerops.opnsense.item:
-    url: https://fw.example
-    api_key: "{{ opnsense_api_key }}"
-    api_secret: "{{ opnsense_api_secret }}"
-    path: "firewall/alias"
-    key: "alias"
-    lookup: ["name"]
-    separators:
-      content: "\n"
-    secret_fields: ["password"]
-    apply: "firewall/alias/reconfigure"
-    items:
-      - fields:
-          name: "web_servers"
-          type: "host"
-          content: ["192.0.2.21", "192.0.2.22"]
-          description: "Web servers"
+- name: Firewall alias
+  module_defaults:
+    routerops.opnsense.item:
+      path: "firewall/alias"
+      key: "alias"
+      lookup: ["name"]
+      separators:
+        content: "\n"
+      secret_fields: ["password"]
+      apply: "firewall/alias/reconfigure"
+  block:
+    - name: Keep a host alias
+      routerops.opnsense.item:
+        items:
+          - fields:
+              name: "web_servers"
+              type: "host"
+              content: ["192.0.2.21", "192.0.2.22"]
+              description: "Web servers"
+```
 
+More tasks for the same `block`:
+
+```yaml
 - name: Keep a port alias
   routerops.opnsense.item:
-    url: https://fw.example
-    api_key: "{{ opnsense_api_key }}"
-    api_secret: "{{ opnsense_api_secret }}"
-    path: "firewall/alias"
-    key: "alias"
-    lookup: ["name"]
-    separators:
-      content: "\n"
-    secret_fields: ["password"]
-    apply: "firewall/alias/reconfigure"
     items:
       - fields:
           name: "web_ports"
@@ -98,16 +41,6 @@ Read from `aliases.alias` in [`Alias.xml`](https://github.com/opnsense/core/blob
 
 - name: Read a built-in alias
   routerops.opnsense.item:
-    url: https://fw.example
-    api_key: "{{ opnsense_api_key }}"
-    api_secret: "{{ opnsense_api_secret }}"
-    path: "firewall/alias"
-    key: "alias"
-    lookup: ["name"]
-    separators:
-      content: "\n"
-    secret_fields: ["password"]
-    apply: "firewall/alias/reconfigure"
     return_fields: ["type"]
     items:
       - fields:
@@ -115,350 +48,274 @@ Read from `aliases.alias` in [`Alias.xml`](https://github.com/opnsense/core/blob
         state: "query"
 ```
 
+Copy the options under `module_defaults` as they are. Put your own values under `items`. One task can hold several items.
+
+| Option | What it does here |
+|---|---|
+| `path`, `key` | the API controller, and the name under which its answers hold the data |
+| `lookup` | how the module finds an existing item: by `name`. The value must be unique. If you change it, the module adds a second item and does not rename the first |
+| `separators` | the character between list values, where it is not a comma |
+| `secret_fields` | fields the module hides in its output |
+| `apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+
+### Good to know
+
+Rules use an alias by its name. Never use `purge`, the list includes the built-in aliases. `categories` takes category UUIDs, not names. [Usage](../usage.md#refer-to-another-item) shows how to pass one.
+
+### Fields
+
+For a new item, set the fields marked "yes". OPNsense fills in the default for all other fields. The list comes from `aliases.alias` in [`Alias.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Firewall/Alias.xml).
+
+| Field | You must set | Default | Values | Type |
+|---|---|---|---|---|
+| `enabled` | | `1` |  | BooleanField |
+| `name` | yes |  |  | AliasNameField |
+| `type` | yes |  | `host`, `network`, `port`, `url`, `urltable`, `urljson`, `geoip`, `networkgroup`, `mac`, `asn`, `dynipv6host`, `authgroup`, `internal`, `external` | OptionField |
+| `path_expression` | |  |  | TextField |
+| `proto` | |  | `IPv4`, `IPv6` | OptionField, multiple |
+| `interface` | |  |  | InterfaceField |
+| `counters` | |  |  | BooleanField |
+| `updatefreq` | |  |  | NumericField |
+| `content` | |  |  | AliasContentField |
+| `password` (secret) | |  |  | TextField |
+| `username` | |  |  | TextField |
+| `authtype` | |  | `Basic`, `Bearer`, `Header` | OptionField |
+| `expire` | |  |  | IntegerField |
+| `categories` | |  |  | ModelRelationField, multiple |
+| `current_items` | |  |  | IntegerField, not stored |
+| `last_updated` | |  |  | TextField, not stored |
+| `eval_nomatch` | |  |  | IntegerField, not stored |
+| `eval_match` | |  |  | IntegerField, not stored |
+| `in_block_p` | |  |  | IntegerField, not stored |
+| `in_block_b` | |  |  | IntegerField, not stored |
+| `in_pass_p` | |  |  | IntegerField, not stored |
+| `in_pass_b` | |  |  | IntegerField, not stored |
+| `out_block_p` | |  |  | IntegerField, not stored |
+| `out_block_b` | |  |  | IntegerField, not stored |
+| `out_pass_p` | |  |  | IntegerField, not stored |
+| `out_pass_b` | |  |  | IntegerField, not stored |
+| `description` | |  |  | DescriptionField |
+
 ## Firewall alias GeoIP URL
 
-| Setting | Value |
+Module: `routerops.opnsense.settings`. The API user needs the privilege "Firewall: Alias: Edit" (`page-firewall-alias-edit`). [Usage](../usage.md) shows how to connect.
+
+```yaml
+- name: Firewall alias GeoIP URL
+  module_defaults:
+    routerops.opnsense.settings:
+      path: "firewall/alias"
+      key: "alias.geoip"
+      apply: "firewall/alias/reconfigure"
+  block:
+    - name: Set the GeoIP database URL
+      routerops.opnsense.settings:
+        fields:
+          url: "https://geoip.example.test/GeoLite2-Country-CSV.zip"
+```
+
+Copy the options under `module_defaults` as they are. Put your own values under `fields`, and list only the fields you want to manage.
+
+| Option | What it does here |
 |---|---|
-| Module | `routerops.opnsense.settings` |
-| Path | `firewall/alias` |
-| Key | `alias.geoip` |
-| Actions | default |
-| Lookup | - |
-| Apply | `firewall/alias/reconfigure` |
-| Write-only fields | - |
-| Ordered fields | - |
-| Always sent | - |
-| Secret fields | - |
-| Separators | - |
-| Privileges | `page-firewall-alias-edit` ("Firewall: Alias: Edit", `api/firewall/alias/*`) |
-| Minimum OPNsense | - |
-| Plugin | - |
+| `path`, `key` | the API controller, and the name under which its answers hold the data |
+| `apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+
+### Good to know
 
 OPNsense downloads the country database for GeoIP aliases from `url`. A download URL containing a licence key is a secret, so add `secret_fields: [url]` to the task.
 
 ### Fields
 
-Read from `geoip` in [`Alias.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Firewall/Alias.xml) of `opnsense/core`.
+Fields you leave out keep their value. The list comes from `geoip` in [`Alias.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Firewall/Alias.xml).
 
-| Field | Type | Required | Default | Values |
-|---|---|---|---|---|
-| `url` | UrlField |  |  |  |
-
-### Example
-
-```yaml
-- name: Set the GeoIP database URL
-  routerops.opnsense.settings:
-    url: https://fw.example
-    api_key: "{{ opnsense_api_key }}"
-    api_secret: "{{ opnsense_api_secret }}"
-    path: "firewall/alias"
-    key: "alias.geoip"
-    apply: "firewall/alias/reconfigure"
-    fields:
-      url: "https://geoip.example.test/GeoLite2-Country-CSV.zip"
-```
+| Field | Default | Values | Type |
+|---|---|---|---|
+| `url` |  |  | UrlField |
 
 ## Firewall category
 
-| Setting | Value |
+Module: `routerops.opnsense.item`. The API user needs the privilege "Firewall: Categories" (`page-firewall-categories`). [Usage](../usage.md) shows how to connect.
+
+```yaml
+- name: Firewall category
+  module_defaults:
+    routerops.opnsense.item:
+      path: "firewall/category"
+      key: "category"
+      lookup: ["name"]
+      always_send: ["name"]
+  block:
+    - name: Add a category
+      routerops.opnsense.item:
+        items:
+          - fields:
+              name: "rt_example"
+              color: "0088cc"
+```
+
+More tasks for the same `block`:
+
+```yaml
+- name: Remove a category
+  routerops.opnsense.item:
+    items:
+      - fields:
+          name: "rt_example"
+        state: "absent"
+```
+
+Copy the options under `module_defaults` as they are. Put your own values under `items`. One task can hold several items.
+
+| Option | What it does here |
 |---|---|
-| Module | `routerops.opnsense.item` |
-| Path | `firewall/category` |
-| Key | `category` |
-| Actions | default |
-| Lookup | `name` |
-| Item ids | `uuid` |
-| Apply | - |
-| Write-only fields | - |
-| Ordered fields | - |
-| Always sent | `name` |
-| Secret fields | - |
-| Separators | - |
-| Privileges | `page-firewall-categories` ("Firewall: Categories", `api/firewall/category/*`) |
-| Minimum OPNsense | - |
-| Plugin | - |
+| `path`, `key` | the API controller, and the name under which its answers hold the data |
+| `lookup` | how the module finds an existing item: by `name`. The value must be unique. If you change it, the module adds a second item and does not rename the first |
+| `always_send` | fields the module sends with every update, even if they did not change |
+
+### Good to know
 
 New filter and NAT rules list a category in `categories` by UUID, not by name, so they keep it when it is renamed. Every update sends `name`, because OPNsense copies the name in the request into the legacy rules that use the category, even if the request has none. A category used by a rule cannot be deleted. `color` takes six hex digits without `#`.
 
 ### Fields
 
-Read from `categories.category` in [`Category.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Firewall/Category.xml) of `opnsense/core`.
+For a new item, set the fields marked "yes". OPNsense fills in the default for all other fields. The list comes from `categories.category` in [`Category.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Firewall/Category.xml).
 
-| Field | Type | Required | Default | Values |
+| Field | You must set | Default | Values | Type |
 |---|---|---|---|---|
-| `name` | TextField | yes |  |  |
-| `auto` | BooleanField |  |  |  |
-| `color` | TextField |  |  |  |
-
-### Examples
-
-```yaml
-- name: Add a category
-  routerops.opnsense.item:
-    url: https://fw.example
-    api_key: "{{ opnsense_api_key }}"
-    api_secret: "{{ opnsense_api_secret }}"
-    path: "firewall/category"
-    key: "category"
-    lookup: ["name"]
-    always_send: ["name"]
-    items:
-      - fields:
-          name: "rt_example"
-          color: "0088cc"
-
-- name: Remove a category
-  routerops.opnsense.item:
-    url: https://fw.example
-    api_key: "{{ opnsense_api_key }}"
-    api_secret: "{{ opnsense_api_secret }}"
-    path: "firewall/category"
-    key: "category"
-    lookup: ["name"]
-    always_send: ["name"]
-    items:
-      - fields:
-          name: "rt_example"
-        state: "absent"
-```
+| `name` | yes |  |  | TextField |
+| `auto` | |  |  | BooleanField |
+| `color` | |  |  | TextField |
 
 ## Firewall destination NAT
 
-| Setting | Value |
-|---|---|
-| Module | `routerops.opnsense.item` |
-| Path | `firewall/d_nat` |
-| Key | `rule` |
-| Actions | `add: addRule`, `del: delRule`, `get: getRule`, `search: searchRule`, `set: setRule` |
-| Lookup | `descr` |
-| Item ids | `uuid` |
-| Apply | `firewall/d_nat/apply` |
-| Write-only fields | - |
-| Ordered fields | - |
-| Always sent | - |
-| Secret fields | - |
-| Separators | - |
-| Privileges | `page-firewall-nat-portforward-edit` ("Firewall: NAT: Destination NAT", `api/firewall/d_nat/*`) |
-| Minimum OPNsense | - |
-| Plugin | - |
-
-### Fields
-
-Read from `rule` in [`DNat.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Firewall/DNat.xml) of `opnsense/core`.
-
-| Field | Type | Required | Default | Values |
-|---|---|---|---|---|
-| `sequence` | DNatSequenceField | yes |  |  |
-| `disabled` | BooleanField |  |  |  |
-| `nordr` | BooleanField |  |  |  |
-| `interface` | InterfaceField, multiple |  |  |  |
-| `ipprotocol` | OptionField |  |  | `inet`, `inet6`, `inet46` |
-| `protocol` | ProtocolField |  |  |  |
-| `source.network` | NetworkMappedField |  |  |  |
-| `source.address` | NetworkMappedField, not stored |  |  |  |
-| `source.port` | PortMappedField |  |  |  |
-| `source.not` | BooleanField |  |  |  |
-| `destination.network` | NetworkMappedField |  |  |  |
-| `destination.address` | NetworkMappedField, not stored |  |  |  |
-| `destination.port` | PortMappedField |  |  |  |
-| `destination.not` | BooleanField |  |  |  |
-| `target` | NetworkAliasField |  |  |  |
-| `local-port` | PortField |  |  |  |
-| `poolopts` | OptionField |  |  | `round-robin`, `round-robin sticky-address`, `random`, `random sticky-address`, `source-hash`, `bitmask` |
-| `log` | BooleanField |  |  |  |
-| `category` | CategoryField, multiple |  |  |  |
-| `categories` | CategoryMapField, not stored |  |  |  |
-| `descr` | DescriptionField |  |  |  |
-| `tag` | StrictTextField |  |  |  |
-| `tagged` | StrictTextField |  |  |  |
-| `nosync` | BooleanField |  |  |  |
-| `natreflection` | OptionField |  |  | `purenat`, `disable` |
-| `pass` | OptionField |  |  | `pass`, `rule` |
-| `audit` | JsonAuditField |  |  |  |
-| `associated-rule-id` | DNatAssociatedRuleField |  |  |  |
-| `created` | JsonAuditField, not stored |  |  |  |
-
-### Examples
+Module: `routerops.opnsense.item`. The API user needs the privilege "Firewall: NAT: Destination NAT" (`page-firewall-nat-portforward-edit`). [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: Forward port 8080 on WAN to a LAN web server
-  routerops.opnsense.item:
-    url: https://fw.example
-    api_key: "{{ opnsense_api_key }}"
-    api_secret: "{{ opnsense_api_secret }}"
-    path: "firewall/d_nat"
-    key: "rule"
-    lookup: ["descr"]
-    actions:
-      add: "addRule"
-      del: "delRule"
-      get: "getRule"
-      search: "searchRule"
-      set: "setRule"
-    apply: "firewall/d_nat/apply"
-    items:
-      - fields:
-          interface: "wan"
-          protocol: "tcp"
-          destination:
-            network: "wanip"
-            port: "8080"
-          target: "10.250.1.50"
-          local-port: "80"
-          descr: "routerops example web"
+- name: Firewall destination NAT
+  module_defaults:
+    routerops.opnsense.item:
+      path: "firewall/d_nat"
+      key: "rule"
+      lookup: ["descr"]
+      actions:
+        add: "addRule"
+        del: "delRule"
+        get: "getRule"
+        search: "searchRule"
+        set: "setRule"
+      apply: "firewall/d_nat/apply"
+  block:
+    - name: Forward port 8080 on WAN to a LAN web server
+      routerops.opnsense.item:
+        items:
+          - fields:
+              interface: "wan"
+              protocol: "tcp"
+              destination:
+                network: "wanip"
+                port: "8080"
+              target: "10.250.1.50"
+              local-port: "80"
+              descr: "routerops example web"
+```
 
+More tasks for the same `block`:
+
+```yaml
 - name: Remove a port forward
   routerops.opnsense.item:
-    url: https://fw.example
-    api_key: "{{ opnsense_api_key }}"
-    api_secret: "{{ opnsense_api_secret }}"
-    path: "firewall/d_nat"
-    key: "rule"
-    lookup: ["descr"]
-    actions:
-      add: "addRule"
-      del: "delRule"
-      get: "getRule"
-      search: "searchRule"
-      set: "setRule"
-    apply: "firewall/d_nat/apply"
     items:
       - fields:
           descr: "routerops example web"
         state: "absent"
 ```
 
-## Firewall filter rule
+Copy the options under `module_defaults` as they are. Put your own values under `items`. One task can hold several items.
 
-| Setting | Value |
+| Option | What it does here |
 |---|---|
-| Module | `routerops.opnsense.item` |
-| Path | `firewall/filter` |
-| Key | `rule` |
-| Actions | `add: addRule`, `del: delRule`, `get: getRule`, `search: searchRule`, `set: setRule` |
-| Lookup | `description` |
-| Item ids | `uuid` |
-| Apply | `firewall/filter/apply` |
-| Write-only fields | - |
-| Ordered fields | - |
-| Always sent | - |
-| Secret fields | - |
-| Separators | - |
-| Privileges | `page-filter-api` ("Firewall: Rules [new]", `api/firewall/filter/*`) |
-| Minimum OPNsense | - |
-| Plugin | - |
+| `path`, `key` | the API controller, and the name under which its answers hold the data |
+| `lookup` | how the module finds an existing item: by `descr`. The value must be unique. If you change it, the module adds a second item and does not rename the first |
+| `actions` | the API action names of this area. They differ from the module defaults, so copy all of them |
+| `apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+
+### Good to know
+
+`category` takes category names. `categories` is read-only here, OPNsense fills it from `category`.
 
 ### Fields
 
-Read from `rules.rule` in [`Filter.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Firewall/Filter.xml) of `opnsense/core`.
+For a new item, set the fields marked "yes". OPNsense fills in the default for all other fields. The list comes from `rule` in [`DNat.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Firewall/DNat.xml).
 
-| Field | Type | Required | Default | Values |
+| Field | You must set | Default | Values | Type |
 |---|---|---|---|---|
-| `enabled` | BooleanField | yes | `1` |  |
-| `statetype` | OptionField | yes | `keep` | `keep`, `sloppy`, `modulate`, `synproxy`, `none` |
-| `state-policy` | OptionField |  |  | `if-bound`, `floating` |
-| `sequence` | FilterSequenceField | yes | `1` |  |
-| `sort_order` | TextField, not stored |  |  |  |
-| `prio_group` | TextField, not stored |  |  |  |
-| `action` | OptionField | yes | `pass` | `pass`, `block`, `reject` |
-| `quick` | BooleanField | yes | `1` |  |
-| `interfacenot` | BooleanField | yes | `0` |  |
-| `interface` | InterfaceField, multiple |  |  |  |
-| `received-on-not` | BooleanField | yes | `0` |  |
-| `received-on` | InterfaceField, multiple |  |  |  |
-| `direction` | OptionField | yes | `in` | `in`, `out`, `any` |
-| `ipprotocol` | OptionField | yes | `inet` | `inet`, `inet6`, `inet46` |
-| `protocol` | ProtocolField | yes | `any` |  |
-| `icmptype` | OptionField, multiple |  |  | `echoreq`, `echorep`, `unreach`, `redir`, `routeradv`, `routersol`, `timex`, `paramprob`, `timereq`, `timerep`, `photuris`, `squench`, `althost`, `inforeq`, `inforep`, `maskreq`, `maskrep`, `trace`, `dataconv`, `mobredir`, `ipv6-where`, `ipv6-here`, `mobregreq`, `mobregrep`, `skip` |
-| `icmp6type` | OptionField, multiple |  |  | `1`, `2`, `3`, `4`, `128`, `129`, `130`, `131`, `132`, `133`, `134`, `135`, `136`, `137`, `138`, `139`, `140`, `200`, `201` |
-| `source_net` | NetworkAliasField, multiple | yes | `any` |  |
-| `source_not` | BooleanField | yes | `0` |  |
-| `source_port` | PortField |  |  |  |
-| `destination_net` | NetworkAliasField, multiple | yes | `any` |  |
-| `destination_not` | BooleanField | yes | `0` |  |
-| `destination_port` | PortField |  |  |  |
-| `divert-to` | JsonKeyValueStoreField |  |  |  |
-| `gateway` | JsonKeyValueStoreField |  |  |  |
-| `replyto` | JsonKeyValueStoreField |  |  |  |
-| `disablereplyto` | BooleanField | yes | `0` |  |
-| `log` | BooleanField | yes | `0` |  |
-| `allowopts` | BooleanField | yes | `0` |  |
-| `nosync` | BooleanField | yes | `0` |  |
-| `nopfsync` | BooleanField | yes | `0` |  |
-| `statetimeout` | IntegerField |  |  |  |
-| `udp-first` | IntegerField |  |  |  |
-| `udp-multiple` | IntegerField |  |  |  |
-| `udp-single` | IntegerField |  |  |  |
-| `max-src-nodes` | IntegerField |  |  |  |
-| `max-src-states` | IntegerField |  |  |  |
-| `max-src-conn` | IntegerField |  |  |  |
-| `max` | IntegerField |  |  |  |
-| `max-src-conn-rate` | IntegerField |  |  |  |
-| `max-src-conn-rates` | IntegerField |  |  |  |
-| `max-pkt-rate-number` | IntegerField |  |  |  |
-| `max-pkt-rate-seconds` | IntegerField |  |  |  |
-| `overload` | ModelRelationField |  |  |  |
-| `adaptivestart` | IntegerField |  |  |  |
-| `adaptiveend` | IntegerField |  |  |  |
-| `prio` | OptionField |  |  | `1`, `0`, `2`, `3`, `4`, `5`, `6`, `7` |
-| `set-prio` | OptionField |  |  | `1`, `0`, `2`, `3`, `4`, `5`, `6`, `7` |
-| `set-prio-low` | OptionField |  |  | `1`, `0`, `2`, `3`, `4`, `5`, `6`, `7` |
-| `tag` | StrictTextField |  |  |  |
-| `tagged` | StrictTextField |  |  |  |
-| `tcpflags1` | OptionField, multiple |  |  | `syn`, `ack`, `fin`, `rst`, `psh`, `urg`, `ece`, `cwr` |
-| `tcpflags2` | OptionField, multiple |  |  | `syn`, `ack`, `fin`, `rst`, `psh`, `urg`, `ece`, `cwr` |
-| `tcpflags_any` | BooleanField |  |  |  |
-| `categories` | ModelRelationField, multiple |  |  |  |
-| `sched` | ScheduleField |  |  |  |
-| `tos` | TosField |  |  |  |
-| `shaper1` | ModelRelationField |  |  |  |
-| `shaper2` | ModelRelationField |  |  |  |
-| `description` | DescriptionField |  |  |  |
-| `audit` | JsonAuditField |  |  |  |
+| `sequence` | | next free number |  | DNatSequenceField |
+| `disabled` | |  |  | BooleanField |
+| `nordr` | |  |  | BooleanField |
+| `interface` | |  |  | InterfaceField, multiple |
+| `ipprotocol` | |  | `inet`, `inet6`, `inet46` | OptionField |
+| `protocol` | |  |  | ProtocolField |
+| `source.network` | |  |  | NetworkMappedField |
+| `source.address` | |  |  | NetworkMappedField, not stored |
+| `source.port` | |  |  | PortMappedField |
+| `source.not` | |  |  | BooleanField |
+| `destination.network` | |  |  | NetworkMappedField |
+| `destination.address` | |  |  | NetworkMappedField, not stored |
+| `destination.port` | |  |  | PortMappedField |
+| `destination.not` | |  |  | BooleanField |
+| `target` | |  |  | NetworkAliasField |
+| `local-port` | |  |  | PortField |
+| `poolopts` | |  | `round-robin`, `round-robin sticky-address`, `random`, `random sticky-address`, `source-hash`, `bitmask` | OptionField |
+| `log` | |  |  | BooleanField |
+| `category` | |  |  | CategoryField, multiple |
+| `categories` | |  |  | CategoryMapField, not stored |
+| `descr` | yes |  |  | DescriptionField |
+| `tag` | |  |  | StrictTextField |
+| `tagged` | |  |  | StrictTextField |
+| `nosync` | |  |  | BooleanField |
+| `natreflection` | |  | `purenat`, `disable` | OptionField |
+| `pass` | |  | `pass`, `rule` | OptionField |
+| `audit` | |  |  | JsonAuditField |
+| `associated-rule-id` | |  |  | DNatAssociatedRuleField |
+| `created` | |  |  | JsonAuditField, not stored |
 
-### Examples
+## Firewall filter rule
+
+Module: `routerops.opnsense.item`. The API user needs the privilege "Firewall: Rules [new]" (`page-filter-api`). [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: Allow HTTPS to the firewall from LAN
-  routerops.opnsense.item:
-    url: https://fw.example
-    api_key: "{{ opnsense_api_key }}"
-    api_secret: "{{ opnsense_api_secret }}"
-    path: "firewall/filter"
-    key: "rule"
-    lookup: ["description"]
-    actions:
-      add: "addRule"
-      del: "delRule"
-      get: "getRule"
-      search: "searchRule"
-      set: "setRule"
-    apply: "firewall/filter/apply"
-    items:
-      - fields:
-          interface: "lan"
-          protocol: "TCP"
-          source_net: "lan"
-          destination_net: "(self)"
-          destination_port: "443"
-          description: "routerops example https"
+- name: Firewall filter rule
+  module_defaults:
+    routerops.opnsense.item:
+      path: "firewall/filter"
+      key: "rule"
+      lookup: ["description"]
+      actions:
+        add: "addRule"
+        del: "delRule"
+        get: "getRule"
+        search: "searchRule"
+        set: "setRule"
+      apply: "firewall/filter/apply"
+  block:
+    - name: Allow HTTPS to the firewall from LAN
+      routerops.opnsense.item:
+        items:
+          - fields:
+              interface: "lan"
+              protocol: "TCP"
+              source_net: "lan"
+              destination_net: "(self)"
+              destination_port: "443"
+              description: "routerops example https"
+```
 
+More tasks for the same `block`:
+
+```yaml
 - name: Block a host on LAN
   routerops.opnsense.item:
-    url: https://fw.example
-    api_key: "{{ opnsense_api_key }}"
-    api_secret: "{{ opnsense_api_secret }}"
-    path: "firewall/filter"
-    key: "rule"
-    lookup: ["description"]
-    actions:
-      add: "addRule"
-      del: "delRule"
-      get: "getRule"
-      search: "searchRule"
-      set: "setRule"
-    apply: "firewall/filter/apply"
     items:
       - fields:
           action: "block"
@@ -467,264 +324,258 @@ Read from `rules.rule` in [`Filter.xml`](https://github.com/opnsense/core/blob/2
 
 - name: Remove a filter rule
   routerops.opnsense.item:
-    url: https://fw.example
-    api_key: "{{ opnsense_api_key }}"
-    api_secret: "{{ opnsense_api_secret }}"
-    path: "firewall/filter"
-    key: "rule"
-    lookup: ["description"]
-    actions:
-      add: "addRule"
-      del: "delRule"
-      get: "getRule"
-      search: "searchRule"
-      set: "setRule"
-    apply: "firewall/filter/apply"
     items:
       - fields:
           description: "routerops example block"
         state: "absent"
 ```
 
+Copy the options under `module_defaults` as they are. Put your own values under `items`. One task can hold several items.
+
+| Option | What it does here |
+|---|---|
+| `path`, `key` | the API controller, and the name under which its answers hold the data |
+| `lookup` | how the module finds an existing item: by `description`. The value must be unique. If you change it, the module adds a second item and does not rename the first |
+| `actions` | the API action names of this area. They differ from the module defaults, so copy all of them |
+| `apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+
+### Good to know
+
+`source_net` and `destination_net` also take the name of an alias. Add the alias in an earlier task. `categories` takes category UUIDs, not names. [Usage](../usage.md#refer-to-another-item) shows how to pass one.
+
+### Fields
+
+For a new item, set the fields marked "yes". OPNsense fills in the default for all other fields. The list comes from `rules.rule` in [`Filter.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Firewall/Filter.xml).
+
+| Field | You must set | Default | Values | Type |
+|---|---|---|---|---|
+| `enabled` | | `1` |  | BooleanField |
+| `statetype` | | `keep` | `keep`, `sloppy`, `modulate`, `synproxy`, `none` | OptionField |
+| `state-policy` | |  | `if-bound`, `floating` | OptionField |
+| `sequence` | | `1` |  | FilterSequenceField |
+| `sort_order` | |  |  | TextField, not stored |
+| `prio_group` | |  |  | TextField, not stored |
+| `action` | | `pass` | `pass`, `block`, `reject` | OptionField |
+| `quick` | | `1` |  | BooleanField |
+| `interfacenot` | | `0` |  | BooleanField |
+| `interface` | |  |  | InterfaceField, multiple |
+| `received-on-not` | | `0` |  | BooleanField |
+| `received-on` | |  |  | InterfaceField, multiple |
+| `direction` | | `in` | `in`, `out`, `any` | OptionField |
+| `ipprotocol` | | `inet` | `inet`, `inet6`, `inet46` | OptionField |
+| `protocol` | | `any` |  | ProtocolField |
+| `icmptype` | |  | `echoreq`, `echorep`, `unreach`, `redir`, `routeradv`, `routersol`, `timex`, `paramprob`, `timereq`, `timerep`, `photuris`, `squench`, `althost`, `inforeq`, `inforep`, `maskreq`, `maskrep`, `trace`, `dataconv`, `mobredir`, `ipv6-where`, `ipv6-here`, `mobregreq`, `mobregrep`, `skip` | OptionField, multiple |
+| `icmp6type` | |  | `1`, `2`, `3`, `4`, `128`, `129`, `130`, `131`, `132`, `133`, `134`, `135`, `136`, `137`, `138`, `139`, `140`, `200`, `201` | OptionField, multiple |
+| `source_net` | | `any` |  | NetworkAliasField, multiple |
+| `source_not` | | `0` |  | BooleanField |
+| `source_port` | |  |  | PortField |
+| `destination_net` | | `any` |  | NetworkAliasField, multiple |
+| `destination_not` | | `0` |  | BooleanField |
+| `destination_port` | |  |  | PortField |
+| `divert-to` | |  |  | JsonKeyValueStoreField |
+| `gateway` | |  |  | JsonKeyValueStoreField |
+| `replyto` | |  |  | JsonKeyValueStoreField |
+| `disablereplyto` | | `0` |  | BooleanField |
+| `log` | | `0` |  | BooleanField |
+| `allowopts` | | `0` |  | BooleanField |
+| `nosync` | | `0` |  | BooleanField |
+| `nopfsync` | | `0` |  | BooleanField |
+| `statetimeout` | |  |  | IntegerField |
+| `udp-first` | |  |  | IntegerField |
+| `udp-multiple` | |  |  | IntegerField |
+| `udp-single` | |  |  | IntegerField |
+| `max-src-nodes` | |  |  | IntegerField |
+| `max-src-states` | |  |  | IntegerField |
+| `max-src-conn` | |  |  | IntegerField |
+| `max` | |  |  | IntegerField |
+| `max-src-conn-rate` | |  |  | IntegerField |
+| `max-src-conn-rates` | |  |  | IntegerField |
+| `max-pkt-rate-number` | |  |  | IntegerField |
+| `max-pkt-rate-seconds` | |  |  | IntegerField |
+| `overload` | |  |  | ModelRelationField |
+| `adaptivestart` | |  |  | IntegerField |
+| `adaptiveend` | |  |  | IntegerField |
+| `prio` | |  | `1`, `0`, `2`, `3`, `4`, `5`, `6`, `7` | OptionField |
+| `set-prio` | |  | `1`, `0`, `2`, `3`, `4`, `5`, `6`, `7` | OptionField |
+| `set-prio-low` | |  | `1`, `0`, `2`, `3`, `4`, `5`, `6`, `7` | OptionField |
+| `tag` | |  |  | StrictTextField |
+| `tagged` | |  |  | StrictTextField |
+| `tcpflags1` | |  | `syn`, `ack`, `fin`, `rst`, `psh`, `urg`, `ece`, `cwr` | OptionField, multiple |
+| `tcpflags2` | |  | `syn`, `ack`, `fin`, `rst`, `psh`, `urg`, `ece`, `cwr` | OptionField, multiple |
+| `tcpflags_any` | |  |  | BooleanField |
+| `categories` | |  |  | ModelRelationField, multiple |
+| `sched` | |  |  | ScheduleField |
+| `tos` | |  |  | TosField |
+| `shaper1` | |  |  | ModelRelationField |
+| `shaper2` | |  |  | ModelRelationField |
+| `description` | yes |  |  | DescriptionField |
+| `audit` | |  |  | JsonAuditField |
+
 ## Interface group
 
-| Setting | Value |
+Module: `routerops.opnsense.item`. The API user needs the privilege "Firewall: Groups" (`page-interfaces-groups-edit`). [Usage](../usage.md) shows how to connect.
+
+```yaml
+- name: Interface group
+  module_defaults:
+    routerops.opnsense.item:
+      path: "firewall/group"
+      key: "group"
+      lookup: ["ifname"]
+      always_send: ["ifname"]
+      apply: "firewall/group/reconfigure"
+  block:
+    - name: Add an interface group
+      routerops.opnsense.item:
+        items:
+          - fields:
+              ifname: "rtexample"
+              members: ["lan"]
+              sequence: 10
+              descr: "routerops example"
+```
+
+More tasks for the same `block`:
+
+```yaml
+- name: Remove an interface group
+  routerops.opnsense.item:
+    items:
+      - fields:
+          ifname: "rtexample"
+        state: "absent"
+```
+
+Copy the options under `module_defaults` as they are. Put your own values under `items`. One task can hold several items.
+
+| Option | What it does here |
 |---|---|
-| Module | `routerops.opnsense.item` |
-| Path | `firewall/group` |
-| Key | `group` |
-| Actions | default |
-| Lookup | `ifname` |
-| Item ids | `uuid` |
-| Apply | `firewall/group/reconfigure` |
-| Write-only fields | - |
-| Ordered fields | - |
-| Always sent | `ifname` |
-| Secret fields | - |
-| Separators | - |
-| Privileges | `page-interfaces-groups-edit` ("Firewall: Groups", `api/firewall/group/*`) |
-| Minimum OPNsense | - |
-| Plugin | - |
+| `path`, `key` | the API controller, and the name under which its answers hold the data |
+| `lookup` | how the module finds an existing item: by `ifname`. The value must be unique. If you change it, the module adds a second item and does not rename the first |
+| `always_send` | fields the module sends with every update, even if they did not change |
+| `apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+
+### Good to know
 
 Every update sends `ifname`, because OPNsense renames the group in all rules when the name in the request differs, even if the request has none. `ifname` takes up to 15 letters, digits and underscores and must not start or end with a digit. `members` takes interface keys such as `lan` and needs at least one. The built-in groups `enc0`, `openvpn` and `wireguard` use their name as `uuid` and are not items of this area. `present` and `absent` do not find them, but `state: query` does.
 
 ### Fields
 
-Read from `ifgroupentry` in [`Group.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Firewall/Group.xml) of `opnsense/core`.
+For a new item, set the fields marked "yes". OPNsense fills in the default for all other fields. The list comes from `ifgroupentry` in [`Group.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Firewall/Group.xml).
 
-| Field | Type | Required | Default | Values |
+| Field | You must set | Default | Values | Type |
 |---|---|---|---|---|
-| `ifname` | GroupNameField | yes |  |  |
-| `members` | InterfaceField, multiple | yes |  |  |
-| `nogroup` | BooleanField |  |  |  |
-| `sequence` | IntegerField | yes | `0` |  |
-| `descr` | DescriptionField |  |  |  |
-
-### Examples
-
-```yaml
-- name: Add an interface group
-  routerops.opnsense.item:
-    url: https://fw.example
-    api_key: "{{ opnsense_api_key }}"
-    api_secret: "{{ opnsense_api_secret }}"
-    path: "firewall/group"
-    key: "group"
-    lookup: ["ifname"]
-    always_send: ["ifname"]
-    apply: "firewall/group/reconfigure"
-    items:
-      - fields:
-          ifname: "rtexample"
-          members: ["lan"]
-          sequence: 10
-          descr: "routerops example"
-
-- name: Remove an interface group
-  routerops.opnsense.item:
-    url: https://fw.example
-    api_key: "{{ opnsense_api_key }}"
-    api_secret: "{{ opnsense_api_secret }}"
-    path: "firewall/group"
-    key: "group"
-    lookup: ["ifname"]
-    always_send: ["ifname"]
-    apply: "firewall/group/reconfigure"
-    items:
-      - fields:
-          ifname: "rtexample"
-        state: "absent"
-```
+| `ifname` | yes |  |  | GroupNameField |
+| `members` | yes |  |  | InterfaceField, multiple |
+| `nogroup` | |  |  | BooleanField |
+| `sequence` | | `0` |  | IntegerField |
+| `descr` | |  |  | DescriptionField |
 
 ## Firewall NPT
 
-| Setting | Value |
-|---|---|
-| Module | `routerops.opnsense.item` |
-| Path | `firewall/npt` |
-| Key | `rule` |
-| Actions | `add: addRule`, `del: delRule`, `get: getRule`, `search: searchRule`, `set: setRule` |
-| Lookup | `description` |
-| Item ids | `uuid` |
-| Apply | `firewall/npt/apply` |
-| Write-only fields | - |
-| Ordered fields | - |
-| Always sent | - |
-| Secret fields | - |
-| Separators | - |
-| Privileges | `page-firewall-nat-npt` ("Firewall: NAT: NPTv6", `api/firewall/npt/*`) |
-| Minimum OPNsense | - |
-| Plugin | - |
-
-`source_net` and `destination_net` need the same prefix length. Omit `destination_net` only with `trackif`. OPNsense stores a prefix as written, so a different notation of the same prefix counts as a change.
-
-### Fields
-
-Read from `npt.rule` in [`Filter.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Firewall/Filter.xml) of `opnsense/core`.
-
-| Field | Type | Required | Default | Values |
-|---|---|---|---|---|
-| `enabled` | BooleanField | yes | `1` |  |
-| `log` | BooleanField | yes | `0` |  |
-| `sequence` | FilterSequenceField | yes | `1` |  |
-| `sort_order` | TextField, not stored |  |  |  |
-| `prio_group` | TextField, not stored |  |  |  |
-| `interface` | InterfaceField | yes | `lan` |  |
-| `source_net` | NetworkField | yes |  |  |
-| `destination_net` | NetworkField |  |  |  |
-| `trackif` | InterfaceField |  |  |  |
-| `categories` | ModelRelationField, multiple |  |  |  |
-| `description` | DescriptionField |  |  |  |
-| `audit` | JsonAuditField |  |  |  |
-
-### Examples
+Module: `routerops.opnsense.item`. The API user needs the privilege "Firewall: NAT: NPTv6" (`page-firewall-nat-npt`). [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: Add an NPT rule
-  routerops.opnsense.item:
-    url: https://fw.example
-    api_key: "{{ opnsense_api_key }}"
-    api_secret: "{{ opnsense_api_secret }}"
-    path: "firewall/npt"
-    key: "rule"
-    lookup: ["description"]
-    actions:
-      add: "addRule"
-      del: "delRule"
-      get: "getRule"
-      search: "searchRule"
-      set: "setRule"
-    apply: "firewall/npt/apply"
-    items:
-      - fields:
-          interface: "lan"
-          source_net: "2001:db8:120::/48"
-          destination_net: "2001:db8:121::/48"
-          description: "routerops example"
+- name: Firewall NPT
+  module_defaults:
+    routerops.opnsense.item:
+      path: "firewall/npt"
+      key: "rule"
+      lookup: ["description"]
+      actions:
+        add: "addRule"
+        del: "delRule"
+        get: "getRule"
+        search: "searchRule"
+        set: "setRule"
+      apply: "firewall/npt/apply"
+  block:
+    - name: Add an NPT rule
+      routerops.opnsense.item:
+        items:
+          - fields:
+              interface: "lan"
+              source_net: "2001:db8:120::/48"
+              destination_net: "2001:db8:121::/48"
+              description: "routerops example"
+```
 
+More tasks for the same `block`:
+
+```yaml
 - name: Remove an NPT rule
   routerops.opnsense.item:
-    url: https://fw.example
-    api_key: "{{ opnsense_api_key }}"
-    api_secret: "{{ opnsense_api_secret }}"
-    path: "firewall/npt"
-    key: "rule"
-    lookup: ["description"]
-    actions:
-      add: "addRule"
-      del: "delRule"
-      get: "getRule"
-      search: "searchRule"
-      set: "setRule"
-    apply: "firewall/npt/apply"
     items:
       - fields:
           description: "routerops example"
         state: "absent"
 ```
 
-## Firewall one-to-one NAT
+Copy the options under `module_defaults` as they are. Put your own values under `items`. One task can hold several items.
 
-| Setting | Value |
+| Option | What it does here |
 |---|---|
-| Module | `routerops.opnsense.item` |
-| Path | `firewall/one_to_one` |
-| Key | `rule` |
-| Actions | `add: addRule`, `del: delRule`, `get: getRule`, `search: searchRule`, `set: setRule` |
-| Lookup | `description` |
-| Item ids | `uuid` |
-| Apply | `firewall/one_to_one/apply` |
-| Write-only fields | - |
-| Ordered fields | - |
-| Always sent | - |
-| Secret fields | - |
-| Separators | - |
-| Privileges | `page-firewall-nat-1-1-edit` ("Firewall: NAT: 1:1", `api/firewall/one_to_one/*`) |
-| Minimum OPNsense | - |
-| Plugin | - |
+| `path`, `key` | the API controller, and the name under which its answers hold the data |
+| `lookup` | how the module finds an existing item: by `description`. The value must be unique. If you change it, the module adds a second item and does not rename the first |
+| `actions` | the API action names of this area. They differ from the module defaults, so copy all of them |
+| `apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+
+### Good to know
+
+`source_net` and `destination_net` need the same prefix length. Omit `destination_net` only with `trackif`. OPNsense stores a prefix as written, so a different notation of the same prefix counts as a change. `categories` takes category UUIDs, not names. [Usage](../usage.md#refer-to-another-item) shows how to pass one.
 
 ### Fields
 
-Read from `onetoone.rule` in [`Filter.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Firewall/Filter.xml) of `opnsense/core`.
+For a new item, set the fields marked "yes". OPNsense fills in the default for all other fields. The list comes from `npt.rule` in [`Filter.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Firewall/Filter.xml).
 
-| Field | Type | Required | Default | Values |
+| Field | You must set | Default | Values | Type |
 |---|---|---|---|---|
-| `enabled` | BooleanField | yes | `1` |  |
-| `log` | BooleanField | yes | `0` |  |
-| `sequence` | FilterSequenceField | yes | `1` |  |
-| `sort_order` | TextField, not stored |  |  |  |
-| `prio_group` | TextField, not stored |  |  |  |
-| `interface` | InterfaceField | yes | `wan` |  |
-| `type` | OptionField | yes | `binat` | `binat`, `nat` |
-| `source_net` | NetworkAliasField | yes |  |  |
-| `source_not` | BooleanField | yes | `0` |  |
-| `destination_net` | NetworkAliasField | yes | `any` |  |
-| `destination_not` | BooleanField | yes | `0` |  |
-| `external` | NetworkField | yes |  |  |
-| `natreflection` | OptionField |  |  | ``, `enable`, `disable` |
-| `categories` | ModelRelationField, multiple |  |  |  |
-| `description` | DescriptionField |  |  |  |
-| `audit` | JsonAuditField |  |  |  |
+| `enabled` | | `1` |  | BooleanField |
+| `log` | | `0` |  | BooleanField |
+| `sequence` | | `1` |  | FilterSequenceField |
+| `sort_order` | |  |  | TextField, not stored |
+| `prio_group` | |  |  | TextField, not stored |
+| `interface` | | `lan` |  | InterfaceField |
+| `source_net` | yes |  |  | NetworkField |
+| `destination_net` | |  |  | NetworkField |
+| `trackif` | |  |  | InterfaceField |
+| `categories` | |  |  | ModelRelationField, multiple |
+| `description` | yes |  |  | DescriptionField |
+| `audit` | |  |  | JsonAuditField |
 
-### Examples
+## Firewall one-to-one NAT
+
+Module: `routerops.opnsense.item`. The API user needs the privilege "Firewall: NAT: 1:1" (`page-firewall-nat-1-1-edit`). [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: Map a LAN host to a WAN address
-  routerops.opnsense.item:
-    url: https://fw.example
-    api_key: "{{ opnsense_api_key }}"
-    api_secret: "{{ opnsense_api_secret }}"
-    path: "firewall/one_to_one"
-    key: "rule"
-    lookup: ["description"]
-    actions:
-      add: "addRule"
-      del: "delRule"
-      get: "getRule"
-      search: "searchRule"
-      set: "setRule"
-    apply: "firewall/one_to_one/apply"
-    items:
-      - fields:
-          source_net: "10.250.1.50"
-          external: "10.250.0.50"
-          description: "routerops example one"
+- name: Firewall one-to-one NAT
+  module_defaults:
+    routerops.opnsense.item:
+      path: "firewall/one_to_one"
+      key: "rule"
+      lookup: ["description"]
+      actions:
+        add: "addRule"
+        del: "delRule"
+        get: "getRule"
+        search: "searchRule"
+        set: "setRule"
+      apply: "firewall/one_to_one/apply"
+  block:
+    - name: Map a LAN host to a WAN address
+      routerops.opnsense.item:
+        items:
+          - fields:
+              source_net: "10.250.1.50"
+              external: "10.250.0.50"
+              description: "routerops example one"
+```
 
+More tasks for the same `block`:
+
+```yaml
 - name: Keep only the listed one-to-one rules
   routerops.opnsense.item:
-    url: https://fw.example
-    api_key: "{{ opnsense_api_key }}"
-    api_secret: "{{ opnsense_api_secret }}"
-    path: "firewall/one_to_one"
-    key: "rule"
-    lookup: ["description"]
-    actions:
-      add: "addRule"
-      del: "delRule"
-      get: "getRule"
-      search: "searchRule"
-      set: "setRule"
-    apply: "firewall/one_to_one/apply"
     purge: true
     items:
       - fields:
@@ -738,164 +589,163 @@ Read from `onetoone.rule` in [`Filter.xml`](https://github.com/opnsense/core/blo
 
 - name: Remove a one-to-one rule
   routerops.opnsense.item:
-    url: https://fw.example
-    api_key: "{{ opnsense_api_key }}"
-    api_secret: "{{ opnsense_api_secret }}"
-    path: "firewall/one_to_one"
-    key: "rule"
-    lookup: ["description"]
-    actions:
-      add: "addRule"
-      del: "delRule"
-      get: "getRule"
-      search: "searchRule"
-      set: "setRule"
-    apply: "firewall/one_to_one/apply"
     items:
       - fields:
           description: "routerops example two"
         state: "absent"
 ```
 
-## Firewall source NAT rule
+Copy the options under `module_defaults` as they are. Put your own values under `items`. One task can hold several items.
 
-| Setting | Value |
+| Option | What it does here |
 |---|---|
-| Module | `routerops.opnsense.item` |
-| Path | `firewall/source_nat` |
-| Key | `rule` |
-| Actions | `add: addRule`, `del: delRule`, `get: getRule`, `search: searchRule`, `set: setRule` |
-| Lookup | `description` |
-| Item ids | `uuid` |
-| Apply | `firewall/source_nat/apply` |
-| Write-only fields | - |
-| Ordered fields | - |
-| Always sent | - |
-| Secret fields | - |
-| Separators | - |
-| Privileges | `page-filter-snat-api` ("Firewall: NAT: Source NAT", `api/firewall/source_nat/*`) |
-| Minimum OPNsense | - |
-| Plugin | - |
+| `path`, `key` | the API controller, and the name under which its answers hold the data |
+| `lookup` | how the module finds an existing item: by `description`. The value must be unique. If you change it, the module adds a second item and does not rename the first |
+| `actions` | the API action names of this area. They differ from the module defaults, so copy all of them |
+| `apply` | the API call that applies the change. The module calls it once, and only after it changed something |
 
-OPNsense lists source NAT rules only in the outbound NAT mode `hybrid` or `advanced` (default `automatic`). Set the mode with the outbound NAT mode entry first, or every run adds a duplicate rule and `absent` finds nothing.
+### Good to know
+
+`categories` takes category UUIDs, not names. [Usage](../usage.md#refer-to-another-item) shows how to pass one.
 
 ### Fields
 
-Read from `snatrules.rule` in [`Filter.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Firewall/Filter.xml) of `opnsense/core`.
+For a new item, set the fields marked "yes". OPNsense fills in the default for all other fields. The list comes from `onetoone.rule` in [`Filter.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Firewall/Filter.xml).
 
-| Field | Type | Required | Default | Values |
+| Field | You must set | Default | Values | Type |
 |---|---|---|---|---|
-| `enabled` | BooleanField | yes | `1` |  |
-| `nonat` | BooleanField | yes | `0` |  |
-| `nosync` | BooleanField | yes | `0` |  |
-| `sequence` | FilterSequenceField | yes | `1` |  |
-| `sort_order` | TextField, not stored |  |  |  |
-| `prio_group` | TextField, not stored |  |  |  |
-| `interface` | InterfaceField | yes |  |  |
-| `ipprotocol` | OptionField | yes | `inet` | `inet`, `inet6` |
-| `protocol` | ProtocolField | yes | `any` |  |
-| `source_net` | NetworkAliasField | yes | `any` |  |
-| `source_not` | BooleanField | yes | `0` |  |
-| `source_port` | PortField |  |  |  |
-| `destination_net` | NetworkAliasField | yes | `any` |  |
-| `destination_not` | BooleanField | yes | `0` |  |
-| `destination_port` | PortField |  |  |  |
-| `target` | NetworkAliasField |  |  |  |
-| `target_port` | PortField |  |  |  |
-| `poolopts` | OptionField |  |  | `round-robin`, `round-robin sticky-address`, `random`, `random sticky-address`, `source-hash`, `bitmask` |
-| `poolopts_sourcehashkey` | StrictTextField |  |  |  |
-| `staticnatport` | BooleanField |  |  |  |
-| `log` | BooleanField | yes | `0` |  |
-| `categories` | ModelRelationField, multiple |  |  |  |
-| `tag` | StrictTextField |  |  |  |
-| `tagged` | StrictTextField |  |  |  |
-| `endpoint-independent` | BooleanField |  |  |  |
-| `description` | DescriptionField |  |  |  |
-| `audit` | JsonAuditField |  |  |  |
+| `enabled` | | `1` |  | BooleanField |
+| `log` | | `0` |  | BooleanField |
+| `sequence` | | `1` |  | FilterSequenceField |
+| `sort_order` | |  |  | TextField, not stored |
+| `prio_group` | |  |  | TextField, not stored |
+| `interface` | | `wan` |  | InterfaceField |
+| `type` | | `binat` | `binat`, `nat` | OptionField |
+| `source_net` | yes |  |  | NetworkAliasField |
+| `source_not` | | `0` |  | BooleanField |
+| `destination_net` | | `any` |  | NetworkAliasField |
+| `destination_not` | | `0` |  | BooleanField |
+| `external` | yes |  |  | NetworkField |
+| `natreflection` | |  | ``, `enable`, `disable` | OptionField |
+| `categories` | |  |  | ModelRelationField, multiple |
+| `description` | yes |  |  | DescriptionField |
+| `audit` | |  |  | JsonAuditField |
 
-### Examples
+## Firewall source NAT rule
+
+Module: `routerops.opnsense.item`. The API user needs the privilege "Firewall: NAT: Source NAT" (`page-filter-snat-api`). [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: Translate a LAN subnet on WAN
-  routerops.opnsense.item:
-    url: https://fw.example
-    api_key: "{{ opnsense_api_key }}"
-    api_secret: "{{ opnsense_api_secret }}"
-    path: "firewall/source_nat"
-    key: "rule"
-    lookup: ["description"]
-    actions:
-      add: "addRule"
-      del: "delRule"
-      get: "getRule"
-      search: "searchRule"
-      set: "setRule"
-    apply: "firewall/source_nat/apply"
-    items:
-      - fields:
-          interface: "wan"
-          source_net: "10.250.1.0/24"
-          description: "routerops example lan"
+- name: Firewall source NAT rule
+  module_defaults:
+    routerops.opnsense.item:
+      path: "firewall/source_nat"
+      key: "rule"
+      lookup: ["description"]
+      actions:
+        add: "addRule"
+        del: "delRule"
+        get: "getRule"
+        search: "searchRule"
+        set: "setRule"
+      apply: "firewall/source_nat/apply"
+  block:
+    - name: Translate a LAN subnet on WAN
+      routerops.opnsense.item:
+        items:
+          - fields:
+              interface: "wan"
+              source_net: "10.250.1.0/24"
+              description: "routerops example lan"
+```
 
+More tasks for the same `block`:
+
+```yaml
 - name: Remove a source NAT rule
   routerops.opnsense.item:
-    url: https://fw.example
-    api_key: "{{ opnsense_api_key }}"
-    api_secret: "{{ opnsense_api_secret }}"
-    path: "firewall/source_nat"
-    key: "rule"
-    lookup: ["description"]
-    actions:
-      add: "addRule"
-      del: "delRule"
-      get: "getRule"
-      search: "searchRule"
-      set: "setRule"
-    apply: "firewall/source_nat/apply"
     items:
       - fields:
           description: "routerops example lan"
         state: "absent"
 ```
 
-## Firewall outbound NAT mode
+Copy the options under `module_defaults` as they are. Put your own values under `items`. One task can hold several items.
 
-| Setting | Value |
+| Option | What it does here |
 |---|---|
-| Module | `routerops.opnsense.settings` |
-| Path | `firewall/source_nat` |
-| Key | `filter.general` |
-| Actions | default |
-| Lookup | - |
-| Apply | `firewall/source_nat/apply` |
-| Write-only fields | - |
-| Ordered fields | - |
-| Always sent | - |
-| Secret fields | - |
-| Separators | - |
-| Privileges | `page-filter-snat-api` ("Firewall: NAT: Source NAT", `api/firewall/source_nat/*`) |
-| Minimum OPNsense | - |
-| Plugin | - |
+| `path`, `key` | the API controller, and the name under which its answers hold the data |
+| `lookup` | how the module finds an existing item: by `description`. The value must be unique. If you change it, the module adds a second item and does not rename the first |
+| `actions` | the API action names of this area. They differ from the module defaults, so copy all of them |
+| `apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+
+### Good to know
+
+OPNsense lists source NAT rules only in the outbound NAT mode `hybrid` or `advanced` (default `automatic`). Set the mode with the outbound NAT mode entry first, or every run adds a duplicate rule and `absent` finds nothing. `categories` takes category UUIDs, not names. [Usage](../usage.md#refer-to-another-item) shows how to pass one.
 
 ### Fields
 
-Read from `general` in [`Filter.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Firewall/Filter.xml) of `opnsense/core`.
+For a new item, set the fields marked "yes". OPNsense fills in the default for all other fields. The list comes from `snatrules.rule` in [`Filter.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Firewall/Filter.xml).
 
-| Field | Type | Required | Default | Values |
+| Field | You must set | Default | Values | Type |
 |---|---|---|---|---|
-| `snat_mode` | SNatModeField, not stored | yes | `automatic` | `automatic`, `hybrid`, `advanced`, `disabled` |
+| `enabled` | | `1` |  | BooleanField |
+| `nonat` | | `0` |  | BooleanField |
+| `nosync` | | `0` |  | BooleanField |
+| `sequence` | | `1` |  | FilterSequenceField |
+| `sort_order` | |  |  | TextField, not stored |
+| `prio_group` | |  |  | TextField, not stored |
+| `interface` | yes |  |  | InterfaceField |
+| `ipprotocol` | | `inet` | `inet`, `inet6` | OptionField |
+| `protocol` | | `any` |  | ProtocolField |
+| `source_net` | | `any` |  | NetworkAliasField |
+| `source_not` | | `0` |  | BooleanField |
+| `source_port` | |  |  | PortField |
+| `destination_net` | | `any` |  | NetworkAliasField |
+| `destination_not` | | `0` |  | BooleanField |
+| `destination_port` | |  |  | PortField |
+| `target` | |  |  | NetworkAliasField |
+| `target_port` | |  |  | PortField |
+| `poolopts` | |  | `round-robin`, `round-robin sticky-address`, `random`, `random sticky-address`, `source-hash`, `bitmask` | OptionField |
+| `poolopts_sourcehashkey` | |  |  | StrictTextField |
+| `staticnatport` | |  |  | BooleanField |
+| `log` | | `0` |  | BooleanField |
+| `categories` | |  |  | ModelRelationField, multiple |
+| `tag` | |  |  | StrictTextField |
+| `tagged` | |  |  | StrictTextField |
+| `endpoint-independent` | |  |  | BooleanField |
+| `description` | yes |  |  | DescriptionField |
+| `audit` | |  |  | JsonAuditField |
 
-### Example
+## Firewall outbound NAT mode
+
+Module: `routerops.opnsense.settings`. The API user needs the privilege "Firewall: NAT: Source NAT" (`page-filter-snat-api`). [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: Use hybrid outbound NAT
-  routerops.opnsense.settings:
-    url: https://fw.example
-    api_key: "{{ opnsense_api_key }}"
-    api_secret: "{{ opnsense_api_secret }}"
-    path: "firewall/source_nat"
-    key: "filter.general"
-    apply: "firewall/source_nat/apply"
-    fields:
-      snat_mode: "hybrid"
+- name: Firewall outbound NAT mode
+  module_defaults:
+    routerops.opnsense.settings:
+      path: "firewall/source_nat"
+      key: "filter.general"
+      apply: "firewall/source_nat/apply"
+  block:
+    - name: Use hybrid outbound NAT
+      routerops.opnsense.settings:
+        fields:
+          snat_mode: "hybrid"
 ```
+
+Copy the options under `module_defaults` as they are. Put your own values under `fields`, and list only the fields you want to manage.
+
+| Option | What it does here |
+|---|---|
+| `path`, `key` | the API controller, and the name under which its answers hold the data |
+| `apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+
+### Fields
+
+Fields you leave out keep their value. The list comes from `general` in [`Filter.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Firewall/Filter.xml).
+
+| Field | Default | Values | Type |
+|---|---|---|---|
+| `snat_mode` | `automatic` | `automatic`, `hybrid`, `advanced`, `disabled` | SNatModeField, not stored |

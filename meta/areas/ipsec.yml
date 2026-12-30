@@ -27,9 +27,9 @@ opnsense_areas:
     note: >-
       Deleting a connection also deletes its local and remote authentications and children.
       Do not send `local_ts` and `remote_ts`. OPNsense fills them from the children.
-      Enable IPsec first with `ipsec/connections/toggle/1`. While IPsec is disabled and stopped, every apply fails with `Service "ipsec" failed to stop.`
+      Enable IPsec first with `ipsec/connections/toggle/1`, as shown in [Usage](../usage.md#call-an-action-the-modules-do-not-cover).
+      While IPsec is disabled and stopped, every apply fails with `Service "ipsec" failed to stop.`
       Every apply reloads the firewall rules.
-      The module finds a connection by its description, so keep descriptions unique.
     examples:
       - name: Add a site-to-site connection
         items:
@@ -66,7 +66,7 @@ opnsense_areas:
         pattern: api/ipsec/connections/*
         acl: IPsec
     note: >-
-      `connection` is the uuid of an IPsec connection. `connection` and `description` together identify an entry, so keep descriptions unique per connection.
+      `connection` is the uuid of an IPsec connection.
       Deleting the connection deletes this entry too.
       The apply needs IPsec enabled, as described for the IPsec connection.
       In the examples, replace `EXAMPLE_CONNECTION_UUID` with the `uuid` the connection example returns.
@@ -107,7 +107,7 @@ opnsense_areas:
         pattern: api/ipsec/connections/*
         acl: IPsec
     note: >-
-      `connection` is the uuid of an IPsec connection. `connection` and `description` together identify an entry, so keep descriptions unique per connection.
+      `connection` is the uuid of an IPsec connection.
       Deleting the connection deletes this entry too.
       The apply needs IPsec enabled, as described for the IPsec connection.
       In the examples, replace `EXAMPLE_CONNECTION_UUID` with the `uuid` the connection example returns.
@@ -148,7 +148,7 @@ opnsense_areas:
         pattern: api/ipsec/connections/*
         acl: IPsec
     note: >-
-      `connection` is the uuid of an IPsec connection. `connection` and `description` together identify a child, so keep descriptions unique per connection.
+      `connection` is the uuid of an IPsec connection.
       Deleting the connection deletes its children too.
       A VTI pairs with a child through the same `reqid`. OPNsense does not check it.
       The apply needs IPsec enabled, as described for the IPsec connection.

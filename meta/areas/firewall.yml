@@ -21,6 +21,9 @@ opnsense_areas:
         title: "Firewall: Alias: Edit"
         pattern: api/firewall/alias/*
         acl: Core
+    note: >-
+      Rules use an alias by its name. Never use `purge`, the list includes the built-in aliases.
+      `categories` takes category UUIDs, not names. [Usage](../usage.md#refer-to-another-item) shows how to pass one.
     examples:
       - name: Keep a host alias
         typical: true
@@ -123,6 +126,8 @@ opnsense_areas:
         title: "Firewall: NAT: Destination NAT"
         pattern: api/firewall/d_nat/*
         acl: Core
+    note: >-
+      `category` takes category names. `categories` is read-only here, OPNsense fills it from `category`.
     examples:
       - name: Forward port 8080 on WAN to a LAN web server
         items:
@@ -163,6 +168,9 @@ opnsense_areas:
         title: "Firewall: Rules [new]"
         pattern: api/firewall/filter/*
         acl: Firewall
+    note: >-
+      `source_net` and `destination_net` also take the name of an alias. Add the alias in an earlier task.
+      `categories` takes category UUIDs, not names. [Usage](../usage.md#refer-to-another-item) shows how to pass one.
     examples:
       - name: Allow HTTPS to the firewall from LAN
         typical: true
@@ -249,6 +257,7 @@ opnsense_areas:
     note: >-
       `source_net` and `destination_net` need the same prefix length. Omit `destination_net` only with `trackif`.
       OPNsense stores a prefix as written, so a different notation of the same prefix counts as a change.
+      `categories` takes category UUIDs, not names. [Usage](../usage.md#refer-to-another-item) shows how to pass one.
     examples:
       - name: Add an NPT rule
         items:
@@ -285,6 +294,8 @@ opnsense_areas:
         title: "Firewall: NAT: 1:1"
         pattern: api/firewall/one_to_one/*
         acl: Firewall
+    note: >-
+      `categories` takes category UUIDs, not names. [Usage](../usage.md#refer-to-another-item) shows how to pass one.
     examples:
       - name: Map a LAN host to a WAN address
         items:
@@ -334,6 +345,7 @@ opnsense_areas:
     note: >-
       OPNsense lists source NAT rules only in the outbound NAT mode `hybrid` or `advanced` (default `automatic`).
       Set the mode with the outbound NAT mode entry first, or every run adds a duplicate rule and `absent` finds nothing.
+      `categories` takes category UUIDs, not names. [Usage](../usage.md#refer-to-another-item) shows how to pass one.
     examples:
       - name: Translate a LAN subnet on WAN
         items:

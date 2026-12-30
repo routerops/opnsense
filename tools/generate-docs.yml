@@ -278,9 +278,11 @@
       vars:
         # One expression: Ansible renders a variable again on every use, and the template takes most of the time.
         opnsense_docs_example_matches: >-
-          {%- set task = (lookup('ansible.builtin.template', 'templates/example-check.yml.j2',
-              template_vars={'opnsense_docs_entry': item[0]['value'], 'opnsense_docs_example': item[1]}) | from_yaml)[0] -%}
-          {%- set args = task['routerops.opnsense.' ~ item[0]['value']['module']] -%}
+          {%- set rendered = lookup('ansible.builtin.template', 'templates/example-check.yml.j2',
+              template_vars={'opnsense_docs_entry': item[0]['value'], 'opnsense_docs_example': item[1]}) | from_yaml -%}
+          {%- set task, block, short = rendered -%}
+          {%- set module = 'routerops.opnsense.' ~ item[0]['value']['module'] -%}
+          {%- set args = task[module] -%}
           {{ task['name'] == item[1]['name']
              and args['path'] == item[0]['value']['path']
              and args['key'] == item[0]['value']['key']
@@ -295,7 +297,11 @@
              and args.get('purge', false) == item[1].get('purge', false)
              and args.get('return_fields', []) == item[1].get('return_fields', [])
              and args.get('items') == item[1].get('items')
-             and args.get('fields') == item[1].get('fields') }}
+             and args.get('fields') == item[1].get('fields')
+             and short['name'] == item[1]['name']
+             and block['module_defaults'][module] | combine(short[module])
+                 == args | dict2items | rejectattr('key', 'in', ['url', 'api_key', 'api_secret']) | items2dict
+             and block['block'][0]['name'] == item[0]['value']['examples'][0]['name'] }}
       loop: "{{ opnsense_docs_entries | subelements('value.examples') }}"
       loop_control:
         label: "{{ item[0]['key'] }}: {{ item[1]['name'] }}"

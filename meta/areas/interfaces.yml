@@ -55,7 +55,6 @@ opnsense_areas:
         acl: Interfaces
     note: >-
       Send the address as `network`. OPNsense reads and returns it in that form, not as `subnet` and `subnet_bits`.
-      The module finds a virtual IP by its description, so keep descriptions unique.
       The API returns a CARP `password` in clear, so name it in `secret_fields`.
     examples:
       - name: Add an IP alias on LAN
