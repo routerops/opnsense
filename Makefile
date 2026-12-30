@@ -138,24 +138,39 @@ TUNNEL_CONTROL := $(HOME)/.ssh/routerops-%C
 # ssh under socat sets its stderr non-blocking, which would make ansible-playbook refuse to start.
 TUNNEL_LOG := build/tunnel.log
 BW_ITEM := routerops-opnsense-test
+BW_ADMIN_ITEM := routerops-opnsense-test-admin
 KEY_SOCKET := $(HOME)/.cache/routerops-opnsense/key.sock
+KEY_ADMIN_SOCKET := $(HOME)/.cache/routerops-opnsense/admin-key.sock
 
-.PHONY: integration-local integration-reset integration-gui integration-full integration-unlock integration-lock
+.PHONY: integration-local integration-reset integration-gui integration-full integration-changed integration-unlock integration-lock
+
+# Loads one Bitwarden item into its own key agent: $(call load-key,<item>,<socket>,<name>).
+define load-key
+key="$$(bw get username $(1))" && secret="$$(bw get password $(1))" || exit 1; \
+	printf '%s\n%s\n' "$$key" "$$secret" | nohup python3 tools/key-agent.py serve $(2) --ttl 43200 >/dev/null 2>&1 & \
+	for i in $$(seq 50); do python3 tools/key-agent.py get $(2) >/dev/null 2>&1 && up=1 && break; sleep 0.2; done; \
+	[ -n "$$up" ] || { echo "the key agent for the $(3) did not start" >&2; exit 1; }; up=; \
+	echo "$(3) of the test VM: loaded for 12 hours"
+endef
 
 integration-unlock:
 	@if [ -z "$$BW_SESSION" ]; then BW_SESSION="$$(bw unlock --raw)" && export BW_SESSION && trap 'bw lock >/dev/null' EXIT || exit 1; fi; \
-	bw sync >/dev/null && key="$$(bw get username $(BW_ITEM))" && secret="$$(bw get password $(BW_ITEM))" || exit 1; \
-	printf '%s\n%s\n' "$$key" "$$secret" | nohup python3 tools/key-agent.py serve $(KEY_SOCKET) --ttl 43200 >/dev/null 2>&1 & \
-	for i in $$(seq 50); do python3 tools/key-agent.py get $(KEY_SOCKET) >/dev/null 2>&1 && { echo "API key of the test VM: loaded for 12 hours"; exit 0; }; sleep 0.2; done; \
-	echo "the key agent did not start" >&2; exit 1
+	bw sync >/dev/null || exit 1; \
+	$(call load-key,$(BW_ITEM),$(KEY_SOCKET),API key); \
+	if bw get item $(BW_ADMIN_ITEM) >/dev/null 2>&1; then \
+		$(call load-key,$(BW_ADMIN_ITEM),$(KEY_ADMIN_SOCKET),admin key); \
+	else echo "no Bitwarden item $(BW_ADMIN_ITEM), so no admin key is loaded"; fi
 
 integration-lock:
 	@python3 tools/key-agent.py stop $(KEY_SOCKET) || true
+	@python3 tools/key-agent.py stop $(KEY_ADMIN_SOCKET) || true
 
 integration-local:
 	@test -n "$(PROXMOX_HOST)" || { echo "set PROXMOX_HOST, for example in integration.local.mk" >&2; exit 1; }
 	@pair="$$(python3 tools/key-agent.py get $(KEY_SOCKET) 2>/dev/null)" || { echo "no API key loaded; run make integration-unlock in your own terminal" >&2; exit 1; }; \
 	key="$${pair%%$$'\n'*}"; secret="$${pair#*$$'\n'}"; \
+	if admin="$$(python3 tools/key-agent.py get $(KEY_ADMIN_SOCKET) 2>/dev/null)"; then \
+		export OPNSENSE_ADMIN_API_KEY="$${admin%%$$'\n'*}" OPNSENSE_ADMIN_API_SECRET="$${admin#*$$'\n'}"; fi; \
 	mkdir -p build; \
 	socat TCP-LISTEN:$(TUNNEL_PORT),bind=127.0.0.1,reuseaddr,fork EXEC:"ssh -o BatchMode=yes -o ControlMaster=auto -o ControlPath=$(TUNNEL_CONTROL) -o ControlPersist=60 root@$(PROXMOX_HOST) nc 10.250.1.1 443" </dev/null 2>>$(TUNNEL_LOG) & \
 	pid=$$!; trap 'kill $$pid 2>/dev/null; ssh -o ControlPath=$(TUNNEL_CONTROL) -O exit root@$(PROXMOX_HOST) 2>/dev/null' EXIT; \
@@ -172,6 +187,13 @@ integration-reset:
 integration-full:
 	@$(MAKE) --no-print-directory integration-reset
 	@$(MAKE) --no-print-directory integration-local TARGET="$(TARGET)"
+
+# BASE is the branch to compare with.
+integration-changed:
+	@targets="$$(bash tools/changed-tests.sh $(or $(BASE),main))" || exit 1; \
+	[ -n "$$targets" ] || { echo "no integration test is affected"; exit 0; }; \
+	echo "affected:" $$(printf "'%s' " $$targets); \
+	$(MAKE) --no-print-directory integration-full TARGET="$$(echo "$$targets" | tr '\n' ' ')"
 
 fault:
 	@$(MAKE) --no-print-directory integration-local RUN=fault-run TARGET="$(or $(TARGET),test-cron-job-item test-unbound-general-settings)"; rc=$$?; \

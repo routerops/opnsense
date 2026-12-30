@@ -30,6 +30,7 @@ Once the key is loaded, a coding agent can run both without help.
 |---|---|
 | `make integration-local` | opens the tunnel, reads the API key and secret from the key agent, runs `make integration` and closes the tunnel |
 | `make integration-full` | resets the test VM, then does the same as `make integration-local` |
+| `make integration-changed` | does the same, but runs only the tests your branch affects compared with `main` (`BASE=<branch>` compares with another branch) |
 | `make integration-reset` | resets the test VM to its snapshot |
 | `make integration-gui` | opens the same tunnel and the web GUI of the test VM in your browser, and keeps the tunnel up until Ctrl+C |
 | `make integration-lock` | stops the key agent before the 12 hours are over |
@@ -37,17 +38,25 @@ Once the key is loaded, a coding agent can run both without help.
 
 | Variable | Effect |
 |---|---|
-| `TARGET` | the tests to run, as a shell glob (`TARGET='fault-*'` runs every fault-injected copy). Without it, every test runs, and the scenario playbooks (`scenario-*.yml`) run after the area tests. `TARGET=scenario-<name>` runs one scenario alone |
+| `TARGET` | the tests to run: one or more names or shell globs, separated by spaces (`TARGET='fault-*'` runs every fault-injected copy). Without it, every test runs, and the scenario playbooks (`scenario-*.yml`) run after the area tests. `TARGET=scenario-<name>` runs one scenario alone |
 | `KEEP_GOING=1` | the remaining playbooks still run after one fails, and the run ends with an error |
 | `OPNSENSE_SKIP_MISSING_PLUGINS=1` | a test whose catalog entry names a `plugin` ends with a skip message instead of failing when the endpoint is not found. For targets without that plugin. The test VM has every plugin installed, so leave it unset there |
+
+## Which tests to run
+
+While you work, `make integration-changed` is enough. It runs the tests for the catalog entries and test playbooks that differ from `main`. If module code, a shared step or the tested OPNsense release changed, it runs every test.
+
+Run `make integration-full` before a release, for a new OPNsense release, and before you open a pull request that adds catalog entries.
 
 ## Writing a test
 
 The steps that every item test has in common live in `tests/integration/tasks/`: `item-add.yml`, `item-update.yml`, `item-delete.yml`, `item-examples.yml` and `item-cleanup.yml`. The header of each file names the variables it reads. A test defines `opnsense_test_area`, `opnsense_test_one`, `opnsense_test_two` and `opnsense_test_change`, includes the files that fit, and adds the cases only its item type has. `test-cron-job-item.yml` is a good example to copy.
 
+The settings tests share `settings-read.yml`, `settings-change.yml`, `settings-examples.yml` and `settings-restore.yml`. A settings test defines `opnsense_test_area`, `opnsense_test_fields` (the fields to read and restore) and `opnsense_test_change` (values that differ from the original ones). Put `settings-restore.yml` in `always`, so that a failing test restores the original values too. `test-unbound-general-settings.yml` is a good example to copy.
+
 A new check counts only after it failed once against a real fault. How you prove that depends on where the check lives.
 
-For the shared steps, run `make fault`. It copies the tests, breaks one shared step at a time, and expects the matching assert to fail. It fails when no assert notices the fault, or when something else fails. It runs `test-cron-job-item` by default (`TARGET=<test>` picks another item test) and resets the test VM at the end. A new shared step or assert needs its own fault in `tools/fault-tests.sh`.
+For the shared steps, run `make fault`. It copies the tests, breaks one shared step at a time and expects the matching assert to fail. The run fails if no assert notices the fault, if something else fails, or if a broken settings test does not restore the original values. It runs `test-cron-job-item` and `test-unbound-general-settings` by default (`TARGET=<test>` picks other tests) and resets the test VM at the end. A new shared step or assert needs its own fault in `tools/fault-tests.sh`.
 
 For a check that only one test has:
 
@@ -85,8 +94,11 @@ This is what `make integration-local` sets up for you.
 | `PROXMOX_HOST` | `integration.local.mk` |
 | Tunnel | `socat` on `127.0.0.1:18443` (`TUNNEL_PORT`) forwards through `ssh -o BatchMode=yes root@$PROXMOX_HOST nc 10.250.1.1 443`. The connections share one SSH master (`ControlMaster=auto`, socket `~/.ssh/routerops-%C`), which closes when the run ends. The tunnel's error output goes to `build/tunnel.log`, so the run also works without a terminal |
 | API key and secret | the key agent (`tools/key-agent.py`), which keeps them in memory for 12 hours. `make integration-unlock` reads the Bitwarden login item `routerops-opnsense-test` (username = key, password = secret) and locks the vault again |
+| Admin key and secret | a second key agent, loaded by the same `make integration-unlock` from the Bitwarden login item `routerops-opnsense-test-admin`. The tests see them as `OPNSENSE_ADMIN_API_KEY` and `OPNSENSE_ADMIN_API_SECRET`. Without that item, only the normal key is loaded |
 
-The API key and secret are never printed or written to a file. While the key agent runs, every program of the same user can read the key from its socket `~/.cache/routerops-opnsense/key.sock`. Load only the key of the test VM, never one of a production router.
+Only tests of controllers that need full admin rights use the admin key. `make integration-local TARGET=check-admin-key` checks that it is loaded and accepted.
+
+The API key and secret are never printed or written to a file. While the key agent runs, every program of the same user can read the key from its socket in `~/.cache/routerops-opnsense/`. Load only the key of the test VM, never one of a production router.
 
 ## Running without the key agent
 

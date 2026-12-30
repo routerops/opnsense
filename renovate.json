@@ -23,6 +23,13 @@
       "matchDepNames": ["python"],
       "matchUpdateTypes": ["major", "minor"],
       "enabled": false
+    },
+    {
+      "description": "Patch updates of the development tools merge when CI is green. GitHub Actions stay manual.",
+      "matchManagers": ["pip_requirements", "mise", "pre-commit"],
+      "matchUpdateTypes": ["patch"],
+      "automerge": true,
+      "automergeStrategy": "rebase"
     }
   ]
 }
