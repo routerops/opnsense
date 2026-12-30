@@ -1,0 +1,196 @@
+# SPDX-FileCopyrightText: routerops.opnsense contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+---
+- name: Test a filter rule that uses a category
+  hosts: localhost
+  gather_facts: false
+  vars_files:
+    - ../../build/areas.yml
+  module_defaults:
+    group/routerops.opnsense.opnsense:
+      path: "{{ opnsense_test_category_area['path'] }}"
+      key: "{{ opnsense_test_category_area['key'] }}"
+      lookup: "{{ opnsense_test_category_area['lookup'] }}"
+      always_send: "{{ opnsense_test_category_area['always_send'] }}"
+  vars:
+    opnsense_test_category_area: "{{ opnsense_areas['firewall_category'] }}"
+    opnsense_test_rule_area: "{{ opnsense_areas['firewall_filter_rule'] }}"
+    opnsense_test_category:
+      name: rt_scenario
+      color: "0088cc"
+    opnsense_test_category_recolored:
+      name: rt_scenario
+      color: "cc8800"
+    opnsense_test_category_renamed:
+      name: rt_scenario_new
+      color: "cc8800"
+    opnsense_test_rule_description: routerops test scenario
+    opnsense_test_rule:
+      interface: lan
+      protocol: TCP
+      destination_net: 10.250.120.10
+      destination_port: "443"
+      categories: ["{{ opnsense_test_category_add['outcomes'][0]['uuid'] }}"]
+      description: "{{ opnsense_test_rule_description }}"
+  tasks:
+    - name: Run the category and filter rule scenario
+      block:
+        - name: Add the category
+          routerops.opnsense.item:
+            items:
+              - fields: "{{ opnsense_test_category }}"
+          register: opnsense_test_category_add
+
+        - name: Add the filter rule that uses the category
+          routerops.opnsense.item:
+            path: "{{ opnsense_test_rule_area['path'] }}"
+            key: "{{ opnsense_test_rule_area['key'] }}"
+            lookup: "{{ opnsense_test_rule_area['lookup'] }}"
+            always_send: []
+            actions: "{{ opnsense_test_rule_area['actions'] }}"
+            apply: "{{ opnsense_test_rule_area['apply'] }}"
+            items:
+              - fields: "{{ opnsense_test_rule }}"
+          register: opnsense_test_rule_add
+
+        - name: Add the category again
+          routerops.opnsense.item:
+            items:
+              - fields: "{{ opnsense_test_category }}"
+          register: opnsense_test_category_again
+
+        - name: Add the filter rule again
+          routerops.opnsense.item:
+            path: "{{ opnsense_test_rule_area['path'] }}"
+            key: "{{ opnsense_test_rule_area['key'] }}"
+            lookup: "{{ opnsense_test_rule_area['lookup'] }}"
+            always_send: []
+            actions: "{{ opnsense_test_rule_area['actions'] }}"
+            apply: "{{ opnsense_test_rule_area['apply'] }}"
+            items:
+              - fields: "{{ opnsense_test_rule }}"
+          register: opnsense_test_rule_again
+
+        - name: Change the color of the category
+          routerops.opnsense.item:
+            items:
+              - fields: "{{ opnsense_test_category_recolored }}"
+          register: opnsense_test_recolor
+
+        - name: Read the filter rule after the color change
+          routerops.opnsense.item:
+            path: "{{ opnsense_test_rule_area['path'] }}"
+            key: "{{ opnsense_test_rule_area['key'] }}"
+            lookup: "{{ opnsense_test_rule_area['lookup'] }}"
+            always_send: []
+            actions: "{{ opnsense_test_rule_area['actions'] }}"
+            apply: "{{ opnsense_test_rule_area['apply'] }}"
+            return_fields: [categories]
+            items:
+              - fields: "{{ opnsense_test_rule }}"
+                state: query
+          register: opnsense_test_rule_recolored
+
+        - name: Rename the category
+          routerops.opnsense.item:
+            lookup: [color]
+            items:
+              - fields: "{{ opnsense_test_category_renamed }}"
+          register: opnsense_test_rename
+
+        - name: Read the filter rule after the rename
+          routerops.opnsense.item:
+            path: "{{ opnsense_test_rule_area['path'] }}"
+            key: "{{ opnsense_test_rule_area['key'] }}"
+            lookup: "{{ opnsense_test_rule_area['lookup'] }}"
+            always_send: []
+            actions: "{{ opnsense_test_rule_area['actions'] }}"
+            apply: "{{ opnsense_test_rule_area['apply'] }}"
+            return_fields: [categories]
+            items:
+              - fields: "{{ opnsense_test_rule }}"
+                state: query
+          register: opnsense_test_rule_renamed
+
+        - name: Remove the category while the filter rule uses it
+          routerops.opnsense.item:
+            items:
+              - fields: "{{ opnsense_test_category_renamed }}"
+                state: absent
+          register: opnsense_test_in_use
+          ignore_errors: true
+
+        - name: Assert the results
+          ansible.builtin.assert:
+            that:
+              - opnsense_test_category_add['changed']
+              - opnsense_test_rule_add['changed']
+              - not opnsense_test_category_again['changed']
+              - not opnsense_test_rule_again['changed']
+              - opnsense_test_recolor['outcomes'][0]['action'] == 'updated'
+              - opnsense_test_rule_recolored['outcomes'][0]['fields']['categories'] == opnsense_test_category_add['outcomes'][0]['uuid']
+              - opnsense_test_rename['outcomes'][0]['action'] == 'updated'
+              - opnsense_test_rule_renamed['outcomes'][0]['fields']['categories'] == opnsense_test_category_add['outcomes'][0]['uuid']
+              - opnsense_test_in_use['failed']
+              - not opnsense_test_in_use['changed']
+              - "'routerops test scenario' in opnsense_test_in_use['msg']"
+      always:
+        - name: Remove the filter rule
+          routerops.opnsense.item:
+            path: "{{ opnsense_test_rule_area['path'] }}"
+            key: "{{ opnsense_test_rule_area['key'] }}"
+            lookup: "{{ opnsense_test_rule_area['lookup'] }}"
+            always_send: []
+            actions: "{{ opnsense_test_rule_area['actions'] }}"
+            apply: "{{ opnsense_test_rule_area['apply'] }}"
+            items:
+              - fields:
+                  description: "{{ opnsense_test_rule_description }}"
+                state: absent
+
+        - name: Remove the category
+          routerops.opnsense.item:
+            items:
+              - fields: "{{ opnsense_test_category }}"
+                state: absent
+
+        - name: Remove the renamed category
+          routerops.opnsense.item:
+            items:
+              - fields: "{{ opnsense_test_category_renamed }}"
+                state: absent
+
+        - name: Look up the filter rule after the cleanup
+          routerops.opnsense.item:
+            path: "{{ opnsense_test_rule_area['path'] }}"
+            key: "{{ opnsense_test_rule_area['key'] }}"
+            lookup: "{{ opnsense_test_rule_area['lookup'] }}"
+            always_send: []
+            actions: "{{ opnsense_test_rule_area['actions'] }}"
+            apply: "{{ opnsense_test_rule_area['apply'] }}"
+            items:
+              - fields:
+                  description: "{{ opnsense_test_rule_description }}"
+                state: query
+          register: opnsense_test_rule_left
+
+        - name: Look up the category after the cleanup
+          routerops.opnsense.item:
+            items:
+              - fields: "{{ opnsense_test_category }}"
+                state: query
+          register: opnsense_test_category_left
+
+        - name: Look up the renamed category after the cleanup
+          routerops.opnsense.item:
+            items:
+              - fields: "{{ opnsense_test_category_renamed }}"
+                state: query
+          register: opnsense_test_renamed_left
+
+        - name: Assert that the cleanup removed the rule and the category
+          ansible.builtin.assert:
+            that:
+              - opnsense_test_rule_left['outcomes'][0]['uuid'] is none
+              - opnsense_test_category_left['outcomes'][0]['uuid'] is none
+              - opnsense_test_renamed_left['outcomes'][0]['uuid'] is none
