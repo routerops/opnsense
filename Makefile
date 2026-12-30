@@ -9,7 +9,7 @@ COLL := build/ansible_collections/routerops/opnsense
 COLL_OLDEST := build/oldest/ansible_collections/routerops/opnsense
 BIN ?= $(CURDIR)/$(VENV)/bin
 
-.PHONY: venv collection-tree collection-tree-oldest lint sanity units sanity-oldest units-oldest secrets changelog-lint licences fields fields-test api-inventory inventory-test key-agent-test tool-tests opnsense-release docs docs-generate docs-check check integration
+.PHONY: venv collection-tree collection-tree-oldest lint sanity units sanity-oldest units-oldest secrets changelog-lint licences fields fields-test api-inventory inventory-test key-agent-test tool-tests opnsense-release docs docs-generate docs-check check integration fault fault-run
 
 venv:
 	python3.12 -m venv $(VENV)
@@ -155,7 +155,7 @@ integration-local:
 	[ -n "$$up" ] || { echo "the test VM does not answer through the tunnel; see $(TUNNEL_LOG)" >&2; exit 1; }; \
 	OPNSENSE_INTEGRATION=1 OPNSENSE_URL=https://127.0.0.1:$(TUNNEL_PORT) OPNSENSE_VALIDATE_CERTS=false \
 	OPNSENSE_API_KEY="$$key" OPNSENSE_API_SECRET="$$secret" \
-	$(MAKE) --no-print-directory integration TARGET="$(TARGET)"
+	$(MAKE) --no-print-directory $(or $(RUN),integration) TARGET="$(TARGET)"
 
 integration-reset:
 	@test -n "$(PROXMOX_HOST)" || { echo "set PROXMOX_HOST, for example in integration.local.mk" >&2; exit 1; }
@@ -164,6 +164,13 @@ integration-reset:
 integration-full:
 	@$(MAKE) --no-print-directory integration-reset
 	@$(MAKE) --no-print-directory integration-local TARGET="$(TARGET)"
+
+fault:
+	@$(MAKE) --no-print-directory integration-local RUN=fault-run TARGET="$(or $(TARGET),test-cron-job-item)"; rc=$$?; \
+	$(MAKE) --no-print-directory integration-reset; exit $$rc
+
+fault-run: collection-tree
+	@bash tools/fault-tests.sh $(BIN)/ansible-playbook tests/integration/$(TARGET).yml
 
 integration-gui:
 	@test -n "$(PROXMOX_HOST)" || { echo "set PROXMOX_HOST, for example in integration.local.mk" >&2; exit 1; }
