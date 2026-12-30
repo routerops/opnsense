@@ -1,16 +1,44 @@
 # routerops.opnsense
 
-Ansible collection with two generic modules for the OPNsense MVC API: `routerops.opnsense.settings` for settings singletons and `routerops.opnsense.item` for items. You pass the API path and the fields, so when a new OPNsense release changes a field, you update your playbook and don't need a new collection release.
+Ansible collection for the OPNsense MVC API with two generic modules: `routerops.opnsense.item` for items (a cron job, a firewall alias) and `routerops.opnsense.settings` for settings singletons (the Unbound general page). You pass the API path and the fields, so when a new OPNsense release changes a field, you update your playbook and don't need a new collection release.
 
-Status: in development, not released yet.
+Status: in development, not released yet. Until there is a release, install from Git:
 
-## Requirements and versions
+```sh
+ansible-galaxy collection install git+https://github.com/routerops/opnsense.git
+```
 
-The collection needs ansible-core 2.20 or later. CI tests 2.20 and 2.21. Releases follow SemVer: a patch release only fixes bugs, a minor release may add features and deprecations, and only a major release breaks compatibility. Until 1.0 a breaking change bumps the minor version.
+## Example
 
-## Areas
+```yaml
+- name: Run a job every night
+  routerops.opnsense.item:
+    url: https://fw.example
+    api_key: "{{ opnsense_api_key }}"
+    api_secret: "{{ opnsense_api_secret }}"
+    path: "cron/settings"
+    key: "job"
+    lookup: ["description"]
+    actions:
+      add: "addJob"
+      del: "delJob"
+      get: "getJob"
+      search: "searchJobs"
+      set: "setJob"
+    apply: "cron/service/reconfigure"
+    items:
+      - fields:
+          description: "routerops example"
+          command: "firmware changelog cron"
+          minutes: "30"
+          hours: "3"
+```
 
-Each area page lists the path, key, actions, lookup and apply path a call needs, the fields the OPNsense model accepts, and example tasks that run in the integration tests.
+Pass the connection as the options `url`, `api_key` and `api_secret`, or set the environment variables `OPNSENSE_URL`, `OPNSENSE_API_KEY` and `OPNSENSE_API_SECRET`. Both modules support check mode and diff, and report changed only when they wrote something.
+
+## Find the values for your area
+
+Open your area below and copy from its page. It lists the path, key, actions, lookup and apply path a call needs, the fields the OPNsense model accepts, and example tasks that run in the integration tests.
 
 <!-- BEGIN areas: generated from meta/areas.yml by make docs -->
 | Area | Item types |
@@ -36,7 +64,15 @@ Each area page lists the path, key, actions, lookup and apply path a call needs,
 All item types with plugin, version and stage: [docs/areas/README.md](docs/areas/README.md). The integration tests run against OPNsense 26.7.11.
 <!-- END areas: generated from meta/areas.yml by make docs -->
 
-[docs/core.md](docs/core.md) lists every API controller of OPNsense core, and [docs/plugins.md](docs/plugins.md) those of the plugins, whether or not the area catalog covers them.
+For an API that the area catalog doesn't cover, [docs/core.md](docs/core.md) lists every API controller of OPNsense core and [docs/plugins.md](docs/plugins.md) those of the plugins.
+
+## Requirements and versions
+
+The collection needs ansible-core 2.20 or later, and CI tests 2.20 and 2.21. Releases follow SemVer: a patch release only fixes bugs, a minor release may add features and deprecations, and only a major release breaks compatibility. Until 1.0 a breaking change bumps the minor version.
+
+## Contributing
+
+Read [AGENTS.md](AGENTS.md) for the rules and [docs/testing.md](docs/testing.md) for the tests.
 
 ## Licence
 
