@@ -45,6 +45,18 @@ for round in 1 2 3 4 5; do
 done
 agent stop
 if agent stop 2> /dev/null; then fail "stop succeeded without an agent"; fi
+printf 'old\n' | python3 tools/key-agent.py serve "$socket" &
+slow=$!
+for _ in $(seq 50); do
+    [ "$(agent get 2> /dev/null)" != old ] || break
+    sleep 0.1
+done
+kill -STOP "$slow"
+start 60
+kill -CONT "$slow"
+wait "$slow"
+[ "$(agent get)" = "$(printf 'one\ntwo')" ] || fail "an agent that answers stop late removed the socket of its successor"
+agent stop
 start 3
 rm "$socket"
 start 60
