@@ -219,7 +219,7 @@ Syslog
 - `syslog/settings` general: local log retention, preserve days, max size.
 
 Unbound
-- `unbound/settings` advanced. Also DNS-over-TLS forwarding `dots`, if "forward" in the spec means only plain forwarding (check against plan 4c).
+- `unbound/settings` advanced. Also DNS over TLS forwarding: the query forward entry of the area catalog covers plain forwarding only.
 
 Auth
 - `auth/user` API keys: partly, only search, add and del (no set).

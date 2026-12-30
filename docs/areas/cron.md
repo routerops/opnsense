@@ -22,7 +22,7 @@
 | Plugin | - |
 | Stage | v0 |
 
-`command` is a configd action; `cron/settings/getJob` lists the ones allowed. A job whose `command` a firmware update removes fails every later write with a validation error on `job.command`. Jobs other parts of OPNsense register (an `origin` other than `cron`) keep their `command` and `parameters` and cannot be deleted; never use `purge`. Descriptions identify a job; keep them unique. The apply answers `ok` even when cron fails to restart.
+`command` is a configd action. `cron/settings/getJob` lists the ones allowed. If a firmware update removes a job's `command`, every later write to that job fails with a validation error on `job.command`. Jobs other parts of OPNsense register (an `origin` other than `cron`) keep their `command` and `parameters` and cannot be deleted. Never use `purge`. The module finds a job by its description, so keep descriptions unique. The apply answers `ok` even when cron fails to restart.
 
 ### Fields
 

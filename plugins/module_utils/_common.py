@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: routerops.opnsense contributors
 # SPDX-License-Identifier: BSD-2-Clause
-# Internal to routerops.opnsense, not a public API; it may change in any release.
+# Internal to routerops.opnsense, not a public API. It may change in any release.
 # Connection options, client construction and dotted-key helpers shared by the modules.
 
 from __future__ import annotations
@@ -30,7 +30,7 @@ def client_from_params(params):
 
 
 def get_path(data, key):
-    """Follow a dotted key through nested dicts; raise KeyError naming the key when a step is missing."""
+    """Follow a dotted key through nested dicts and raise KeyError naming the key when a step is missing."""
     for part in key.split("."):
         if not isinstance(data, dict) or part not in data:
             raise KeyError(key)
@@ -39,7 +39,7 @@ def get_path(data, key):
 
 
 def nest(key, value):
-    """Wrap a value in nested dicts along a dotted key; the inverse of get_path."""
+    """Wrap a value in nested dicts along a dotted key, the inverse of get_path."""
     for part in reversed(key.split(".")):
         value = {part: value}
     return value

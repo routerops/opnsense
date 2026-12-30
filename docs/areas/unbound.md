@@ -22,7 +22,7 @@
 | Plugin | - |
 | Stage | v0 |
 
-Names are not unique; keep them unique, the lookup takes the name. Every apply restarts Unbound.
+OPNsense allows duplicate names, but the module finds an ACL by its name, so keep names unique. Every apply restarts Unbound.
 
 ### Fields
 
@@ -103,7 +103,7 @@ Read from `acls.acl` in [`Unbound.xml`](https://github.com/opnsense/core/blob/26
 | Plugin | - |
 | Stage | v0 |
 
-Forward and DNS over TLS items share one list; the action name sets `type` and overwrites a sent one, so never send it, or every run shows a change. An empty `domain` forwards every query. Every apply restarts Unbound.
+Forward and DNS over TLS items share one list. The action name sets `type` and overwrites a sent one, so never send it, or every run shows a change. An empty `domain` forwards every query. Every apply restarts Unbound.
 
 ### Fields
 
@@ -187,7 +187,7 @@ Read from `dots.dot` in [`Unbound.xml`](https://github.com/opnsense/core/blob/26
 | Plugin | - |
 | Stage | v0 |
 
-Every apply restarts Unbound, so DNS stops answering for a moment. A save that changes `enabled` or `port` fails while another service uses the port.
+Every apply restarts Unbound, so DNS stops answering for a moment. Saving a change to `enabled` or `port` fails while another service uses the port.
 
 ### Fields
 
@@ -251,7 +251,7 @@ Read from `general` in [`Unbound.xml`](https://github.com/opnsense/core/blob/26.
 | Plugin | - |
 | Stage | v0 |
 
-`host` is the uuid of a host override; register it from the host override's outcome. The lookup includes `domain`, because an alias may set only a domain. Send `domain: ""` to take the host's domain; the lookup needs the field. In the examples, replace `HOST_OVERRIDE_UUID` with the `uuid` the example in the Host override section returns.
+`host` is the uuid of a host override. Register it from the host override's outcome. The lookup includes `domain`, because an alias may set only a domain. Send `domain: ""` to take the host's domain. The lookup needs the field. In the examples, replace `HOST_OVERRIDE_UUID` with the `uuid` the example in the Host override section returns.
 
 ### Fields
 
@@ -334,7 +334,7 @@ Read from `aliases.alias` in [`Unbound.xml`](https://github.com/opnsense/core/bl
 | Plugin | - |
 | Stage | v0 |
 
-Do not send `aliases`: OPNsense adds and deletes alias items from it; manage them with the host alias area. The lookup includes `rr`, so an A and an AAAA record for one name are two items. Deleting a host override also deletes its aliases. Every apply restarts Unbound.
+Do not send `aliases`, because OPNsense adds and deletes alias items from it. Manage aliases with the host alias area. The lookup includes `rr`, so an A and an AAAA record for one name are two items. Deleting a host override also deletes its aliases. Every apply restarts Unbound.
 
 ### Fields
 

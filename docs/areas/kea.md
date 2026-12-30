@@ -21,7 +21,7 @@
 | Plugin | - |
 | Stage | v0 |
 
-Kea serves DHCP only with `enabled: true` and at least one entry in `interfaces`. A save rewrites the router, DNS and NTP options of every subnet that collects them automatically and lies on an interface.
+Kea serves DHCP only with `enabled: true` and at least one entry in `interfaces`. Saving rewrites the router, DNS and NTP options of every subnet that collects them automatically and lies on an interface.
 
 ### Fields
 
@@ -76,7 +76,7 @@ Read from `general` in [`KeaDhcpv4.xml`](https://github.com/opnsense/core/blob/2
 | Plugin | - |
 | Stage | v0 |
 
-`subnet` is the uuid of a subnet; register it from the subnet's outcome. Reservations hold MAC addresses and host names, which can be personal data, and `--diff` prints them. OPNsense stores `hw_address` as sent but checks it for duplicates regardless of case, so send it in the same case on every run; a run in another case fails with "Duplicate entry exists." A reservation sets either `hw_address` or `client_id`; send the other one as `""`, because the lookup needs both. In the examples, replace `SUBNET_UUID` with the `uuid` the subnet example returns.
+`subnet` is the uuid of a subnet. Register it from the subnet's outcome. Reservations hold MAC addresses and host names, which can be personal data, and `--diff` prints them. OPNsense stores `hw_address` as sent but checks it for duplicates regardless of case, so send it in the same case on every run. A run in another case fails with "Duplicate entry exists." A reservation sets either `hw_address` or `client_id`. Send the other one as `""`, because the lookup needs both. In the examples, replace `SUBNET_UUID` with the `uuid` the subnet example returns.
 
 ### Fields
 

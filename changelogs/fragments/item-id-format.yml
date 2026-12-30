@@ -1,3 +1,3 @@
 ---
 minor_changes:
-  - item - new option ``id_format``; with ``name`` it handles areas whose items are keyed by name instead of a UUID, such as interface assignment.
+  - item - new option ``id_format``. With ``name`` it handles areas whose items are keyed by name instead of a UUID, such as interface assignment.
