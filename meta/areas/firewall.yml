@@ -186,6 +186,44 @@ opnsense_areas:
               description: routerops example block
             state: absent
 
+  firewall_group:
+    area: firewall
+    title: Interface group
+    module: item
+    path: firewall/group
+    key: group
+    lookup: [ifname]
+    always_send: [ifname]
+    apply: firewall/group/reconfigure
+    model:
+      file: Firewall/Group.xml
+      node: ifgroupentry
+    privileges:
+      - name: page-interfaces-groups-edit
+        title: "Firewall: Groups"
+        pattern: api/firewall/group/*
+        acl: Core
+    note: >-
+      Every update sends `ifname`, because OPNsense renames the group in all rules when the name in the request differs,
+      even if the request has none.
+      `ifname` takes up to 15 letters, digits and underscores and must not start or end with a digit.
+      `members` takes interface keys such as `lan` and needs at least one.
+      The built-in groups `enc0`, `openvpn` and `wireguard` use their name as `uuid` and are not items of this area.
+      `present` and `absent` do not find them, but `state: query` does.
+    examples:
+      - name: Add an interface group
+        items:
+          - fields:
+              ifname: rtexample
+              members: [lan]
+              sequence: 10
+              descr: routerops example
+      - name: Remove an interface group
+        items:
+          - fields:
+              ifname: rtexample
+            state: absent
+
   firewall_one_to_one_nat:
     area: firewall
     title: Firewall one-to-one NAT

@@ -43,7 +43,6 @@ opnsense_uncovered:
   dnsmasq/settings addTag: planned for 1.0.0
   dyndns/accounts: planned for 1.0.0
   dyndns/settings: planned for 1.0.0
-  firewall/group: planned for 1.0.0
   firewall/npt: planned for 1.0.0
   haproxy/export: exports the configuration, writes nothing
   haproxy/maintenance: planned for 1.0.0
