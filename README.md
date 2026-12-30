@@ -10,35 +10,45 @@ ansible-galaxy collection install git+https://github.com/routerops/opnsense.git
 
 ## Example
 
+This playbook adds a cron job. On the second run it changes nothing.
+
 ```yaml
-- name: Run a job every night
-  routerops.opnsense.item:
-    url: https://fw.example
-    api_key: "{{ opnsense_api_key }}"
-    api_secret: "{{ opnsense_api_secret }}"
-    path: "cron/settings"
-    key: "job"
-    lookup: ["description"]
-    actions:
-      add: "addJob"
-      del: "delJob"
-      get: "getJob"
-      search: "searchJobs"
-      set: "setJob"
-    apply: "cron/service/reconfigure"
-    items:
-      - fields:
-          description: "routerops example"
-          command: "firmware changelog cron"
-          minutes: "30"
-          hours: "3"
+- name: Manage the firewall
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Run a job every night
+      routerops.opnsense.item:
+        url: https://fw.example
+        api_key: "{{ opnsense_api_key }}"
+        api_secret: "{{ opnsense_api_secret }}"
+        path: cron/settings
+        key: job
+        lookup: [description]
+        actions:
+          search: searchJobs
+          get: getJob
+          add: addJob
+          set: setJob
+          del: delJob
+        apply: cron/service/reconfigure
+        items:
+          - fields:
+              description: Nightly update check
+              command: firmware changelog cron
+              minutes: "30"
+              hours: "3"
 ```
 
-Pass the connection as the options `url`, `api_key` and `api_secret`, or set the environment variables `OPNSENSE_URL`, `OPNSENSE_API_KEY` and `OPNSENSE_API_SECRET`. Both modules support check mode and diff, and report changed only when they wrote something.
+## Using the collection
+
+- [Usage](docs/usage.md): create an API key, connect, choose the module, fix common errors
+- [Areas](#find-the-values-for-your-area): what to copy for each part of OPNsense
+- [core.md](docs/core.md) and [plugins.md](docs/plugins.md): every OPNsense API, including those without an area page
 
 ## Find the values for your area
 
-Open your area below and copy from its page. It lists the path, key, actions, lookup and apply path a call needs, the fields the OPNsense model accepts, and example tasks that run in the integration tests.
+Open the area page for your area below. It has the options to copy, the privileges the API user needs, the fields, and examples that run in the integration tests.
 
 <!-- BEGIN areas: generated from meta/areas/ by make docs -->
 | Area | Item types |
@@ -64,15 +74,16 @@ Open your area below and copy from its page. It lists the path, key, actions, lo
 All item types with plugin and minimum OPNsense version: [docs/areas/README.md](docs/areas/README.md). The integration tests run against OPNsense 26.7.11.
 <!-- END areas: generated from meta/areas/ by make docs -->
 
-For an API that the area catalog doesn't cover, [docs/core.md](docs/core.md) lists every API controller of OPNsense core and [docs/plugins.md](docs/plugins.md) those of the plugins.
-
 ## Requirements and versions
 
 The collection needs ansible-core 2.20 or later, and CI tests 2.20, 2.21 and 2.22. Releases follow SemVer: a patch release only fixes bugs, a minor release may add features and deprecations, and only a major release breaks compatibility.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Report a vulnerability as described in [SECURITY.md](SECURITY.md).
+- [CONTRIBUTING.md](CONTRIBUTING.md): set up, add an entry to the area catalog, open a pull request
+- [docs/testing.md](docs/testing.md): run and write tests
+- [AGENTS.md](AGENTS.md): the rules for code and docs
+- [SECURITY.md](SECURITY.md): report a vulnerability
 
 ## Licence
 

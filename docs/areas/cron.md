@@ -3,86 +3,71 @@
 
 ## Cron job
 
-| Setting | Value |
-|---|---|
-| Module | `routerops.opnsense.item` |
-| Path | `cron/settings` |
-| Key | `job` |
-| Actions | `add: addJob`, `del: delJob`, `get: getJob`, `search: searchJobs`, `set: setJob` |
-| Lookup | `description` |
-| Item ids | `uuid` |
-| Apply | `cron/service/reconfigure` |
-| Write-only fields | - |
-| Ordered fields | - |
-| Always sent | - |
-| Secret fields | - |
-| Separators | - |
-| Privileges | `page-system-cron` ("System: Settings: Cron", `api/cron/*`) |
-| Minimum OPNsense | - |
-| Plugin | - |
-
-`command` is a configd action. `cron/settings/getJob` lists the ones allowed. If a firmware update removes a job's `command`, every later write to that job fails with a validation error on `job.command`. Jobs other parts of OPNsense register (an `origin` other than `cron`) keep their `command` and `parameters` and cannot be deleted. Never use `purge`. The module finds a job by its description, so keep descriptions unique. The apply answers `ok` even when cron fails to restart.
-
-### Fields
-
-Read from `jobs.job` in [`Cron.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Cron/Cron.xml) of `opnsense/core`.
-
-| Field | Type | Required | Default | Values |
-|---|---|---|---|---|
-| `origin` | TextField | yes | `cron` |  |
-| `enabled` | BooleanField | yes | `1` |  |
-| `minutes` | TextField | yes | `0` |  |
-| `hours` | TextField | yes | `0` |  |
-| `days` | TextField | yes | `*` |  |
-| `months` | TextField | yes | `*` |  |
-| `weekdays` | TextField | yes | `*` |  |
-| `who` | TextField | yes | `root` |  |
-| `command` | ConfigdActionsField | yes |  |  |
-| `parameters` | TextField |  |  |  |
-| `description` | DescriptionField | yes |  |  |
-
-### Examples
+Module: `routerops.opnsense.item`. The API user needs the privilege "System: Settings: Cron" (`page-system-cron`). [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: Run a job every night
-  routerops.opnsense.item:
-    url: https://fw.example
-    api_key: "{{ opnsense_api_key }}"
-    api_secret: "{{ opnsense_api_secret }}"
-    path: "cron/settings"
-    key: "job"
-    lookup: ["description"]
-    actions:
-      add: "addJob"
-      del: "delJob"
-      get: "getJob"
-      search: "searchJobs"
-      set: "setJob"
-    apply: "cron/service/reconfigure"
-    items:
-      - fields:
-          description: "routerops example"
-          command: "firmware changelog cron"
-          minutes: "30"
-          hours: "3"
+- name: Cron job
+  module_defaults:
+    routerops.opnsense.item:
+      path: "cron/settings"
+      key: "job"
+      lookup: ["description"]
+      actions:
+        add: "addJob"
+        del: "delJob"
+        get: "getJob"
+        search: "searchJobs"
+        set: "setJob"
+      apply: "cron/service/reconfigure"
+  block:
+    - name: Run a job every night
+      routerops.opnsense.item:
+        items:
+          - fields:
+              description: "routerops example"
+              command: "firmware changelog cron"
+              minutes: "30"
+              hours: "3"
+```
 
+More tasks for the same `block`:
+
+```yaml
 - name: Remove a job
   routerops.opnsense.item:
-    url: https://fw.example
-    api_key: "{{ opnsense_api_key }}"
-    api_secret: "{{ opnsense_api_secret }}"
-    path: "cron/settings"
-    key: "job"
-    lookup: ["description"]
-    actions:
-      add: "addJob"
-      del: "delJob"
-      get: "getJob"
-      search: "searchJobs"
-      set: "setJob"
-    apply: "cron/service/reconfigure"
     items:
       - fields:
           description: "routerops example"
         state: "absent"
 ```
+
+Copy the options under `module_defaults` as they are. Put your own values under `items`. One task can hold several items.
+
+| Option | What it does here |
+|---|---|
+| `path`, `key` | the API controller, and the name under which its answers hold the data |
+| `lookup` | how the module finds an existing item: by `description`. The value must be unique. If you change it, the module adds a second item and does not rename the first |
+| `actions` | the API action names of this area. They differ from the module defaults, so copy all of them |
+| `apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+
+### Good to know
+
+`command` is a configd action. `cron/settings/getJob` lists the ones allowed. If a firmware update removes a job's `command`, every later write to that job fails with a validation error on `job.command`. Jobs other parts of OPNsense register (an `origin` other than `cron`) keep their `command` and `parameters` and cannot be deleted. Never use `purge`. The apply answers `ok` even when cron fails to restart.
+
+### Fields
+
+For a new item, set the fields marked "yes". OPNsense fills in the default for all other fields. The list comes from `jobs.job` in [`Cron.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Cron/Cron.xml).
+
+| Field | You must set | Default | Values | Type |
+|---|---|---|---|---|
+| `origin` | | `cron` |  | TextField |
+| `enabled` | | `1` |  | BooleanField |
+| `minutes` | | `0` |  | TextField |
+| `hours` | | `0` |  | TextField |
+| `days` | | `*` |  | TextField |
+| `months` | | `*` |  | TextField |
+| `weekdays` | | `*` |  | TextField |
+| `who` | | `root` |  | TextField |
+| `command` | yes |  |  | ConfigdActionsField |
+| `parameters` | |  |  | TextField |
+| `description` | yes |  |  | DescriptionField |

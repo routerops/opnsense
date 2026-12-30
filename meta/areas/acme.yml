@@ -31,7 +31,6 @@ opnsense_areas:
       Adding an account does not register it with the CA. `acmeclient/accounts/register/<uuid>` does that.
       Never send `key`, `statusCode` or `statusLastUpdate`.
       The API returns the account private key `key` and the EAB values.
-      The module finds an account by its name, so keep names unique.
     examples:
       - name: Add a Let's Encrypt staging account
         items:
@@ -72,7 +71,6 @@ opnsense_areas:
     note: >-
       OPNsense calls this a challenge type.
       The API returns DNS provider credentials as plain fields. List the ones your provider uses in `secret_fields`, as the example does for Cloudflare.
-      The module finds a validation by its name, so keep names unique.
     examples:
       - name: Validate through Cloudflare DNS
         items:
@@ -117,7 +115,6 @@ opnsense_areas:
       Never send `certRefId`, `lastUpdate`, `statusCode` or `statusLastUpdate`.
       Deleting a certificate runs `acme.sh --remove` first and takes a few seconds.
       OPNsense deletes an account even while a certificate uses it, and the certificate's `account` is then empty.
-      The module finds a certificate by its name, so keep names unique.
       In the examples, replace `EXAMPLE_ACCOUNT_UUID` and `EXAMPLE_VALIDATION_UUID` with the `uuid` values that the account and validation examples return.
     examples:
       - name: Add a certificate

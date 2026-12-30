@@ -173,7 +173,6 @@ opnsense_areas:
         pattern: api/unbound/*
         acl: Unbound
     note: >-
-      OPNsense allows duplicate names, but the module finds an ACL by its name, so keep names unique.
       Every apply restarts Unbound.
     examples:
       - name: Allow a network

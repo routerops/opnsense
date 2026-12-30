@@ -28,7 +28,6 @@ opnsense_areas:
       Always send `transport`, because the model default `udp` is not a valid option.
       TLS transports need `certificate`, the refid of a Trust certificate.
       An IP address in `hostname` must match the transport's address family.
-      The module finds a destination by its description, so keep descriptions unique.
     examples:
       - name: Send firewall logs to a collector
         items:

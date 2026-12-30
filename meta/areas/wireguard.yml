@@ -31,7 +31,6 @@ opnsense_areas:
       OPNsense numbers servers itself (`instance`, interface `wgN`).
       WireGuard runs only after `wireguard/general` `enabled` is set. The apply answers `ok` even when the configuration fails.
       The API returns the private key. The diff and the return values mask it.
-      The module finds a server by its name, so keep names unique.
       In the examples, replace `EXAMPLE_SERVER_PRIVKEY` and `EXAMPLE_SERVER_PUBKEY` with a generated key pair.
     examples:
       - name: Add a WireGuard server
@@ -79,7 +78,6 @@ opnsense_areas:
       `keepalive` takes 1 to 65535. Leave it out for none.
       The API returns the pre-shared key and the peer private key OPNsense keeps for its configuration generator.
       The diff and the return values mask both.
-      The module finds a peer by its name, so keep names unique.
       In the examples, replace `EXAMPLE_PEER_PUBKEY` with the peer's public key
       and `SERVER_UUID` with the `uuid` the example in the WireGuard server section returns.
     examples:

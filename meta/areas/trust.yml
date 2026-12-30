@@ -32,7 +32,6 @@ opnsense_areas:
       Read the `refid` that certificates and OpenVPN instances refer to with `return_fields: [refid]`.
       You cannot delete a CA that a certificate or an OpenVPN instance uses. OPNsense answers HTTP 500 "CA in use".
       The API returns the private key. The diff and the return values mask it. Put an imported key (`prv_payload`) in `write_only`.
-      The module finds a CA by its description, so keep descriptions unique.
     examples:
       - name: Create an internal CA
         typical: true
@@ -84,7 +83,6 @@ opnsense_areas:
       The API returns the private key. The diff and the return values mask it. Put an imported key (`prv_payload`) in `write_only`.
       Do not use `private_key_location: local`. OPNsense then returns the new key only once, in the answer to the add,
       and the module does not return it, so the key is lost.
-      The module finds a certificate by its description, so keep descriptions unique.
       In the examples, replace `CA_REFID` with the `refid` the example in the Certificate authority section returns.
     examples:
       - name: Create a server certificate

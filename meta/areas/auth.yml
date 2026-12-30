@@ -66,7 +66,7 @@ opnsense_areas:
         pattern: api/auth/user/*
         acl: Core
     note: >-
-      The API never returns `password`, so the module sets it when it creates the user. Rotate it with `update_write_only: always`.
+      A new user needs a `password`. An API key with this privilege can manage every user and their privileges, so protect it like the key of an administrator.
       Every update sends `name`, because OPNsense syncs the system account only when the name is in the request.
       Never send `uid` or `apikeys`.
       `group_memberships` takes group GIDs.
