@@ -168,6 +168,6 @@ Every full run starts on a freshly reset test VM and runs all `test-*` and `scen
 
 | OPNsense | Date | Result |
 |---|---|---|
-| 26.7.11p3 | 30.12.2026 | all 53 plays passed |
+| 26.7.11p3 | 30.12.2026 | all 61 plays passed |
 | 26.7.9_1 | 12.11.2026 | all 45 plays passed |
 | 26.7.7 | 12.11.2026 | all 45 plays passed |
