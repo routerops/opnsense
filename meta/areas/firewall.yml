@@ -68,6 +68,39 @@ opnsense_areas:
         fields:
           url: https://geoip.example.test/GeoLite2-Country-CSV.zip
 
+  firewall_category:
+    area: firewall
+    title: Firewall category
+    module: item
+    path: firewall/category
+    key: category
+    lookup: [name]
+    always_send: [name]
+    model:
+      file: Firewall/Category.xml
+      node: categories.category
+    privileges:
+      - name: page-firewall-categories
+        title: "Firewall: Categories"
+        pattern: api/firewall/category/*
+        acl: Core
+    note: >-
+      New filter and NAT rules list a category in `categories` by UUID, not by name, so they keep it when it is renamed.
+      Every update sends `name`, because OPNsense copies the name in the request into the legacy rules that use the category,
+      even if the request has none.
+      A category used by a rule cannot be deleted. `color` takes six hex digits without `#`.
+    examples:
+      - name: Add a category
+        items:
+          - fields:
+              name: rt_example
+              color: "0088cc"
+      - name: Remove a category
+        items:
+          - fields:
+              name: rt_example
+            state: absent
+
   firewall_destination_nat:
     area: firewall
     title: Firewall destination NAT

@@ -1,0 +1,59 @@
+# SPDX-FileCopyrightText: routerops.opnsense contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+---
+- name: Test the item module against firewall categories
+  hosts: localhost
+  gather_facts: false
+  vars_files:
+    - ../../build/areas.yml
+  module_defaults:
+    group/routerops.opnsense.opnsense:
+      path: "{{ opnsense_test_area['path'] }}"
+      key: "{{ opnsense_test_area['key'] }}"
+      lookup: "{{ opnsense_test_area['lookup'] }}"
+      actions: "{{ opnsense_test_area['actions'] | default({}) }}"
+      separators: "{{ opnsense_test_area['separators'] | default({}) }}"
+      secret_fields: "{{ opnsense_test_area['secret_fields'] | default([]) }}"
+      ordered_fields: "{{ opnsense_test_area['ordered_fields'] | default([]) }}"
+      always_send: "{{ opnsense_test_area['always_send'] | default([]) }}"
+      apply: "{{ opnsense_test_area['apply'] | default(none) }}"
+  vars:
+    opnsense_test_area: "{{ opnsense_areas['firewall_category'] }}"
+    opnsense_test_one:
+      name: rt_test_one
+      color: "0088cc"
+    opnsense_test_two:
+      name: rt_test_two
+    opnsense_test_change:
+      color: "cc8800"
+  tasks:
+    - name: Run the firewall category tests
+      block:
+        - name: Add the items
+          ansible.builtin.include_tasks: tasks/item-add.yml
+
+        - name: Update the first item
+          ansible.builtin.include_tasks: tasks/item-update.yml
+
+        - name: Delete the items
+          ansible.builtin.include_tasks: tasks/item-delete.yml
+
+        - name: Add a category with an invalid color
+          routerops.opnsense.item:
+            items:
+              - fields: "{{ opnsense_test_one | combine({'color': 'zzzzzz'}) }}"
+          register: opnsense_test_invalid
+          ignore_errors: true
+
+        - name: Assert that OPNsense rejected the color
+          ansible.builtin.assert:
+            that:
+              - opnsense_test_invalid['failed']
+              - not opnsense_test_invalid['changed']
+              - "'category.color' in opnsense_test_invalid['validations']"
+
+        - name: Run the catalog examples
+          ansible.builtin.include_tasks: tasks/item-examples.yml
+      always:
+        - name: Clean up
+          ansible.builtin.include_tasks: tasks/item-cleanup.yml
