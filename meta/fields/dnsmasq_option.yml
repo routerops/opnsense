@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Generated from the OPNsense model XML by make fields; do not edit.
 ---
-source: "opnsense/core:src/opnsense/mvc/app/models/OPNsense/Dnsmasq/Dnsmasq.xml#dhcp_options"
 fields:
   - name: "type"
     type: "OptionField"

@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Generated from the OPNsense model XML by make fields; do not edit.
 ---
-source: "opnsense/plugins:net/mdns-repeater/src/opnsense/mvc/app/models/OPNsense/MDNSRepeater/MDNSRepeater.xml"
 fields:
   - name: "enabled"
     type: "BooleanField"

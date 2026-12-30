@@ -26,7 +26,7 @@ The lookup includes `ip` and `ipset`, so one domain can go to several servers or
 
 ### Fields
 
-Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/Dnsmasq/Dnsmasq.xml#domainoverrides`.
+Read from `domainoverrides` in [`Dnsmasq.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Dnsmasq/Dnsmasq.xml) of `opnsense/core`.
 
 | Field | Type | Required | Default | Values |
 |---|---|---|---|---|
@@ -110,7 +110,7 @@ Unbound holds port 53, and OPNsense runs Dnsmasq on port 53053 by default; a sav
 
 ### Fields
 
-Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/Dnsmasq/Dnsmasq.xml`.
+Read from [`Dnsmasq.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Dnsmasq/Dnsmasq.xml) of `opnsense/core`.
 
 | Field | Type | Required | Default | Values |
 |---|---|---|---|---|
@@ -191,7 +191,7 @@ Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/Dnsmasq/Dnsmasq.xm
 
 ### Fields
 
-Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/Dnsmasq/Dnsmasq.xml#hosts`.
+Read from `hosts` in [`Dnsmasq.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Dnsmasq/Dnsmasq.xml) of `opnsense/core`.
 
 | Field | Type | Required | Default | Values |
 |---|---|---|---|---|
@@ -306,7 +306,7 @@ OPNsense clears the fields that do not fit `type` on a write that sends it, as t
 
 ### Fields
 
-Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/Dnsmasq/Dnsmasq.xml#dhcp_options`.
+Read from `dhcp_options` in [`Dnsmasq.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Dnsmasq/Dnsmasq.xml) of `opnsense/core`.
 
 | Field | Type | Required | Default | Values |
 |---|---|---|---|---|
@@ -394,7 +394,7 @@ A range serves DHCP once Dnsmasq is enabled, which it is by default, and listens
 
 ### Fields
 
-Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/Dnsmasq/Dnsmasq.xml#dhcp_ranges`.
+Read from `dhcp_ranges` in [`Dnsmasq.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Dnsmasq/Dnsmasq.xml) of `opnsense/core`.
 
 | Field | Type | Required | Default | Values |
 |---|---|---|---|---|

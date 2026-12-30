@@ -26,7 +26,7 @@
 
 ### Fields
 
-Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/Wireguard/Client.xml#clients.client`.
+Read from `clients.client` in [`Client.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Wireguard/Client.xml) of `opnsense/core`.
 
 | Field | Type | Required | Default | Values |
 |---|---|---|---|---|
@@ -119,7 +119,7 @@ Create the key pair with `wireguard/server/key_pair` and send `privkey` and `pub
 
 ### Fields
 
-Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/Wireguard/Server.xml#servers.server`.
+Read from `servers.server` in [`Server.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Wireguard/Server.xml) of `opnsense/core`.
 
 | Field | Type | Required | Default | Values |
 |---|---|---|---|---|

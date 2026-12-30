@@ -1,9 +1,10 @@
 {# SPDX-FileCopyrightText: routerops.opnsense contributors #}
 {# SPDX-License-Identifier: GPL-3.0-or-later #}
+{% from 'source-url.j2' import source_url %}
 | Test | Privilege | Source |
 |---|---|---|
 {% for entry in opnsense_docs_entries %}
 {% for p in entry['value']['privileges'] %}
-| `test-{{ entry['key'] | replace('_', '-') }}-{{ entry['value']['module'] }}` | `{{ p['name'] }}` ("{{ p['title'] }}", `{{ p['pattern'] }}`) | `{{ p['acl'] }}` |
+| `test-{{ entry['key'] | replace('_', '-') }}-{{ entry['value']['module'] }}` | `{{ p['name'] }}` ("{{ p['title'] }}", `{{ p['pattern'] }}`) | [`{{ p['acl'] }}/ACL/ACL.xml`]({{ source_url(entry['value']['model'], p['acl'] ~ '/ACL/ACL.xml', opnsense_tested) }}) |
 {% endfor %}
 {% endfor %}

@@ -26,7 +26,7 @@
 
 ### Fields
 
-Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/IPsec/Swanctl.xml#children.child`.
+Read from `children.child` in [`Swanctl.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/IPsec/Swanctl.xml) of `opnsense/core`.
 
 | Field | Type | Required | Default | Values |
 |---|---|---|---|---|
@@ -119,7 +119,7 @@ Deleting a connection also deletes its local and remote authentications and chil
 
 ### Fields
 
-Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/IPsec/Swanctl.xml#Connections.Connection`.
+Read from `Connections.Connection` in [`Swanctl.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/IPsec/Swanctl.xml) of `opnsense/core`.
 
 | Field | Type | Required | Default | Values |
 |---|---|---|---|---|
@@ -218,7 +218,7 @@ Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/IPsec/Swanctl.xml#
 
 ### Fields
 
-Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/IPsec/Swanctl.xml#locals.local`.
+Read from `locals.local` in [`Swanctl.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/IPsec/Swanctl.xml) of `opnsense/core`.
 
 | Field | Type | Required | Default | Values |
 |---|---|---|---|---|
@@ -304,7 +304,7 @@ Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/IPsec/Swanctl.xml#
 
 ### Fields
 
-Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/IPsec/IPsec.xml#preSharedKeys.preSharedKey`.
+Read from `preSharedKeys.preSharedKey` in [`IPsec.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/IPsec/IPsec.xml) of `opnsense/core`.
 
 | Field | Type | Required | Default | Values |
 |---|---|---|---|---|
@@ -376,7 +376,7 @@ Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/IPsec/IPsec.xml#pr
 
 ### Fields
 
-Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/IPsec/Swanctl.xml#remotes.remote`.
+Read from `remotes.remote` in [`Swanctl.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/IPsec/Swanctl.xml) of `opnsense/core`.
 
 | Field | Type | Required | Default | Values |
 |---|---|---|---|---|
@@ -464,7 +464,7 @@ Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/IPsec/Swanctl.xml#
 
 ### Fields
 
-Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/IPsec/Swanctl.xml#VTIs.VTI`.
+Read from `VTIs.VTI` in [`Swanctl.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/IPsec/Swanctl.xml) of `opnsense/core`.
 
 | Field | Type | Required | Default | Values |
 |---|---|---|---|---|

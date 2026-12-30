@@ -23,7 +23,7 @@
 
 ### Fields
 
-Read from `opnsense/plugins:sysutils/node_exporter/src/opnsense/mvc/app/models/OPNsense/NodeExporter/General.xml`.
+Read from [`General.xml`](https://github.com/opnsense/plugins/blob/26.7.11/sysutils/node_exporter/src/opnsense/mvc/app/models/OPNsense/NodeExporter/General.xml) of `opnsense/plugins`.
 
 | Field | Type | Required | Default | Values |
 |---|---|---|---|---|

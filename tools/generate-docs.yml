@@ -93,10 +93,8 @@
         type: dict
         required: true
         options:
-          repo:
+          plugin_dir:
             type: str
-            required: true
-            choices: [core, plugins]
           file:
             type: str
             required: true

@@ -26,7 +26,7 @@ Gateways OPNsense generates for dynamic interfaces, such as `WAN_DHCP`, carry th
 
 ### Fields
 
-Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/Routing/Gateways.xml#gateway_item`.
+Read from `gateway_item` in [`Gateways.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Routing/Gateways.xml) of `opnsense/core`.
 
 | Field | Type | Required | Default | Values |
 |---|---|---|---|---|

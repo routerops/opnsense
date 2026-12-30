@@ -25,7 +25,7 @@ The repeater needs at least two interfaces. With only one, the apply answers tha
 
 ### Fields
 
-Read from `opnsense/plugins:net/mdns-repeater/src/opnsense/mvc/app/models/OPNsense/MDNSRepeater/MDNSRepeater.xml`.
+Read from [`MDNSRepeater.xml`](https://github.com/opnsense/plugins/blob/26.7.11/net/mdns-repeater/src/opnsense/mvc/app/models/OPNsense/MDNSRepeater/MDNSRepeater.xml) of `opnsense/plugins`.
 
 | Field | Type | Required | Default | Values |
 |---|---|---|---|---|

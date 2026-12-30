@@ -25,10 +25,12 @@ fi
 
 for id in $ids; do
     [ -z "$only" ] || [ "$id" = "$only" ] || continue
-    repo=$(yq ".opnsense_areas.$id.model.repo" "$catalog")
+    plugin_dir=$(yq ".opnsense_areas.$id.model.plugin_dir // \"\"" "$catalog")
     file=$(yq ".opnsense_areas.$id.model.file" "$catalog")
     node=$(yq ".opnsense_areas.$id.model.node // \"\"" "$catalog")
-    url="https://raw.githubusercontent.com/opnsense/$repo/$version/$file"
+    base=core/$version
+    [ -z "$plugin_dir" ] || base=plugins/$version/$plugin_dir
+    url="https://raw.githubusercontent.com/opnsense/$base/src/opnsense/mvc/app/models/OPNsense/$file"
     if ! curl -fsSL "$url" -o "$tmp/$id.xml"; then
         echo "fetch-fields: entry '$id': download of $url failed" >&2
         exit 1
@@ -41,8 +43,8 @@ for id in $ids; do
         printf '# SPDX-%s: routerops.opnsense contributors\n' FileCopyrightText
         printf '# SPDX-%s: GPL-3.0-or-later\n' License-Identifier
         printf '# Generated from the OPNsense model XML by make fields; do not edit.\n---\n'
-        S="opnsense/$repo:$file${node:+#$node}" F="$tmp/$id.fields.yml" \
-            yq -n '.source = strenv(S) | .fields = load(strenv(F)) | (.. | select(tag == "!!str")) style = "double"'
+        F="$tmp/$id.fields.yml" \
+            yq -n '.fields = load(strenv(F)) | (.. | select(tag == "!!str")) style = "double"'
     } > "$tmp/$id.out"
     mv "$tmp/$id.out" "meta/fields/$id.yml"
     echo "meta/fields/$id.yml: $version"

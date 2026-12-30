@@ -26,7 +26,7 @@ The fields that create the CA (`action`, `commonname`, the key and lifetime sett
 
 ### Fields
 
-Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/Trust/Ca.xml#ca`.
+Read from `ca` in [`Ca.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Trust/Ca.xml) of `opnsense/core`.
 
 | Field | Type | Required | Default | Values |
 |---|---|---|---|---|
@@ -128,7 +128,7 @@ Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/Trust/Ca.xml#ca`.
 
 ### Fields
 
-Read from `opnsense/core:src/opnsense/mvc/app/models/OPNsense/Trust/Cert.xml#cert`.
+Read from `cert` in [`Cert.xml`](https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Trust/Cert.xml) of `opnsense/core`.
 
 | Field | Type | Required | Default | Values |
 |---|---|---|---|---|

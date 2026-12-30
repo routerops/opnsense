@@ -26,7 +26,7 @@ Adding an account does not register it with the CA. `acmeclient/accounts/registe
 
 ### Fields
 
-Read from `opnsense/plugins:security/acme-client/src/opnsense/mvc/app/models/OPNsense/AcmeClient/AcmeClient.xml#accounts.account`.
+Read from `accounts.account` in [`AcmeClient.xml`](https://github.com/opnsense/plugins/blob/26.7.11/security/acme-client/src/opnsense/mvc/app/models/OPNsense/AcmeClient/AcmeClient.xml) of `opnsense/plugins`.
 
 | Field | Type | Required | Default | Values |
 |---|---|---|---|---|
@@ -115,7 +115,7 @@ Adding a certificate does not issue it. `acmeclient/certificates/sign/<uuid>` is
 
 ### Fields
 
-Read from `opnsense/plugins:security/acme-client/src/opnsense/mvc/app/models/OPNsense/AcmeClient/AcmeClient.xml#certificates.certificate`.
+Read from `certificates.certificate` in [`AcmeClient.xml`](https://github.com/opnsense/plugins/blob/26.7.11/security/acme-client/src/opnsense/mvc/app/models/OPNsense/AcmeClient/AcmeClient.xml) of `opnsense/plugins`.
 
 | Field | Type | Required | Default | Values |
 |---|---|---|---|---|
@@ -212,7 +212,7 @@ OPNsense calls this a challenge type. The API returns DNS provider credentials a
 
 ### Fields
 
-Read from `opnsense/plugins:security/acme-client/src/opnsense/mvc/app/models/OPNsense/AcmeClient/AcmeClient.xml#validations.validation`.
+Read from `validations.validation` in [`AcmeClient.xml`](https://github.com/opnsense/plugins/blob/26.7.11/security/acme-client/src/opnsense/mvc/app/models/OPNsense/AcmeClient/AcmeClient.xml) of `opnsense/plugins`.
 
 | Field | Type | Required | Default | Values |
 |---|---|---|---|---|
