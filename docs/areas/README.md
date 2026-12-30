@@ -44,6 +44,7 @@ The integration tests of every item type run against OPNsense 26.7.11.
 | [openvpn](openvpn.md) | [OpenVPN static key](openvpn.md#openvpn-static-key) | `item` | `openvpn/instances` | - | - |
 | [routes](routes.md) | [Static route](routes.md#static-route) | `item` | `routes/routes` | - | - |
 | [routing](routing.md) | [Gateway](routing.md#gateway) | `item` | `routing/settings` | - | - |
+| [routing](routing.md) | [Gateway group](routing.md#gateway-group) | `item` | `routing/group_settings` | - | - |
 | [syslog](syslog.md) | [Syslog destination](syslog.md#syslog-destination) | `item` | `syslog/settings` | - | - |
 | [trust](trust.md) | [Certificate authority](trust.md#certificate-authority) | `item` | `trust/ca` | - | - |
 | [trust](trust.md) | [Certificate](trust.md#certificate) | `item` | `trust/cert` | - | - |

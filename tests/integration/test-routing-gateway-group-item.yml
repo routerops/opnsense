@@ -1,0 +1,130 @@
+# SPDX-FileCopyrightText: routerops.opnsense contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+---
+- name: Test the item module against gateway groups
+  hosts: localhost
+  gather_facts: false
+  vars_files:
+    - ../../build/areas.yml
+  module_defaults:
+    group/routerops.opnsense.opnsense:
+      path: "{{ opnsense_test_area['path'] }}"
+      key: "{{ opnsense_test_area['key'] }}"
+      lookup: "{{ opnsense_test_area['lookup'] }}"
+      actions: "{{ opnsense_test_area['actions'] | default({}) }}"
+      separators: "{{ opnsense_test_area['separators'] | default({}) }}"
+      secret_fields: "{{ opnsense_test_area['secret_fields'] | default([]) }}"
+      ordered_fields: "{{ opnsense_test_area['ordered_fields'] | default([]) }}"
+      always_send: "{{ opnsense_test_area['always_send'] | default([]) }}"
+      apply: "{{ opnsense_test_area['apply'] | default(none) }}"
+  vars:
+    opnsense_test_area: "{{ opnsense_areas['routing_gateway_group'] }}"
+    opnsense_test_gateway_area: "{{ opnsense_areas['routing_gateway'] }}"
+    opnsense_test_gateway_one:
+      name: RT_EXAMPLE_GW
+      interface: lan
+      gateway: 10.250.1.250
+      monitor_disable: true
+    opnsense_test_gateway_two:
+      name: RT_EXAMPLE_GW_TWO
+      interface: lan
+      gateway: 10.250.1.251
+      monitor_disable: true
+    opnsense_test_one:
+      name: rt_test_one
+      item: [RT_EXAMPLE_GW, RT_EXAMPLE_GW_TWO]
+      descr: routerops test one
+    opnsense_test_two:
+      name: rt_test_two
+      item: [RT_EXAMPLE_GW]
+      item2: [RT_EXAMPLE_GW_TWO]
+      descr: routerops test two
+    opnsense_test_change:
+      item: [RT_EXAMPLE_GW]
+      item2: [RT_EXAMPLE_GW_TWO]
+  tasks:
+    - name: Run the gateway group tests
+      block:
+        - name: Add the gateways
+          routerops.opnsense.item:
+            path: "{{ opnsense_test_gateway_area['path'] }}"
+            key: "{{ opnsense_test_gateway_area['key'] }}"
+            lookup: "{{ opnsense_test_gateway_area['lookup'] }}"
+            actions: "{{ opnsense_test_gateway_area['actions'] }}"
+            apply: "{{ opnsense_test_gateway_area['apply'] }}"
+            items:
+              - fields: "{{ opnsense_test_gateway_one }}"
+              - fields: "{{ opnsense_test_gateway_two }}"
+
+        - name: Wait until OPNsense offers the gateways
+          ansible.builtin.uri:
+            url: "{{ lookup('ansible.builtin.env', 'OPNSENSE_URL') }}/api/{{ opnsense_test_area['path'] }}/get"
+            url_username: "{{ lookup('ansible.builtin.env', 'OPNSENSE_API_KEY') }}"
+            url_password: "{{ lookup('ansible.builtin.env', 'OPNSENSE_API_SECRET') }}"
+            force_basic_auth: true
+            validate_certs: "{{ lookup('ansible.builtin.env', 'OPNSENSE_VALIDATE_CERTS') | default('true', true) | bool }}"
+          register: opnsense_test_options
+          until: "['RT_EXAMPLE_GW', 'RT_EXAMPLE_GW_TWO'] is subset(opnsense_test_options['json']['gateway_group']['item'] | list)"
+          retries: 15
+          delay: 2
+
+        - name: Add the items
+          ansible.builtin.include_tasks: tasks/item-add.yml
+
+        - name: Update the first item
+          ansible.builtin.include_tasks: tasks/item-update.yml
+
+        - name: Delete the items
+          ansible.builtin.include_tasks: tasks/item-delete.yml
+
+        - name: Add a group with an unknown gateway
+          routerops.opnsense.item:
+            items:
+              - fields: "{{ opnsense_test_one | combine({'item': ['RT_UNKNOWN_GW']}) }}"
+          register: opnsense_test_invalid
+          ignore_errors: true
+
+        - name: Assert that OPNsense rejected the gateway
+          ansible.builtin.assert:
+            that:
+              - opnsense_test_invalid['failed']
+              - not opnsense_test_invalid['changed']
+              - "'gateway_group.item' in opnsense_test_invalid['validations']"
+
+        - name: Run the catalog examples
+          ansible.builtin.include_tasks: tasks/item-examples.yml
+      always:
+        - name: Clean up
+          ansible.builtin.include_tasks: tasks/item-cleanup.yml
+
+        - name: Remove the gateways
+          routerops.opnsense.item:
+            path: "{{ opnsense_test_gateway_area['path'] }}"
+            key: "{{ opnsense_test_gateway_area['key'] }}"
+            lookup: "{{ opnsense_test_gateway_area['lookup'] }}"
+            actions: "{{ opnsense_test_gateway_area['actions'] }}"
+            apply: "{{ opnsense_test_gateway_area['apply'] }}"
+            items:
+              - fields: "{{ opnsense_test_gateway_one }}"
+                state: absent
+              - fields: "{{ opnsense_test_gateway_two }}"
+                state: absent
+
+        - name: Look up the gateways after the cleanup
+          routerops.opnsense.item:
+            path: "{{ opnsense_test_gateway_area['path'] }}"
+            key: "{{ opnsense_test_gateway_area['key'] }}"
+            lookup: "{{ opnsense_test_gateway_area['lookup'] }}"
+            actions: "{{ opnsense_test_gateway_area['actions'] }}"
+            apply: "{{ opnsense_test_gateway_area['apply'] }}"
+            items:
+              - fields: "{{ opnsense_test_gateway_one }}"
+                state: query
+              - fields: "{{ opnsense_test_gateway_two }}"
+                state: query
+          register: opnsense_test_gateways_left
+
+        - name: Assert that the cleanup removed the gateways
+          ansible.builtin.assert:
+            that:
+              - opnsense_test_gateways_left['outcomes'] | map(attribute='uuid') | select | list | length == 0
