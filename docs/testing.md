@@ -79,10 +79,12 @@ For a check that only one test has:
 | VM | VMID 9090 (`opnsense-test`), `onboot 0`, disk excluded from backups (`backup=0`) |
 | WAN | `vtnet0` on `vmbr-optwan`, a bridge without a physical port: VM 10.250.0.2/30, the Proxmox host 10.250.0.1 as gateway, DNS 1.1.1.1. The host masquerades it, and the nft table `opnsense_test` lets the VM reach the internet but neither the home network nor the ISP network |
 | LAN | `vtnet1` on `vmbr-optlan`, a bridge without a physical port: VM 10.250.1.1/24, the Proxmox host 10.250.1.2. DHCP is off (dhcpd and Kea not running, port 67 closed) |
+| Spare network cards | `vtnet2` and `vtnet3` on `vmbr-optlab`, a bridge without a physical port and without an IPv4 address on the host. Not assigned in OPNsense |
 | Access | the Proxmox host forbids SSH port forwarding, so `socat` forwards a local port through `ssh root@<proxmox-host> nc 10.250.1.1 443` |
-| Plugins | `os-acme-client` 4.18, `os-node_exporter` 1.2, `os-mdns-repeater` 1.2, installed before the snapshot |
-| API user | `ansible-test`, no shell, only the privileges listed under [API privileges](#api-privileges) |
-| Snapshot | `clean`, taken with the VM shut down and the ISO ejected, after the update, the plugins and the API user |
+| Plugins | `os-acme-client` 4.18, `os-bind` 1.34_4, `os-ddclient` 1.34, `os-frr` 2.1_1, `os-haproxy` 5.1, `os-mdns-repeater` 1.2, `os-node_exporter` 1.2, installed before the snapshot. None of their services runs. `os-ddclient` is enabled by default, so it is turned off by hand |
+| API user | `ansible-test`, no shell, the privileges listed under [API privileges](#api-privileges) and those of the areas planned for 1.0.0 |
+| Admin API key | a key of the built-in user `root`, for the controllers that need full admin rights |
+| Snapshot | `clean`, taken with the VM shut down and the ISO ejected, after the update, the plugins, the API user and the API key of `root` |
 | TLS | the VM's self-signed certificate. `OPNSENSE_VALIDATE_CERTS=false` is only for this VM |
 
 ## Tunnel and API key
@@ -121,7 +123,7 @@ unset OPNSENSE_API_KEY OPNSENSE_API_SECRET OPNSENSE_URL OPNSENSE_VALIDATE_CERTS
 
 ## API privileges
 
-The API user gets only the privileges the tests need, read from each area's `ACL.xml`.
+The tests need these privileges, read from each area's `ACL.xml`.
 
 <!-- BEGIN privileges: generated from meta/areas/ by make docs -->
 | Privilege | Source | Tests |
