@@ -155,16 +155,7 @@ EXAMPLES = r"""
     url: https://fw.example
     api_key: "{{ opnsense_api_key }}"
     api_secret: "{{ opnsense_api_secret }}"
-    path: "dnsmasq/settings"
-    key: "host"
-    lookup: ["host", "domain"]
-    actions:
-      add: "addHost"
-      del: "delHost"
-      get: "getHost"
-      search: "searchHost"
-      set: "setHost"
-    apply: "dnsmasq/service/reconfigure"
+    preset: dnsmasq_host
     purge: true
     items:
       - fields:
@@ -181,16 +172,7 @@ EXAMPLES = r"""
     url: https://fw.example
     api_key: "{{ opnsense_api_key }}"
     api_secret: "{{ opnsense_api_secret }}"
-    path: "dnsmasq/settings"
-    key: "host"
-    lookup: ["host", "domain"]
-    actions:
-      add: "addHost"
-      del: "delHost"
-      get: "getHost"
-      search: "searchHost"
-      set: "setHost"
-    apply: "dnsmasq/service/reconfigure"
+    preset: dnsmasq_host
     items:
       - fields:
           host: "scanner"
@@ -202,13 +184,7 @@ EXAMPLES = r"""
     url: https://fw.example
     api_key: "{{ opnsense_api_key }}"
     api_secret: "{{ opnsense_api_secret }}"
-    path: "firewall/alias"
-    key: "alias"
-    lookup: ["name"]
-    separators:
-      content: "\n"
-    secret_fields: ["password"]
-    apply: "firewall/alias/reconfigure"
+    preset: firewall_alias
     items:
       - fields:
           name: "web_servers"
@@ -221,13 +197,7 @@ EXAMPLES = r"""
     url: https://fw.example
     api_key: "{{ opnsense_api_key }}"
     api_secret: "{{ opnsense_api_secret }}"
-    path: "firewall/alias"
-    key: "alias"
-    lookup: ["name"]
-    separators:
-      content: "\n"
-    secret_fields: ["password"]
-    apply: "firewall/alias/reconfigure"
+    preset: firewall_alias
     return_fields: ["type"]
     items:
       - fields:
@@ -239,16 +209,7 @@ EXAMPLES = r"""
     url: https://fw.example
     api_key: "{{ opnsense_api_key }}"
     api_secret: "{{ opnsense_api_secret }}"
-    path: "firewall/filter"
-    key: "rule"
-    lookup: ["description"]
-    actions:
-      add: "addRule"
-      del: "delRule"
-      get: "getRule"
-      search: "searchRule"
-      set: "setRule"
-    apply: "firewall/filter/apply"
+    preset: firewall_filter_rule
     items:
       - fields:
           interface: "lan"
@@ -263,11 +224,7 @@ EXAMPLES = r"""
     url: https://fw.example
     api_key: "{{ opnsense_api_key }}"
     api_secret: "{{ opnsense_api_secret }}"
-    path: "interfaces/assignment"
-    key: "interface"
-    lookup: ["descr"]
-    id_format: "name"
-    apply: "interfaces/assignment/reconfigure"
+    preset: interfaces_assignment
     items:
       - fields:
           if: "vlan0.4009"
@@ -283,16 +240,7 @@ EXAMPLES = r"""
     url: https://fw.example
     api_key: "{{ opnsense_api_key }}"
     api_secret: "{{ opnsense_api_secret }}"
-    path: "trust/ca"
-    key: "ca"
-    lookup: ["descr"]
-    actions:
-      add: "add"
-      del: "del"
-      get: "get"
-      search: "search"
-      set: "set"
-    secret_fields: ["prv", "prv_payload"]
+    preset: trust_ca
     return_fields: ["refid"]
     items:
       - fields:
@@ -307,16 +255,7 @@ EXAMPLES = r"""
     url: https://fw.example
     api_key: "{{ opnsense_api_key }}"
     api_secret: "{{ opnsense_api_secret }}"
-    path: "unbound/settings"
-    key: "host"
-    lookup: ["hostname", "domain", "rr"]
-    actions:
-      add: "addHostOverride"
-      del: "delHostOverride"
-      get: "getHostOverride"
-      search: "searchHostOverride"
-      set: "setHostOverride"
-    apply: "unbound/service/reconfigure"
+    preset: unbound_host_override
     items:
       - fields:
           hostname: "rt-example"
@@ -330,19 +269,7 @@ EXAMPLES = r"""
     url: https://fw.example
     api_key: "{{ opnsense_api_key }}"
     api_secret: "{{ opnsense_api_secret }}"
-    path: "wireguard/client"
-    key: "client"
-    lookup: ["name"]
-    actions:
-      add: "addClient"
-      del: "delClient"
-      get: "getClient"
-      search: "searchClient"
-      set: "setClient"
-    ordered_fields: ["tunneladdress"]
-    secret_fields: ["psk", "privkey"]
-    always_send: ["servers"]
-    apply: "wireguard/service/reconfigure"
+    preset: wireguard_peer
     items:
       - fields:
           name: "rt-example-peer"

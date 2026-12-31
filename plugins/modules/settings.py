@@ -86,9 +86,7 @@ EXAMPLES = r"""
     url: https://fw.example
     api_key: "{{ opnsense_api_key }}"
     api_secret: "{{ opnsense_api_secret }}"
-    path: "firewall/source_nat"
-    key: "filter.general"
-    apply: "firewall/source_nat/apply"
+    preset: firewall_source_nat_general
     fields:
       snat_mode: "hybrid"
 
@@ -97,9 +95,7 @@ EXAMPLES = r"""
     url: https://fw.example
     api_key: "{{ opnsense_api_key }}"
     api_secret: "{{ opnsense_api_secret }}"
-    path: "unbound/settings"
-    key: "unbound.general"
-    apply: "unbound/service/reconfigureGeneral"
+    preset: unbound_general
     fields:
       txtsupport: true
 """

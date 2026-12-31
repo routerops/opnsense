@@ -3,39 +3,23 @@
 
 ## IPsec child
 
-Module: `routerops.opnsense.item`. The API user needs the privilege "VPN: IPsec: Connections" (`page-vpn-ipsec-connections`). [Usage](../usage.md) shows how to connect.
+Module: `routerops.opnsense.item`, preset: `ipsec_child`. The API user needs the privilege "VPN: IPsec: Connections" (`page-vpn-ipsec-connections`). [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: IPsec child
-  module_defaults:
-    routerops.opnsense.item:
-      path: "ipsec/connections"
-      key: "child"
-      lookup: ["connection", "description"]
-      actions:
-        add: "addChild"
-        del: "delChild"
-        get: "getChild"
-        search: "searchChild"
-        set: "setChild"
-      apply: "ipsec/service/reconfigure"
-  block:
-    - name: Add a tunnel child
-      routerops.opnsense.item:
-        items:
-          - fields:
-              connection: "EXAMPLE_CONNECTION_UUID"
-              mode: "tunnel"
-              local_ts: ["10.250.111.0/24"]
-              remote_ts: ["10.250.116.0/24"]
-              description: "routerops example child"
-```
+- name: Add a tunnel child
+  routerops.opnsense.item:
+    preset: ipsec_child
+    items:
+      - fields:
+          connection: "EXAMPLE_CONNECTION_UUID"
+          mode: "tunnel"
+          local_ts: ["10.250.111.0/24"]
+          remote_ts: ["10.250.116.0/24"]
+          description: "routerops example child"
 
-More tasks for the same `block`:
-
-```yaml
 - name: Remove a child
   routerops.opnsense.item:
+    preset: ipsec_child
     items:
       - fields:
           connection: "EXAMPLE_CONNECTION_UUID"
@@ -43,14 +27,9 @@ More tasks for the same `block`:
         state: "absent"
 ```
 
-Copy the options under `module_defaults` as they are. Put your own values under `items`. One task can hold several items.
+Put your own values under `items`. One task can hold several items.
 
-| Option | What it does here |
-|---|---|
-| `path`, `key` | the API controller, and the name under which its answers hold the data |
-| `lookup` | how the module finds an existing item: by `connection`, `description`. The combination must be unique. If you change it, the module adds a second item and does not rename the first |
-| `actions` | the API action names of this area. They differ from the module defaults, so copy all of them |
-| `apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+The module finds an existing item by `connection`, `description`. The combination must be unique. If you change it, the module adds a second item and does not rename the first.
 
 ### Good to know
 
@@ -78,54 +57,45 @@ For a new item, set the fields marked "yes". OPNsense fills in the default for a
 | `replay_window` | |  |  | IntegerField |
 | `description` | yes |  |  | DescriptionField |
 
+### What the preset sets
+
+You need these values only to [override a part of the preset](../usage.md#override-a-part-of-a-preset).
+
+| Option | Value | What it does |
+|---|---|---|
+| `path` | `ipsec/connections` | the API controller |
+| `key` | `child` | the name under which its answers hold the data |
+| `lookup` | `connection`, `description` | how the module finds an existing item |
+| `actions` | search: `searchChild`, get: `getChild`, add: `addChild`, set: `setChild`, del: `delChild` | the API action names |
+| `apply` | `ipsec/service/reconfigure` | the API call that applies the change. The module calls it once, and only after it changed something |
+
 ## IPsec connection
 
-Module: `routerops.opnsense.item`. The API user needs the privilege "VPN: IPsec: Connections" (`page-vpn-ipsec-connections`). [Usage](../usage.md) shows how to connect.
+Module: `routerops.opnsense.item`, preset: `ipsec_connection`. The API user needs the privilege "VPN: IPsec: Connections" (`page-vpn-ipsec-connections`). [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: IPsec connection
-  module_defaults:
-    routerops.opnsense.item:
-      path: "ipsec/connections"
-      key: "connection"
-      lookup: ["description"]
-      actions:
-        add: "addConnection"
-        del: "delConnection"
-        get: "getConnection"
-        search: "searchConnection"
-        set: "setConnection"
-      apply: "ipsec/service/reconfigure"
-  block:
-    - name: Add a site-to-site connection
-      routerops.opnsense.item:
-        items:
-          - fields:
-              description: "routerops example"
-              version: "2"
-              local_addrs: ["10.250.1.1"]
-              remote_addrs: ["10.250.110.4"]
-```
+- name: Add a site-to-site connection
+  routerops.opnsense.item:
+    preset: ipsec_connection
+    items:
+      - fields:
+          description: "routerops example"
+          version: "2"
+          local_addrs: ["10.250.1.1"]
+          remote_addrs: ["10.250.110.4"]
 
-More tasks for the same `block`:
-
-```yaml
 - name: Remove a connection
   routerops.opnsense.item:
+    preset: ipsec_connection
     items:
       - fields:
           description: "routerops example"
         state: "absent"
 ```
 
-Copy the options under `module_defaults` as they are. Put your own values under `items`. One task can hold several items.
+Put your own values under `items`. One task can hold several items.
 
-| Option | What it does here |
-|---|---|
-| `path`, `key` | the API controller, and the name under which its answers hold the data |
-| `lookup` | how the module finds an existing item: by `description`. The value must be unique. If you change it, the module adds a second item and does not rename the first |
-| `actions` | the API action names of this area. They differ from the module defaults, so copy all of them |
-| `apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+The module finds an existing item by `description`. The value must be unique. If you change it, the module adds a second item and does not rename the first.
 
 ### Good to know
 
@@ -161,40 +131,36 @@ For a new item, set the fields marked "yes". OPNsense fills in the default for a
 | `local_ts` | |  |  | TextField, not stored |
 | `remote_ts` | |  |  | TextField, not stored |
 
+### What the preset sets
+
+You need these values only to [override a part of the preset](../usage.md#override-a-part-of-a-preset).
+
+| Option | Value | What it does |
+|---|---|---|
+| `path` | `ipsec/connections` | the API controller |
+| `key` | `connection` | the name under which its answers hold the data |
+| `lookup` | `description` | how the module finds an existing item |
+| `actions` | search: `searchConnection`, get: `getConnection`, add: `addConnection`, set: `setConnection`, del: `delConnection` | the API action names |
+| `apply` | `ipsec/service/reconfigure` | the API call that applies the change. The module calls it once, and only after it changed something |
+
 ## IPsec local authentication
 
-Module: `routerops.opnsense.item`. The API user needs the privilege "VPN: IPsec: Connections" (`page-vpn-ipsec-connections`). [Usage](../usage.md) shows how to connect.
+Module: `routerops.opnsense.item`, preset: `ipsec_local`. The API user needs the privilege "VPN: IPsec: Connections" (`page-vpn-ipsec-connections`). [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: IPsec local authentication
-  module_defaults:
-    routerops.opnsense.item:
-      path: "ipsec/connections"
-      key: "local"
-      lookup: ["connection", "description"]
-      actions:
-        add: "addLocal"
-        del: "delLocal"
-        get: "getLocal"
-        search: "searchLocal"
-        set: "setLocal"
-      apply: "ipsec/service/reconfigure"
-  block:
-    - name: Authenticate the local side with a pre-shared key
-      routerops.opnsense.item:
-        items:
-          - fields:
-              connection: "EXAMPLE_CONNECTION_UUID"
-              auth: "psk"
-              id: "rt-example-local.routerops.test"
-              description: "routerops example local"
-```
+- name: Authenticate the local side with a pre-shared key
+  routerops.opnsense.item:
+    preset: ipsec_local
+    items:
+      - fields:
+          connection: "EXAMPLE_CONNECTION_UUID"
+          auth: "psk"
+          id: "rt-example-local.routerops.test"
+          description: "routerops example local"
 
-More tasks for the same `block`:
-
-```yaml
 - name: Remove the local authentication
   routerops.opnsense.item:
+    preset: ipsec_local
     items:
       - fields:
           connection: "EXAMPLE_CONNECTION_UUID"
@@ -202,14 +168,9 @@ More tasks for the same `block`:
         state: "absent"
 ```
 
-Copy the options under `module_defaults` as they are. Put your own values under `items`. One task can hold several items.
+Put your own values under `items`. One task can hold several items.
 
-| Option | What it does here |
-|---|---|
-| `path`, `key` | the API controller, and the name under which its answers hold the data |
-| `lookup` | how the module finds an existing item: by `connection`, `description`. The combination must be unique. If you change it, the module adds a second item and does not rename the first |
-| `actions` | the API action names of this area. They differ from the module defaults, so copy all of them |
-| `apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+The module finds an existing item by `connection`, `description`. The combination must be unique. If you change it, the module adds a second item and does not rename the first.
 
 ### Good to know
 
@@ -231,35 +192,36 @@ For a new item, set the fields marked "yes". OPNsense fills in the default for a
 | `pubkeys` | |  |  | ModelRelationField, multiple |
 | `description` | yes |  |  | DescriptionField |
 
+### What the preset sets
+
+You need these values only to [override a part of the preset](../usage.md#override-a-part-of-a-preset).
+
+| Option | Value | What it does |
+|---|---|---|
+| `path` | `ipsec/connections` | the API controller |
+| `key` | `local` | the name under which its answers hold the data |
+| `lookup` | `connection`, `description` | how the module finds an existing item |
+| `actions` | search: `searchLocal`, get: `getLocal`, add: `addLocal`, set: `setLocal`, del: `delLocal` | the API action names |
+| `apply` | `ipsec/service/reconfigure` | the API call that applies the change. The module calls it once, and only after it changed something |
+
 ## IPsec pre-shared key
 
-Module: `routerops.opnsense.item`. The API user needs the privilege "VPN: IPsec: Edit Pre-Shared Keys" (`page-vpn-ipsec-editkeys`). [Usage](../usage.md) shows how to connect.
+Module: `routerops.opnsense.item`, preset: `ipsec_psk`. The API user needs the privilege "VPN: IPsec: Edit Pre-Shared Keys" (`page-vpn-ipsec-editkeys`). [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: IPsec pre-shared key
-  module_defaults:
-    routerops.opnsense.item:
-      path: "ipsec/pre_shared_keys"
-      key: "preSharedKey"
-      lookup: ["ident", "remote_ident"]
-      secret_fields: ["Key"]
-      apply: "ipsec/service/reconfigure"
-  block:
-    - name: Add a pre-shared key
-      routerops.opnsense.item:
-        items:
-          - fields:
-              ident: "rt-example-local.routerops.test"
-              remote_ident: "rt-example-remote.routerops.test"
-              keyType: "PSK"
-              Key: "EXAMPLE_PSK"
-```
+- name: Add a pre-shared key
+  routerops.opnsense.item:
+    preset: ipsec_psk
+    items:
+      - fields:
+          ident: "rt-example-local.routerops.test"
+          remote_ident: "rt-example-remote.routerops.test"
+          keyType: "PSK"
+          Key: "EXAMPLE_PSK"
 
-More tasks for the same `block`:
-
-```yaml
 - name: Remove a pre-shared key
   routerops.opnsense.item:
+    preset: ipsec_psk
     items:
       - fields:
           ident: "rt-example-local.routerops.test"
@@ -267,14 +229,9 @@ More tasks for the same `block`:
         state: "absent"
 ```
 
-Copy the options under `module_defaults` as they are. Put your own values under `items`. One task can hold several items.
+Put your own values under `items`. One task can hold several items.
 
-| Option | What it does here |
-|---|---|
-| `path`, `key` | the API controller, and the name under which its answers hold the data |
-| `lookup` | how the module finds an existing item: by `ident`, `remote_ident`. The combination must be unique. If you change it, the module adds a second item and does not rename the first |
-| `secret_fields` | fields the module hides in its output |
-| `apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+The module finds an existing item by `ident`, `remote_ident`. The combination must be unique. If you change it, the module adds a second item and does not rename the first.
 
 ### Good to know
 
@@ -292,40 +249,36 @@ For a new item, set the fields marked "yes". OPNsense fills in the default for a
 | `Key` (secret) | |  |  | TextField |
 | `description` | |  |  | DescriptionField |
 
+### What the preset sets
+
+You need these values only to [override a part of the preset](../usage.md#override-a-part-of-a-preset).
+
+| Option | Value | What it does |
+|---|---|---|
+| `path` | `ipsec/pre_shared_keys` | the API controller |
+| `key` | `preSharedKey` | the name under which its answers hold the data |
+| `lookup` | `ident`, `remote_ident` | how the module finds an existing item |
+| `secret_fields` | `Key` | fields the module hides in its output |
+| `apply` | `ipsec/service/reconfigure` | the API call that applies the change. The module calls it once, and only after it changed something |
+
 ## IPsec remote authentication
 
-Module: `routerops.opnsense.item`. The API user needs the privilege "VPN: IPsec: Connections" (`page-vpn-ipsec-connections`). [Usage](../usage.md) shows how to connect.
+Module: `routerops.opnsense.item`, preset: `ipsec_remote`. The API user needs the privilege "VPN: IPsec: Connections" (`page-vpn-ipsec-connections`). [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: IPsec remote authentication
-  module_defaults:
-    routerops.opnsense.item:
-      path: "ipsec/connections"
-      key: "remote"
-      lookup: ["connection", "description"]
-      actions:
-        add: "addRemote"
-        del: "delRemote"
-        get: "getRemote"
-        search: "searchRemote"
-        set: "setRemote"
-      apply: "ipsec/service/reconfigure"
-  block:
-    - name: Authenticate the remote side with a pre-shared key
-      routerops.opnsense.item:
-        items:
-          - fields:
-              connection: "EXAMPLE_CONNECTION_UUID"
-              auth: "psk"
-              id: "rt-example-remote.routerops.test"
-              description: "routerops example remote"
-```
+- name: Authenticate the remote side with a pre-shared key
+  routerops.opnsense.item:
+    preset: ipsec_remote
+    items:
+      - fields:
+          connection: "EXAMPLE_CONNECTION_UUID"
+          auth: "psk"
+          id: "rt-example-remote.routerops.test"
+          description: "routerops example remote"
 
-More tasks for the same `block`:
-
-```yaml
 - name: Remove the remote authentication
   routerops.opnsense.item:
+    preset: ipsec_remote
     items:
       - fields:
           connection: "EXAMPLE_CONNECTION_UUID"
@@ -333,14 +286,9 @@ More tasks for the same `block`:
         state: "absent"
 ```
 
-Copy the options under `module_defaults` as they are. Put your own values under `items`. One task can hold several items.
+Put your own values under `items`. One task can hold several items.
 
-| Option | What it does here |
-|---|---|
-| `path`, `key` | the API controller, and the name under which its answers hold the data |
-| `lookup` | how the module finds an existing item: by `connection`, `description`. The combination must be unique. If you change it, the module adds a second item and does not rename the first |
-| `actions` | the API action names of this area. They differ from the module defaults, so copy all of them |
-| `apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+The module finds an existing item by `connection`, `description`. The combination must be unique. If you change it, the module adds a second item and does not rename the first.
 
 ### Good to know
 
@@ -364,56 +312,47 @@ For a new item, set the fields marked "yes". OPNsense fills in the default for a
 | `pubkeys` | |  |  | ModelRelationField, multiple |
 | `description` | yes |  |  | DescriptionField |
 
+### What the preset sets
+
+You need these values only to [override a part of the preset](../usage.md#override-a-part-of-a-preset).
+
+| Option | Value | What it does |
+|---|---|---|
+| `path` | `ipsec/connections` | the API controller |
+| `key` | `remote` | the name under which its answers hold the data |
+| `lookup` | `connection`, `description` | how the module finds an existing item |
+| `actions` | search: `searchRemote`, get: `getRemote`, add: `addRemote`, set: `setRemote`, del: `delRemote` | the API action names |
+| `apply` | `ipsec/service/reconfigure` | the API call that applies the change. The module calls it once, and only after it changed something |
+
 ## IPsec VTI
 
-Module: `routerops.opnsense.item`. The API user needs the privilege "VPN: IPsec: Connections" (`page-vpn-ipsec-connections`). [Usage](../usage.md) shows how to connect.
+Module: `routerops.opnsense.item`, preset: `ipsec_vti`. The API user needs the privilege "VPN: IPsec: Connections" (`page-vpn-ipsec-connections`). [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: IPsec VTI
-  module_defaults:
-    routerops.opnsense.item:
-      path: "ipsec/vti"
-      key: "vti"
-      lookup: ["reqid"]
-      actions:
-        add: "add"
-        del: "del"
-        get: "get"
-        search: "search"
-        set: "set"
-      apply: "ipsec/service/reconfigure"
-  block:
-    - name: Add a route-based tunnel interface
-      routerops.opnsense.item:
-        items:
-          - fields:
-              reqid: "103"
-              local: "10.250.117.1"
-              remote: "10.250.117.2"
-              tunnel_local: "10.250.115.5"
-              tunnel_remote: "10.250.115.6"
-              description: "routerops example"
-```
+- name: Add a route-based tunnel interface
+  routerops.opnsense.item:
+    preset: ipsec_vti
+    items:
+      - fields:
+          reqid: "103"
+          local: "10.250.117.1"
+          remote: "10.250.117.2"
+          tunnel_local: "10.250.115.5"
+          tunnel_remote: "10.250.115.6"
+          description: "routerops example"
 
-More tasks for the same `block`:
-
-```yaml
 - name: Remove a VTI
   routerops.opnsense.item:
+    preset: ipsec_vti
     items:
       - fields:
           reqid: "103"
         state: "absent"
 ```
 
-Copy the options under `module_defaults` as they are. Put your own values under `items`. One task can hold several items.
+Put your own values under `items`. One task can hold several items.
 
-| Option | What it does here |
-|---|---|
-| `path`, `key` | the API controller, and the name under which its answers hold the data |
-| `lookup` | how the module finds an existing item: by `reqid`. The value must be unique. If you change it, the module adds a second item and does not rename the first |
-| `actions` | the API action names of this area. They differ from the module defaults, so copy all of them |
-| `apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+The module finds an existing item by `reqid`. The value must be unique. If you change it, the module adds a second item and does not rename the first.
 
 ### Good to know
 
@@ -436,3 +375,15 @@ For a new item, set the fields marked "yes". OPNsense fills in the default for a
 | `skip_fw` | |  |  | BooleanField |
 | `origin` | |  |  | TextField, not stored |
 | `description` | |  |  | DescriptionField |
+
+### What the preset sets
+
+You need these values only to [override a part of the preset](../usage.md#override-a-part-of-a-preset).
+
+| Option | Value | What it does |
+|---|---|---|
+| `path` | `ipsec/vti` | the API controller |
+| `key` | `vti` | the name under which its answers hold the data |
+| `lookup` | `reqid` | how the module finds an existing item |
+| `actions` | search: `search`, get: `get`, add: `add`, set: `set`, del: `del` | the API action names |
+| `apply` | `ipsec/service/reconfigure` | the API call that applies the change. The module calls it once, and only after it changed something |

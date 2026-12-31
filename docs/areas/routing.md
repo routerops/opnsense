@@ -3,52 +3,31 @@
 
 ## Gateway
 
-Module: `routerops.opnsense.item`. The API user needs the privilege "System: Gateways" (`page-system-gateways`). [Usage](../usage.md) shows how to connect.
+Module: `routerops.opnsense.item`, preset: `routing_gateway`. The API user needs the privilege "System: Gateways" (`page-system-gateways`). [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: Gateway
-  module_defaults:
-    routerops.opnsense.item:
-      path: "routing/settings"
-      key: "gateway_item"
-      lookup: ["name"]
-      actions:
-        add: "addGateway"
-        del: "delGateway"
-        get: "getGateway"
-        search: "searchGateway"
-        set: "setGateway"
-      apply: "routing/settings/reconfigure"
-  block:
-    - name: Add a LAN gateway
-      routerops.opnsense.item:
-        items:
-          - fields:
-              name: "RT_EXAMPLE_GW"
-              interface: "lan"
-              gateway: "10.250.1.254"
-              descr: "routerops example"
-```
+- name: Add a LAN gateway
+  routerops.opnsense.item:
+    preset: routing_gateway
+    items:
+      - fields:
+          name: "RT_EXAMPLE_GW"
+          interface: "lan"
+          gateway: "10.250.1.254"
+          descr: "routerops example"
 
-More tasks for the same `block`:
-
-```yaml
 - name: Remove a gateway
   routerops.opnsense.item:
+    preset: routing_gateway
     items:
       - fields:
           name: "RT_EXAMPLE_GW"
         state: "absent"
 ```
 
-Copy the options under `module_defaults` as they are. Put your own values under `items`. One task can hold several items.
+Put your own values under `items`. One task can hold several items.
 
-| Option | What it does here |
-|---|---|
-| `path`, `key` | the API controller, and the name under which its answers hold the data |
-| `lookup` | how the module finds an existing item: by `name`. The value must be unique. If you change it, the module adds a second item and does not rename the first |
-| `actions` | the API action names of this area. They differ from the module defaults, so copy all of them |
-| `apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+The module finds an existing item by `name`. The value must be unique. If you change it, the module adds a second item and does not rename the first.
 
 ### Good to know
 
@@ -86,55 +65,46 @@ For a new item, set the fields marked "yes". OPNsense fills in the default for a
 | `loss_interval` | |  |  | IntegerField |
 | `data_length` | |  |  | IntegerField |
 
+### What the preset sets
+
+You need these values only to [override a part of the preset](../usage.md#override-a-part-of-a-preset).
+
+| Option | Value | What it does |
+|---|---|---|
+| `path` | `routing/settings` | the API controller |
+| `key` | `gateway_item` | the name under which its answers hold the data |
+| `lookup` | `name` | how the module finds an existing item |
+| `actions` | search: `searchGateway`, get: `getGateway`, add: `addGateway`, set: `setGateway`, del: `delGateway` | the API action names |
+| `apply` | `routing/settings/reconfigure` | the API call that applies the change. The module calls it once, and only after it changed something |
+
 ## Gateway group
 
-Module: `routerops.opnsense.item`. The API user needs the privilege "System: Gateway Groups" (`page-system-gatewaygroups`). [Usage](../usage.md) shows how to connect.
+Module: `routerops.opnsense.item`, preset: `routing_gateway_group`. The API user needs the privilege "System: Gateway Groups" (`page-system-gatewaygroups`). [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: Gateway group
-  module_defaults:
-    routerops.opnsense.item:
-      path: "routing/group_settings"
-      key: "gateway_group"
-      lookup: ["name"]
-      actions:
-        add: "add"
-        del: "del"
-        get: "get"
-        search: "search"
-        set: "set"
-      apply: "routing/group_settings/reconfigure"
-  block:
-    - name: Add a gateway group with a failover gateway
-      routerops.opnsense.item:
-        items:
-          - fields:
-              name: "RT_EXAMPLE_GROUP"
-              item: ["RT_EXAMPLE_GW"]
-              item2: ["RT_EXAMPLE_GW_TWO"]
-              trigger: "down"
-              descr: "routerops example"
-```
+- name: Add a gateway group with a failover gateway
+  routerops.opnsense.item:
+    preset: routing_gateway_group
+    items:
+      - fields:
+          name: "RT_EXAMPLE_GROUP"
+          item: ["RT_EXAMPLE_GW"]
+          item2: ["RT_EXAMPLE_GW_TWO"]
+          trigger: "down"
+          descr: "routerops example"
 
-More tasks for the same `block`:
-
-```yaml
 - name: Remove a gateway group
   routerops.opnsense.item:
+    preset: routing_gateway_group
     items:
       - fields:
           name: "RT_EXAMPLE_GROUP"
         state: "absent"
 ```
 
-Copy the options under `module_defaults` as they are. Put your own values under `items`. One task can hold several items.
+Put your own values under `items`. One task can hold several items.
 
-| Option | What it does here |
-|---|---|
-| `path`, `key` | the API controller, and the name under which its answers hold the data |
-| `lookup` | how the module finds an existing item: by `name`. The value must be unique. If you change it, the module adds a second item and does not rename the first |
-| `actions` | the API action names of this area. They differ from the module defaults, so copy all of them |
-| `apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+The module finds an existing item by `name`. The value must be unique. If you change it, the module adds a second item and does not rename the first.
 
 ### Good to know
 
@@ -155,3 +125,15 @@ For a new item, set the fields marked "yes". OPNsense fills in the default for a
 | `trigger` | | `down` | `down`, `downloss`, `downlatency`, `downlosslatency` | OptionField |
 | `poolopts` | |  | ``, `round-robin`, `round-robin sticky-address` | OptionField |
 | `descr` | |  |  | DescriptionField |
+
+### What the preset sets
+
+You need these values only to [override a part of the preset](../usage.md#override-a-part-of-a-preset).
+
+| Option | Value | What it does |
+|---|---|---|
+| `path` | `routing/group_settings` | the API controller |
+| `key` | `gateway_group` | the name under which its answers hold the data |
+| `lookup` | `name` | how the module finds an existing item |
+| `actions` | search: `search`, get: `get`, add: `add`, set: `set`, del: `del` | the API action names |
+| `apply` | `routing/group_settings/reconfigure` | the API call that applies the change. The module calls it once, and only after it changed something |

@@ -3,51 +3,30 @@
 
 ## Auth group
 
-Module: `routerops.opnsense.item`. The API user needs the privilege "System: Access: Management" (`page-system-usermanager`). [Usage](../usage.md) shows how to connect.
+Module: `routerops.opnsense.item`, preset: `auth_group`. The API user needs the privilege "System: Access: Management" (`page-system-usermanager`). [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: Auth group
-  module_defaults:
-    routerops.opnsense.item:
-      path: "auth/group"
-      key: "group"
-      lookup: ["name"]
-      actions:
-        add: "add"
-        del: "del"
-        get: "get"
-        search: "search"
-        set: "set"
-      always_send: ["name"]
-  block:
-    - name: Add a group
-      routerops.opnsense.item:
-        items:
-          - fields:
-              name: "rt_example"
-              description: "routerops example"
-              priv: ["page-diagnostics-ping"]
-```
+- name: Add a group
+  routerops.opnsense.item:
+    preset: auth_group
+    items:
+      - fields:
+          name: "rt_example"
+          description: "routerops example"
+          priv: ["page-diagnostics-ping"]
 
-More tasks for the same `block`:
-
-```yaml
 - name: Remove a group
   routerops.opnsense.item:
+    preset: auth_group
     items:
       - fields:
           name: "rt_example"
         state: "absent"
 ```
 
-Copy the options under `module_defaults` as they are. Put your own values under `items`. One task can hold several items.
+Put your own values under `items`. One task can hold several items.
 
-| Option | What it does here |
-|---|---|
-| `path`, `key` | the API controller, and the name under which its answers hold the data |
-| `lookup` | how the module finds an existing item: by `name`. The value must be unique. If you change it, the module adds a second item and does not rename the first |
-| `actions` | the API action names of this area. They differ from the module defaults, so copy all of them |
-| `always_send` | fields the module sends with every update, even if they did not change |
+The module finds an existing item by `name`. The value must be unique. If you change it, the module adds a second item and does not rename the first.
 
 ### Good to know
 
@@ -67,56 +46,45 @@ For a new item, set the fields marked "yes". OPNsense fills in the default for a
 | `member` | |  |  | MemberField, multiple |
 | `source_networks` | |  |  | NetworkField |
 
+### What the preset sets
+
+You need these values only to [override a part of the preset](../usage.md#override-a-part-of-a-preset).
+
+| Option | Value | What it does |
+|---|---|---|
+| `path` | `auth/group` | the API controller |
+| `key` | `group` | the name under which its answers hold the data |
+| `lookup` | `name` | how the module finds an existing item |
+| `actions` | search: `search`, get: `get`, add: `add`, set: `set`, del: `del` | the API action names |
+| `always_send` | `name` | fields the module sends with every update, even if they did not change |
+
 ## Auth user
 
-Module: `routerops.opnsense.item`. The API user needs the privilege "System: Access: Management" (`page-system-usermanager`). [Usage](../usage.md) shows how to connect.
+Module: `routerops.opnsense.item`, preset: `auth_user`. The API user needs the privilege "System: Access: Management" (`page-system-usermanager`). [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: Auth user
-  module_defaults:
-    routerops.opnsense.item:
-      path: "auth/user"
-      key: "user"
-      lookup: ["name"]
-      actions:
-        add: "add"
-        del: "del"
-        get: "get"
-        search: "search"
-        set: "set"
-      secret_fields: ["password", "otp_seed"]
-      always_send: ["name"]
-  block:
-    - name: Add a user
-      routerops.opnsense.item:
-        items:
-          - fields:
-              name: "rt-example"
-              descr: "routerops example"
-            write_only:
-              password: "EXAMPLE_PASSWORD"
-```
+- name: Add a user
+  routerops.opnsense.item:
+    preset: auth_user
+    items:
+      - fields:
+          name: "rt-example"
+          descr: "routerops example"
+        write_only:
+          password: "EXAMPLE_PASSWORD"
 
-More tasks for the same `block`:
-
-```yaml
 - name: Remove a user
   routerops.opnsense.item:
+    preset: auth_user
     items:
       - fields:
           name: "rt-example"
         state: "absent"
 ```
 
-Copy the options under `module_defaults` as they are. Put your own values under `items`. One task can hold several items.
+Put your own values under `items`. One task can hold several items.
 
-| Option | What it does here |
-|---|---|
-| `path`, `key` | the API controller, and the name under which its answers hold the data |
-| `lookup` | how the module finds an existing item: by `name`. The value must be unique. If you change it, the module adds a second item and does not rename the first |
-| `actions` | the API action names of this area. They differ from the module defaults, so copy all of them |
-| `secret_fields` | fields the module hides in its output |
-| `always_send` | fields the module sends with every update, even if they did not change |
+The module finds an existing item by `name`. The value must be unique. If you change it, the module adds a second item and does not rename the first.
 
 `password` goes under `write_only`, not under `fields`, because OPNsense never returns it. [Usage](../usage.md#set-and-rotate-a-password) shows how to change it later.
 
@@ -151,3 +119,16 @@ For a new item, set the fields marked "yes". OPNsense fills in the default for a
 | `descr` | |  |  | DescriptionField |
 | `dashboard` | |  |  | JsonField |
 | `menu_favorites` | |  |  | JsonField |
+
+### What the preset sets
+
+You need these values only to [override a part of the preset](../usage.md#override-a-part-of-a-preset).
+
+| Option | Value | What it does |
+|---|---|---|
+| `path` | `auth/user` | the API controller |
+| `key` | `user` | the name under which its answers hold the data |
+| `lookup` | `name` | how the module finds an existing item |
+| `actions` | search: `search`, get: `get`, add: `add`, set: `set`, del: `del` | the API action names |
+| `secret_fields` | `password`, `otp_seed` | fields the module hides in its output |
+| `always_send` | `name` | fields the module sends with every update, even if they did not change |

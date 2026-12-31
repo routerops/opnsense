@@ -3,50 +3,34 @@
 
 ## Assignment
 
-Module: `routerops.opnsense.item`. The API user needs the privilege "Interfaces: Assign network ports" (`page-interfaces-assignnetworkports`). Needs OPNsense 26.7.6 or newer. [Usage](../usage.md) shows how to connect.
+Module: `routerops.opnsense.item`, preset: `interfaces_assignment`. The API user needs the privilege "Interfaces: Assign network ports" (`page-interfaces-assignnetworkports`). Needs OPNsense 26.7.6 or newer. [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: Assignment
-  module_defaults:
-    routerops.opnsense.item:
-      path: "interfaces/assignment"
-      key: "interface"
-      lookup: ["descr"]
-      id_format: "name"
-      apply: "interfaces/assignment/reconfigure"
-  block:
-    - name: Assign a VLAN with a static address
-      routerops.opnsense.item:
-        items:
-          - fields:
-              if: "vlan0.4009"
-              descr: "rt_example"
-              enable: true
-              lock: false
-              type4: "staticv4"
-              ipaddr: "10.250.49.1/24"
-              type6: ""
-```
+- name: Assign a VLAN with a static address
+  routerops.opnsense.item:
+    preset: interfaces_assignment
+    items:
+      - fields:
+          if: "vlan0.4009"
+          descr: "rt_example"
+          enable: true
+          lock: false
+          type4: "staticv4"
+          ipaddr: "10.250.49.1/24"
+          type6: ""
 
-More tasks for the same `block`:
-
-```yaml
 - name: Remove an assignment
   routerops.opnsense.item:
+    preset: interfaces_assignment
     items:
       - fields:
           descr: "rt_example"
         state: "absent"
 ```
 
-Copy the options under `module_defaults` as they are. Put your own values under `items`. One task can hold several items.
+Put your own values under `items`. One task can hold several items.
 
-| Option | What it does here |
-|---|---|
-| `path`, `key` | the API controller, and the name under which its answers hold the data |
-| `lookup` | how the module finds an existing item: by `descr`. The value must be unique. If you change it, the module adds a second item and does not rename the first |
-| `id_format` | items in this area have a name as their ID instead of a UUID |
-| `apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+The module finds an existing item by `descr`. The value must be unique. If you change it, the module adds a second item and does not rename the first.
 
 ### Good to know
 
@@ -116,49 +100,45 @@ For a new item, set the fields marked "yes". OPNsense fills in the default for a
 | `gateway` | |  |  | GatewayField |
 | `gatewayv6` | |  |  | GatewayField |
 
+### What the preset sets
+
+You need these values only to [override a part of the preset](../usage.md#override-a-part-of-a-preset).
+
+| Option | Value | What it does |
+|---|---|---|
+| `path` | `interfaces/assignment` | the API controller |
+| `key` | `interface` | the name under which its answers hold the data |
+| `lookup` | `descr` | how the module finds an existing item |
+| `id_format` | `name` | items have a name as their ID instead of a UUID |
+| `apply` | `interfaces/assignment/reconfigure` | the API call that applies the change. The module calls it once, and only after it changed something |
+
 ## Virtual IP
 
-Module: `routerops.opnsense.item`. The API user needs the privilege "Interfaces: Virtual IPs: Settings" (`page-firewall-virtualipaddress-edit`). [Usage](../usage.md) shows how to connect.
+Module: `routerops.opnsense.item`, preset: `interfaces_vip`. The API user needs the privilege "Interfaces: Virtual IPs: Settings" (`page-firewall-virtualipaddress-edit`). [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: Virtual IP
-  module_defaults:
-    routerops.opnsense.item:
-      path: "interfaces/vip_settings"
-      key: "vip"
-      lookup: ["descr"]
-      secret_fields: ["password"]
-      apply: "interfaces/vip_settings/reconfigure"
-  block:
-    - name: Add an IP alias on LAN
-      routerops.opnsense.item:
-        items:
-          - fields:
-              mode: "ipalias"
-              interface: "lan"
-              network: "10.250.1.250/24"
-              descr: "routerops example"
-```
+- name: Add an IP alias on LAN
+  routerops.opnsense.item:
+    preset: interfaces_vip
+    items:
+      - fields:
+          mode: "ipalias"
+          interface: "lan"
+          network: "10.250.1.250/24"
+          descr: "routerops example"
 
-More tasks for the same `block`:
-
-```yaml
 - name: Remove a virtual IP
   routerops.opnsense.item:
+    preset: interfaces_vip
     items:
       - fields:
           descr: "routerops example"
         state: "absent"
 ```
 
-Copy the options under `module_defaults` as they are. Put your own values under `items`. One task can hold several items.
+Put your own values under `items`. One task can hold several items.
 
-| Option | What it does here |
-|---|---|
-| `path`, `key` | the API controller, and the name under which its answers hold the data |
-| `lookup` | how the module finds an existing item: by `descr`. The value must be unique. If you change it, the module adds a second item and does not rename the first |
-| `secret_fields` | fields the module hides in its output |
-| `apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+The module finds an existing item by `descr`. The value must be unique. If you change it, the module adds a second item and does not rename the first.
 
 ### Good to know
 
@@ -189,47 +169,45 @@ For a new item, set the fields marked "yes". OPNsense fills in the default for a
 | `descr` | yes |  |  | DescriptionField |
 | `network` | | | | API only: address and prefix length (`10.250.1.240/24`), which OPNsense stores as `subnet` and `subnet_bits` |
 
+### What the preset sets
+
+You need these values only to [override a part of the preset](../usage.md#override-a-part-of-a-preset).
+
+| Option | Value | What it does |
+|---|---|---|
+| `path` | `interfaces/vip_settings` | the API controller |
+| `key` | `vip` | the name under which its answers hold the data |
+| `lookup` | `descr` | how the module finds an existing item |
+| `secret_fields` | `password` | fields the module hides in its output |
+| `apply` | `interfaces/vip_settings/reconfigure` | the API call that applies the change. The module calls it once, and only after it changed something |
+
 ## VLAN
 
-Module: `routerops.opnsense.item`. The API user needs the privilege "Interfaces: VLAN" (`page-interfaces-vlan-edit`). [Usage](../usage.md) shows how to connect.
+Module: `routerops.opnsense.item`, preset: `interfaces_vlan`. The API user needs the privilege "Interfaces: VLAN" (`page-interfaces-vlan-edit`). [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: VLAN
-  module_defaults:
-    routerops.opnsense.item:
-      path: "interfaces/vlan_settings"
-      key: "vlan"
-      lookup: ["descr"]
-      apply: "interfaces/vlan_settings/reconfigure"
-  block:
-    - name: Add a VLAN on the LAN port
-      routerops.opnsense.item:
-        items:
-          - fields:
-              if: "vtnet1"
-              tag: 4009
-              vlanif: "vlan0.4009"
-              descr: "routerops example"
-```
+- name: Add a VLAN on the LAN port
+  routerops.opnsense.item:
+    preset: interfaces_vlan
+    items:
+      - fields:
+          if: "vtnet1"
+          tag: 4009
+          vlanif: "vlan0.4009"
+          descr: "routerops example"
 
-More tasks for the same `block`:
-
-```yaml
 - name: Remove a VLAN
   routerops.opnsense.item:
+    preset: interfaces_vlan
     items:
       - fields:
           descr: "routerops example"
         state: "absent"
 ```
 
-Copy the options under `module_defaults` as they are. Put your own values under `items`. One task can hold several items.
+Put your own values under `items`. One task can hold several items.
 
-| Option | What it does here |
-|---|---|
-| `path`, `key` | the API controller, and the name under which its answers hold the data |
-| `lookup` | how the module finds an existing item: by `descr`. The value must be unique. If you change it, the module adds a second item and does not rename the first |
-| `apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+The module finds an existing item by `descr`. The value must be unique. If you change it, the module adds a second item and does not rename the first.
 
 ### Good to know
 
@@ -247,3 +225,14 @@ For a new item, set the fields marked "yes". OPNsense fills in the default for a
 | `proto` | |  | `802.1q`, `802.1ad` | OptionField |
 | `descr` | yes |  |  | DescriptionField |
 | `vlanif` | yes |  |  | TextField |
+
+### What the preset sets
+
+You need these values only to [override a part of the preset](../usage.md#override-a-part-of-a-preset).
+
+| Option | Value | What it does |
+|---|---|---|
+| `path` | `interfaces/vlan_settings` | the API controller |
+| `key` | `vlan` | the name under which its answers hold the data |
+| `lookup` | `descr` | how the module finds an existing item |
+| `apply` | `interfaces/vlan_settings/reconfigure` | the API call that applies the change. The module calls it once, and only after it changed something |

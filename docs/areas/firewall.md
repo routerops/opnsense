@@ -3,35 +3,22 @@
 
 ## Firewall alias
 
-Module: `routerops.opnsense.item`. The API user needs the privilege "Firewall: Alias: Edit" (`page-firewall-alias-edit`). [Usage](../usage.md) shows how to connect.
+Module: `routerops.opnsense.item`, preset: `firewall_alias`. The API user needs the privilege "Firewall: Alias: Edit" (`page-firewall-alias-edit`). [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: Firewall alias
-  module_defaults:
-    routerops.opnsense.item:
-      path: "firewall/alias"
-      key: "alias"
-      lookup: ["name"]
-      separators:
-        content: "\n"
-      secret_fields: ["password"]
-      apply: "firewall/alias/reconfigure"
-  block:
-    - name: Keep a host alias
-      routerops.opnsense.item:
-        items:
-          - fields:
-              name: "web_servers"
-              type: "host"
-              content: ["192.0.2.21", "192.0.2.22"]
-              description: "Web servers"
-```
+- name: Keep a host alias
+  routerops.opnsense.item:
+    preset: firewall_alias
+    items:
+      - fields:
+          name: "web_servers"
+          type: "host"
+          content: ["192.0.2.21", "192.0.2.22"]
+          description: "Web servers"
 
-More tasks for the same `block`:
-
-```yaml
 - name: Keep a port alias
   routerops.opnsense.item:
+    preset: firewall_alias
     items:
       - fields:
           name: "web_ports"
@@ -41,6 +28,7 @@ More tasks for the same `block`:
 
 - name: Read a built-in alias
   routerops.opnsense.item:
+    preset: firewall_alias
     return_fields: ["type"]
     items:
       - fields:
@@ -48,15 +36,9 @@ More tasks for the same `block`:
         state: "query"
 ```
 
-Copy the options under `module_defaults` as they are. Put your own values under `items`. One task can hold several items.
+Put your own values under `items`. One task can hold several items.
 
-| Option | What it does here |
-|---|---|
-| `path`, `key` | the API controller, and the name under which its answers hold the data |
-| `lookup` | how the module finds an existing item: by `name`. The value must be unique. If you change it, the module adds a second item and does not rename the first |
-| `separators` | the character between list values, where it is not a comma |
-| `secret_fields` | fields the module hides in its output |
-| `apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+The module finds an existing item by `name`. The value must be unique. If you change it, the module adds a second item and does not rename the first.
 
 ### Good to know
 
@@ -96,30 +78,32 @@ For a new item, set the fields marked "yes". OPNsense fills in the default for a
 | `out_pass_b` | |  |  | IntegerField, not stored |
 | `description` | |  |  | DescriptionField |
 
+### What the preset sets
+
+You need these values only to [override a part of the preset](../usage.md#override-a-part-of-a-preset).
+
+| Option | Value | What it does |
+|---|---|---|
+| `path` | `firewall/alias` | the API controller |
+| `key` | `alias` | the name under which its answers hold the data |
+| `lookup` | `name` | how the module finds an existing item |
+| `separators` | content: `"\n"` | the character between list values, where it is not a comma |
+| `secret_fields` | `password` | fields the module hides in its output |
+| `apply` | `firewall/alias/reconfigure` | the API call that applies the change. The module calls it once, and only after it changed something |
+
 ## Firewall alias GeoIP URL
 
-Module: `routerops.opnsense.settings`. The API user needs the privilege "Firewall: Alias: Edit" (`page-firewall-alias-edit`). [Usage](../usage.md) shows how to connect.
+Module: `routerops.opnsense.settings`, preset: `firewall_alias_geoip`. The API user needs the privilege "Firewall: Alias: Edit" (`page-firewall-alias-edit`). [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: Firewall alias GeoIP URL
-  module_defaults:
-    routerops.opnsense.settings:
-      path: "firewall/alias"
-      key: "alias.geoip"
-      apply: "firewall/alias/reconfigure"
-  block:
-    - name: Set the GeoIP database URL
-      routerops.opnsense.settings:
-        fields:
-          url: "https://geoip.example.test/GeoLite2-Country-CSV.zip"
+- name: Set the GeoIP database URL
+  routerops.opnsense.settings:
+    preset: firewall_alias_geoip
+    fields:
+      url: "https://geoip.example.test/GeoLite2-Country-CSV.zip"
 ```
 
-Copy the options under `module_defaults` as they are. Put your own values under `fields`, and list only the fields you want to manage.
-
-| Option | What it does here |
-|---|---|
-| `path`, `key` | the API controller, and the name under which its answers hold the data |
-| `apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+Put your own values under `fields`, and list only the fields you want to manage.
 
 ### Good to know
 
@@ -133,45 +117,41 @@ Fields you leave out keep their value. The list comes from `geoip` in [`Alias.xm
 |---|---|---|---|
 | `url` |  |  | UrlField |
 
+### What the preset sets
+
+You need these values only to [override a part of the preset](../usage.md#override-a-part-of-a-preset).
+
+| Option | Value | What it does |
+|---|---|---|
+| `path` | `firewall/alias` | the API controller |
+| `key` | `alias.geoip` | the name under which its answers hold the data |
+| `apply` | `firewall/alias/reconfigure` | the API call that applies the change. The module calls it once, and only after it changed something |
+
 ## Firewall category
 
-Module: `routerops.opnsense.item`. The API user needs the privilege "Firewall: Categories" (`page-firewall-categories`). [Usage](../usage.md) shows how to connect.
+Module: `routerops.opnsense.item`, preset: `firewall_category`. The API user needs the privilege "Firewall: Categories" (`page-firewall-categories`). [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: Firewall category
-  module_defaults:
-    routerops.opnsense.item:
-      path: "firewall/category"
-      key: "category"
-      lookup: ["name"]
-      always_send: ["name"]
-  block:
-    - name: Add a category
-      routerops.opnsense.item:
-        items:
-          - fields:
-              name: "rt_example"
-              color: "0088cc"
-```
+- name: Add a category
+  routerops.opnsense.item:
+    preset: firewall_category
+    items:
+      - fields:
+          name: "rt_example"
+          color: "0088cc"
 
-More tasks for the same `block`:
-
-```yaml
 - name: Remove a category
   routerops.opnsense.item:
+    preset: firewall_category
     items:
       - fields:
           name: "rt_example"
         state: "absent"
 ```
 
-Copy the options under `module_defaults` as they are. Put your own values under `items`. One task can hold several items.
+Put your own values under `items`. One task can hold several items.
 
-| Option | What it does here |
-|---|---|
-| `path`, `key` | the API controller, and the name under which its answers hold the data |
-| `lookup` | how the module finds an existing item: by `name`. The value must be unique. If you change it, the module adds a second item and does not rename the first |
-| `always_send` | fields the module sends with every update, even if they did not change |
+The module finds an existing item by `name`. The value must be unique. If you change it, the module adds a second item and does not rename the first.
 
 ### Good to know
 
@@ -187,58 +167,48 @@ For a new item, set the fields marked "yes". OPNsense fills in the default for a
 | `auto` | |  |  | BooleanField |
 | `color` | |  |  | TextField |
 
+### What the preset sets
+
+You need these values only to [override a part of the preset](../usage.md#override-a-part-of-a-preset).
+
+| Option | Value | What it does |
+|---|---|---|
+| `path` | `firewall/category` | the API controller |
+| `key` | `category` | the name under which its answers hold the data |
+| `lookup` | `name` | how the module finds an existing item |
+| `always_send` | `name` | fields the module sends with every update, even if they did not change |
+
 ## Firewall destination NAT
 
-Module: `routerops.opnsense.item`. The API user needs the privilege "Firewall: NAT: Destination NAT" (`page-firewall-nat-portforward-edit`). [Usage](../usage.md) shows how to connect.
+Module: `routerops.opnsense.item`, preset: `firewall_destination_nat`. The API user needs the privilege "Firewall: NAT: Destination NAT" (`page-firewall-nat-portforward-edit`). [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: Firewall destination NAT
-  module_defaults:
-    routerops.opnsense.item:
-      path: "firewall/d_nat"
-      key: "rule"
-      lookup: ["descr"]
-      actions:
-        add: "addRule"
-        del: "delRule"
-        get: "getRule"
-        search: "searchRule"
-        set: "setRule"
-      apply: "firewall/d_nat/apply"
-  block:
-    - name: Forward port 8080 on WAN to a LAN web server
-      routerops.opnsense.item:
-        items:
-          - fields:
-              interface: "wan"
-              protocol: "tcp"
-              destination:
-                network: "wanip"
-                port: "8080"
-              target: "10.250.1.50"
-              local-port: "80"
-              descr: "routerops example web"
-```
+- name: Forward port 8080 on WAN to a LAN web server
+  routerops.opnsense.item:
+    preset: firewall_destination_nat
+    items:
+      - fields:
+          interface: "wan"
+          protocol: "tcp"
+          destination:
+            network: "wanip"
+            port: "8080"
+          target: "10.250.1.50"
+          local-port: "80"
+          descr: "routerops example web"
 
-More tasks for the same `block`:
-
-```yaml
 - name: Remove a port forward
   routerops.opnsense.item:
+    preset: firewall_destination_nat
     items:
       - fields:
           descr: "routerops example web"
         state: "absent"
 ```
 
-Copy the options under `module_defaults` as they are. Put your own values under `items`. One task can hold several items.
+Put your own values under `items`. One task can hold several items.
 
-| Option | What it does here |
-|---|---|
-| `path`, `key` | the API controller, and the name under which its answers hold the data |
-| `lookup` | how the module finds an existing item: by `descr`. The value must be unique. If you change it, the module adds a second item and does not rename the first |
-| `actions` | the API action names of this area. They differ from the module defaults, so copy all of them |
-| `apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+The module finds an existing item by `descr`. The value must be unique. If you change it, the module adds a second item and does not rename the first.
 
 ### Good to know
 
@@ -280,42 +250,38 @@ For a new item, set the fields marked "yes". OPNsense fills in the default for a
 | `associated-rule-id` | |  |  | DNatAssociatedRuleField |
 | `created` | |  |  | JsonAuditField, not stored |
 
+### What the preset sets
+
+You need these values only to [override a part of the preset](../usage.md#override-a-part-of-a-preset).
+
+| Option | Value | What it does |
+|---|---|---|
+| `path` | `firewall/d_nat` | the API controller |
+| `key` | `rule` | the name under which its answers hold the data |
+| `lookup` | `descr` | how the module finds an existing item |
+| `actions` | search: `searchRule`, get: `getRule`, add: `addRule`, set: `setRule`, del: `delRule` | the API action names |
+| `apply` | `firewall/d_nat/apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+
 ## Firewall filter rule
 
-Module: `routerops.opnsense.item`. The API user needs the privilege "Firewall: Rules [new]" (`page-filter-api`). [Usage](../usage.md) shows how to connect.
+Module: `routerops.opnsense.item`, preset: `firewall_filter_rule`. The API user needs the privilege "Firewall: Rules [new]" (`page-filter-api`). [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: Firewall filter rule
-  module_defaults:
-    routerops.opnsense.item:
-      path: "firewall/filter"
-      key: "rule"
-      lookup: ["description"]
-      actions:
-        add: "addRule"
-        del: "delRule"
-        get: "getRule"
-        search: "searchRule"
-        set: "setRule"
-      apply: "firewall/filter/apply"
-  block:
-    - name: Allow HTTPS to the firewall from LAN
-      routerops.opnsense.item:
-        items:
-          - fields:
-              interface: "lan"
-              protocol: "TCP"
-              source_net: "lan"
-              destination_net: "(self)"
-              destination_port: "443"
-              description: "routerops example https"
-```
+- name: Allow HTTPS to the firewall from LAN
+  routerops.opnsense.item:
+    preset: firewall_filter_rule
+    items:
+      - fields:
+          interface: "lan"
+          protocol: "TCP"
+          source_net: "lan"
+          destination_net: "(self)"
+          destination_port: "443"
+          description: "routerops example https"
 
-More tasks for the same `block`:
-
-```yaml
 - name: Block a host on LAN
   routerops.opnsense.item:
+    preset: firewall_filter_rule
     items:
       - fields:
           action: "block"
@@ -324,20 +290,16 @@ More tasks for the same `block`:
 
 - name: Remove a filter rule
   routerops.opnsense.item:
+    preset: firewall_filter_rule
     items:
       - fields:
           description: "routerops example block"
         state: "absent"
 ```
 
-Copy the options under `module_defaults` as they are. Put your own values under `items`. One task can hold several items.
+Put your own values under `items`. One task can hold several items.
 
-| Option | What it does here |
-|---|---|
-| `path`, `key` | the API controller, and the name under which its answers hold the data |
-| `lookup` | how the module finds an existing item: by `description`. The value must be unique. If you change it, the module adds a second item and does not rename the first |
-| `actions` | the API action names of this area. They differ from the module defaults, so copy all of them |
-| `apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+The module finds an existing item by `description`. The value must be unique. If you change it, the module adds a second item and does not rename the first.
 
 ### Good to know
 
@@ -411,49 +373,45 @@ For a new item, set the fields marked "yes". OPNsense fills in the default for a
 | `description` | yes |  |  | DescriptionField |
 | `audit` | |  |  | JsonAuditField |
 
+### What the preset sets
+
+You need these values only to [override a part of the preset](../usage.md#override-a-part-of-a-preset).
+
+| Option | Value | What it does |
+|---|---|---|
+| `path` | `firewall/filter` | the API controller |
+| `key` | `rule` | the name under which its answers hold the data |
+| `lookup` | `description` | how the module finds an existing item |
+| `actions` | search: `searchRule`, get: `getRule`, add: `addRule`, set: `setRule`, del: `delRule` | the API action names |
+| `apply` | `firewall/filter/apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+
 ## Interface group
 
-Module: `routerops.opnsense.item`. The API user needs the privilege "Firewall: Groups" (`page-interfaces-groups-edit`). [Usage](../usage.md) shows how to connect.
+Module: `routerops.opnsense.item`, preset: `firewall_group`. The API user needs the privilege "Firewall: Groups" (`page-interfaces-groups-edit`). [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: Interface group
-  module_defaults:
-    routerops.opnsense.item:
-      path: "firewall/group"
-      key: "group"
-      lookup: ["ifname"]
-      always_send: ["ifname"]
-      apply: "firewall/group/reconfigure"
-  block:
-    - name: Add an interface group
-      routerops.opnsense.item:
-        items:
-          - fields:
-              ifname: "rtexample"
-              members: ["lan"]
-              sequence: 10
-              descr: "routerops example"
-```
+- name: Add an interface group
+  routerops.opnsense.item:
+    preset: firewall_group
+    items:
+      - fields:
+          ifname: "rtexample"
+          members: ["lan"]
+          sequence: 10
+          descr: "routerops example"
 
-More tasks for the same `block`:
-
-```yaml
 - name: Remove an interface group
   routerops.opnsense.item:
+    preset: firewall_group
     items:
       - fields:
           ifname: "rtexample"
         state: "absent"
 ```
 
-Copy the options under `module_defaults` as they are. Put your own values under `items`. One task can hold several items.
+Put your own values under `items`. One task can hold several items.
 
-| Option | What it does here |
-|---|---|
-| `path`, `key` | the API controller, and the name under which its answers hold the data |
-| `lookup` | how the module finds an existing item: by `ifname`. The value must be unique. If you change it, the module adds a second item and does not rename the first |
-| `always_send` | fields the module sends with every update, even if they did not change |
-| `apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+The module finds an existing item by `ifname`. The value must be unique. If you change it, the module adds a second item and does not rename the first.
 
 ### Good to know
 
@@ -471,54 +429,45 @@ For a new item, set the fields marked "yes". OPNsense fills in the default for a
 | `sequence` | | `0` |  | IntegerField |
 | `descr` | |  |  | DescriptionField |
 
+### What the preset sets
+
+You need these values only to [override a part of the preset](../usage.md#override-a-part-of-a-preset).
+
+| Option | Value | What it does |
+|---|---|---|
+| `path` | `firewall/group` | the API controller |
+| `key` | `group` | the name under which its answers hold the data |
+| `lookup` | `ifname` | how the module finds an existing item |
+| `always_send` | `ifname` | fields the module sends with every update, even if they did not change |
+| `apply` | `firewall/group/reconfigure` | the API call that applies the change. The module calls it once, and only after it changed something |
+
 ## Firewall NPT
 
-Module: `routerops.opnsense.item`. The API user needs the privilege "Firewall: NAT: NPTv6" (`page-firewall-nat-npt`). [Usage](../usage.md) shows how to connect.
+Module: `routerops.opnsense.item`, preset: `firewall_npt`. The API user needs the privilege "Firewall: NAT: NPTv6" (`page-firewall-nat-npt`). [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: Firewall NPT
-  module_defaults:
-    routerops.opnsense.item:
-      path: "firewall/npt"
-      key: "rule"
-      lookup: ["description"]
-      actions:
-        add: "addRule"
-        del: "delRule"
-        get: "getRule"
-        search: "searchRule"
-        set: "setRule"
-      apply: "firewall/npt/apply"
-  block:
-    - name: Add an NPT rule
-      routerops.opnsense.item:
-        items:
-          - fields:
-              interface: "lan"
-              source_net: "2001:db8:120::/48"
-              destination_net: "2001:db8:121::/48"
-              description: "routerops example"
-```
+- name: Add an NPT rule
+  routerops.opnsense.item:
+    preset: firewall_npt
+    items:
+      - fields:
+          interface: "lan"
+          source_net: "2001:db8:120::/48"
+          destination_net: "2001:db8:121::/48"
+          description: "routerops example"
 
-More tasks for the same `block`:
-
-```yaml
 - name: Remove an NPT rule
   routerops.opnsense.item:
+    preset: firewall_npt
     items:
       - fields:
           description: "routerops example"
         state: "absent"
 ```
 
-Copy the options under `module_defaults` as they are. Put your own values under `items`. One task can hold several items.
+Put your own values under `items`. One task can hold several items.
 
-| Option | What it does here |
-|---|---|
-| `path`, `key` | the API controller, and the name under which its answers hold the data |
-| `lookup` | how the module finds an existing item: by `description`. The value must be unique. If you change it, the module adds a second item and does not rename the first |
-| `actions` | the API action names of this area. They differ from the module defaults, so copy all of them |
-| `apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+The module finds an existing item by `description`. The value must be unique. If you change it, the module adds a second item and does not rename the first.
 
 ### Good to know
 
@@ -543,39 +492,35 @@ For a new item, set the fields marked "yes". OPNsense fills in the default for a
 | `description` | yes |  |  | DescriptionField |
 | `audit` | |  |  | JsonAuditField |
 
+### What the preset sets
+
+You need these values only to [override a part of the preset](../usage.md#override-a-part-of-a-preset).
+
+| Option | Value | What it does |
+|---|---|---|
+| `path` | `firewall/npt` | the API controller |
+| `key` | `rule` | the name under which its answers hold the data |
+| `lookup` | `description` | how the module finds an existing item |
+| `actions` | search: `searchRule`, get: `getRule`, add: `addRule`, set: `setRule`, del: `delRule` | the API action names |
+| `apply` | `firewall/npt/apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+
 ## Firewall one-to-one NAT
 
-Module: `routerops.opnsense.item`. The API user needs the privilege "Firewall: NAT: 1:1" (`page-firewall-nat-1-1-edit`). [Usage](../usage.md) shows how to connect.
+Module: `routerops.opnsense.item`, preset: `firewall_one_to_one_nat`. The API user needs the privilege "Firewall: NAT: 1:1" (`page-firewall-nat-1-1-edit`). [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: Firewall one-to-one NAT
-  module_defaults:
-    routerops.opnsense.item:
-      path: "firewall/one_to_one"
-      key: "rule"
-      lookup: ["description"]
-      actions:
-        add: "addRule"
-        del: "delRule"
-        get: "getRule"
-        search: "searchRule"
-        set: "setRule"
-      apply: "firewall/one_to_one/apply"
-  block:
-    - name: Map a LAN host to a WAN address
-      routerops.opnsense.item:
-        items:
-          - fields:
-              source_net: "10.250.1.50"
-              external: "10.250.0.50"
-              description: "routerops example one"
-```
+- name: Map a LAN host to a WAN address
+  routerops.opnsense.item:
+    preset: firewall_one_to_one_nat
+    items:
+      - fields:
+          source_net: "10.250.1.50"
+          external: "10.250.0.50"
+          description: "routerops example one"
 
-More tasks for the same `block`:
-
-```yaml
 - name: Keep only the listed one-to-one rules
   routerops.opnsense.item:
+    preset: firewall_one_to_one_nat
     purge: true
     items:
       - fields:
@@ -589,20 +534,16 @@ More tasks for the same `block`:
 
 - name: Remove a one-to-one rule
   routerops.opnsense.item:
+    preset: firewall_one_to_one_nat
     items:
       - fields:
           description: "routerops example two"
         state: "absent"
 ```
 
-Copy the options under `module_defaults` as they are. Put your own values under `items`. One task can hold several items.
+Put your own values under `items`. One task can hold several items.
 
-| Option | What it does here |
-|---|---|
-| `path`, `key` | the API controller, and the name under which its answers hold the data |
-| `lookup` | how the module finds an existing item: by `description`. The value must be unique. If you change it, the module adds a second item and does not rename the first |
-| `actions` | the API action names of this area. They differ from the module defaults, so copy all of them |
-| `apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+The module finds an existing item by `description`. The value must be unique. If you change it, the module adds a second item and does not rename the first.
 
 ### Good to know
 
@@ -631,53 +572,44 @@ For a new item, set the fields marked "yes". OPNsense fills in the default for a
 | `description` | yes |  |  | DescriptionField |
 | `audit` | |  |  | JsonAuditField |
 
+### What the preset sets
+
+You need these values only to [override a part of the preset](../usage.md#override-a-part-of-a-preset).
+
+| Option | Value | What it does |
+|---|---|---|
+| `path` | `firewall/one_to_one` | the API controller |
+| `key` | `rule` | the name under which its answers hold the data |
+| `lookup` | `description` | how the module finds an existing item |
+| `actions` | search: `searchRule`, get: `getRule`, add: `addRule`, set: `setRule`, del: `delRule` | the API action names |
+| `apply` | `firewall/one_to_one/apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+
 ## Firewall source NAT rule
 
-Module: `routerops.opnsense.item`. The API user needs the privilege "Firewall: NAT: Source NAT" (`page-filter-snat-api`). [Usage](../usage.md) shows how to connect.
+Module: `routerops.opnsense.item`, preset: `firewall_source_nat`. The API user needs the privilege "Firewall: NAT: Source NAT" (`page-filter-snat-api`). [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: Firewall source NAT rule
-  module_defaults:
-    routerops.opnsense.item:
-      path: "firewall/source_nat"
-      key: "rule"
-      lookup: ["description"]
-      actions:
-        add: "addRule"
-        del: "delRule"
-        get: "getRule"
-        search: "searchRule"
-        set: "setRule"
-      apply: "firewall/source_nat/apply"
-  block:
-    - name: Translate a LAN subnet on WAN
-      routerops.opnsense.item:
-        items:
-          - fields:
-              interface: "wan"
-              source_net: "10.250.1.0/24"
-              description: "routerops example lan"
-```
+- name: Translate a LAN subnet on WAN
+  routerops.opnsense.item:
+    preset: firewall_source_nat
+    items:
+      - fields:
+          interface: "wan"
+          source_net: "10.250.1.0/24"
+          description: "routerops example lan"
 
-More tasks for the same `block`:
-
-```yaml
 - name: Remove a source NAT rule
   routerops.opnsense.item:
+    preset: firewall_source_nat
     items:
       - fields:
           description: "routerops example lan"
         state: "absent"
 ```
 
-Copy the options under `module_defaults` as they are. Put your own values under `items`. One task can hold several items.
+Put your own values under `items`. One task can hold several items.
 
-| Option | What it does here |
-|---|---|
-| `path`, `key` | the API controller, and the name under which its answers hold the data |
-| `lookup` | how the module finds an existing item: by `description`. The value must be unique. If you change it, the module adds a second item and does not rename the first |
-| `actions` | the API action names of this area. They differ from the module defaults, so copy all of them |
-| `apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+The module finds an existing item by `description`. The value must be unique. If you change it, the module adds a second item and does not rename the first.
 
 ### Good to know
 
@@ -717,30 +649,31 @@ For a new item, set the fields marked "yes". OPNsense fills in the default for a
 | `description` | yes |  |  | DescriptionField |
 | `audit` | |  |  | JsonAuditField |
 
+### What the preset sets
+
+You need these values only to [override a part of the preset](../usage.md#override-a-part-of-a-preset).
+
+| Option | Value | What it does |
+|---|---|---|
+| `path` | `firewall/source_nat` | the API controller |
+| `key` | `rule` | the name under which its answers hold the data |
+| `lookup` | `description` | how the module finds an existing item |
+| `actions` | search: `searchRule`, get: `getRule`, add: `addRule`, set: `setRule`, del: `delRule` | the API action names |
+| `apply` | `firewall/source_nat/apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+
 ## Firewall outbound NAT mode
 
-Module: `routerops.opnsense.settings`. The API user needs the privilege "Firewall: NAT: Source NAT" (`page-filter-snat-api`). [Usage](../usage.md) shows how to connect.
+Module: `routerops.opnsense.settings`, preset: `firewall_source_nat_general`. The API user needs the privilege "Firewall: NAT: Source NAT" (`page-filter-snat-api`). [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: Firewall outbound NAT mode
-  module_defaults:
-    routerops.opnsense.settings:
-      path: "firewall/source_nat"
-      key: "filter.general"
-      apply: "firewall/source_nat/apply"
-  block:
-    - name: Use hybrid outbound NAT
-      routerops.opnsense.settings:
-        fields:
-          snat_mode: "hybrid"
+- name: Use hybrid outbound NAT
+  routerops.opnsense.settings:
+    preset: firewall_source_nat_general
+    fields:
+      snat_mode: "hybrid"
 ```
 
-Copy the options under `module_defaults` as they are. Put your own values under `fields`, and list only the fields you want to manage.
-
-| Option | What it does here |
-|---|---|
-| `path`, `key` | the API controller, and the name under which its answers hold the data |
-| `apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+Put your own values under `fields`, and list only the fields you want to manage.
 
 ### Fields
 
@@ -749,3 +682,13 @@ Fields you leave out keep their value. The list comes from `general` in [`Filter
 | Field | Default | Values | Type |
 |---|---|---|---|
 | `snat_mode` | `automatic` | `automatic`, `hybrid`, `advanced`, `disabled` | SNatModeField, not stored |
+
+### What the preset sets
+
+You need these values only to [override a part of the preset](../usage.md#override-a-part-of-a-preset).
+
+| Option | Value | What it does |
+|---|---|---|
+| `path` | `firewall/source_nat` | the API controller |
+| `key` | `filter.general` | the name under which its answers hold the data |
+| `apply` | `firewall/source_nat/apply` | the API call that applies the change. The module calls it once, and only after it changed something |

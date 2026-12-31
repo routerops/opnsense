@@ -1,6 +1,5 @@
 {# SPDX-FileCopyrightText: routerops.opnsense contributors #}
 {# SPDX-License-Identifier: GPL-3.0-or-later #}
-{% from 'example.yml.j2' import example_task, example_block, short_task %}
-{{ example_task(opnsense_docs_entry, opnsense_docs_example) }}
-{{ example_block(opnsense_docs_entry) }}
-{{ short_task(opnsense_docs_entry, opnsense_docs_example) }}
+{% from 'example.yml.j2' import example_task %}
+{{ example_task(opnsense_docs_id, opnsense_docs_entry, opnsense_docs_example, connection=true) }}
+{{ example_task(opnsense_docs_id, opnsense_docs_entry, opnsense_docs_example) }}

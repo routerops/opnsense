@@ -13,96 +13,37 @@
 {{ ' ' ~ (v | to_json(ensure_ascii=False)) }}
 {%- endif -%}
 {%- endmacro -%}
-{% macro example_task(e, x) -%}
+{% macro module_args(e, x) -%}
+{% if x.get('purge') %}
+    purge: true
+{% endif %}
+{% if x.get('return_fields') %}
+    return_fields:{{ yaml_value(x['return_fields'], 6) }}
+{% endif %}
+{% if e['module'] == 'item' %}
+    items:
+{% for i in x['items'] %}
+      - fields:{{ yaml_value(i['fields'], 10) }}
+{% if i.get('write_only') %}
+        write_only:{{ yaml_value(i['write_only'], 10) }}
+{% endif %}
+{% if i.get('state') %}
+        state:{{ yaml_value(i['state'], 8) }}
+{% endif %}
+{% endfor %}
+{% else %}
+    fields:{{ yaml_value(x['fields'], 6) }}
+{% endif %}
+{%- endmacro %}
+{% macro example_task(id, e, x, connection=false) -%}
 - name: {{ x['name'] }}
   routerops.opnsense.{{ e['module'] }}:
+{% if connection %}
     url: https://fw.example
 {% raw %}    api_key: "{{ opnsense_api_key }}"
     api_secret: "{{ opnsense_api_secret }}"
 {% endraw %}
-    path:{{ yaml_value(e['path'], 6) }}
-    key:{{ yaml_value(e['key'], 6) }}
-{% if e['module'] == 'item' %}
-    lookup:{{ yaml_value(e['lookup'], 6) }}
 {% endif %}
-{% for opt in ['actions', 'separators'] if e.get(opt) %}
-    {{ opt }}:{{ yaml_value(e[opt] | dictsort | items2dict(key_name=0, value_name=1), 6) }}
-{% endfor %}
-{% if e.get('ordered_fields') %}
-    ordered_fields:{{ yaml_value(e['ordered_fields'], 6) }}
-{% endif %}
-{% if e.get('secret_fields') %}
-    secret_fields:{{ yaml_value(e['secret_fields'], 6) }}
-{% endif %}
-{% if e.get('always_send') %}
-    always_send:{{ yaml_value(e['always_send'], 6) }}
-{% endif %}
-{% if e.get('id_format') %}
-    id_format:{{ yaml_value(e['id_format'], 6) }}
-{% endif %}
-{% if e.get('apply') %}
-    apply:{{ yaml_value(e['apply'], 6) }}
-{% endif %}
-{% if e['module'] == 'item' %}
-{% if x.get('purge') %}
-    purge: true
-{% endif %}
-{% if x.get('return_fields') %}
-    return_fields:{{ yaml_value(x['return_fields'], 6) }}
-{% endif %}
-    items:
-{% for i in x['items'] %}
-      - fields:{{ yaml_value(i['fields'], 10) }}
-{% if i.get('write_only') %}
-        write_only:{{ yaml_value(i['write_only'], 10) }}
-{% endif %}
-{% if i.get('state') %}
-        state:{{ yaml_value(i['state'], 8) }}
-{% endif %}
-{% endfor %}
-{% else %}
-    fields:{{ yaml_value(x['fields'], 6) }}
-{% endif %}
-{%- endmacro %}
-{% macro short_task(e, x) -%}
-- name: {{ x['name'] }}
-  routerops.opnsense.{{ e['module'] }}:
-{% if e['module'] == 'item' %}
-{% if x.get('purge') %}
-    purge: true
-{% endif %}
-{% if x.get('return_fields') %}
-    return_fields:{{ yaml_value(x['return_fields'], 6) }}
-{% endif %}
-    items:
-{% for i in x['items'] %}
-      - fields:{{ yaml_value(i['fields'], 10) }}
-{% if i.get('write_only') %}
-        write_only:{{ yaml_value(i['write_only'], 10) }}
-{% endif %}
-{% if i.get('state') %}
-        state:{{ yaml_value(i['state'], 8) }}
-{% endif %}
-{% endfor %}
-{% else %}
-    fields:{{ yaml_value(x['fields'], 6) }}
-{% endif %}
-{%- endmacro %}
-{% macro example_block(e) -%}
-- name: {{ e['title'] }}
-  module_defaults:
-    routerops.opnsense.{{ e['module'] }}:
-      path:{{ yaml_value(e['path'], 8) }}
-      key:{{ yaml_value(e['key'], 8) }}
-{% if e['module'] == 'item' %}
-      lookup:{{ yaml_value(e['lookup'], 8) }}
-{% endif %}
-{% for opt in ['actions', 'separators'] if e.get(opt) %}
-      {{ opt }}:{{ yaml_value(e[opt] | dictsort | items2dict(key_name=0, value_name=1), 8) }}
-{% endfor %}
-{% for opt in ['ordered_fields', 'secret_fields', 'always_send', 'id_format', 'apply'] if e.get(opt) %}
-      {{ opt }}:{{ yaml_value(e[opt], 8) }}
-{% endfor %}
-  block:
-{{ short_task(e, e['examples'][0]) | trim | indent(4, first=true) }}
+    preset: {{ id }}
+{{ module_args(e, x) }}
 {%- endmacro %}

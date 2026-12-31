@@ -1,6 +1,6 @@
 {# SPDX-FileCopyrightText: routerops.opnsense contributors #}
 {# SPDX-License-Identifier: GPL-3.0-or-later #}
-{% from 'example.yml.j2' import example_block, short_task %}
+{% from 'example.yml.j2' import example_task, yaml_value %}
 {% from 'source-url.j2' import source_url %}
 {% macro codes(values) %}{{ values | map('regex_replace', '^(.*)$', '`\\1`') | join(', ') }}{% endmacro %}
 <!-- Generated from meta/areas/ by make docs; do not edit. -->
@@ -11,50 +11,18 @@
 
 ## {{ e['title'] }}
 
-Module: `routerops.opnsense.{{ e['module'] }}`. The API user needs the privilege{{ 's' if e['privileges'] | length > 1 }} {% for p in e['privileges'] %}"{{ p['title'] }}" (`{{ p['name'] }}`){{ ' and ' if not loop.last }}{% endfor %}.{{ ' Install the plugin `' ~ e['plugin'] ~ '`.' if e.get('plugin') }}{{ ' Needs OPNsense ' ~ e['min_version'] ~ ' or newer.' if e.get('min_version') }} [Usage](../usage.md) shows how to connect.
+Module: `routerops.opnsense.{{ e['module'] }}`, preset: `{{ entry['key'] }}`. The API user needs the privilege{{ 's' if e['privileges'] | length > 1 }} {% for p in e['privileges'] %}"{{ p['title'] }}" (`{{ p['name'] }}`){{ ' and ' if not loop.last }}{% endfor %}.{{ ' Install the plugin `' ~ e['plugin'] ~ '`.' if e.get('plugin') }}{{ ' Needs OPNsense ' ~ e['min_version'] ~ ' or newer.' if e.get('min_version') }} [Usage](../usage.md) shows how to connect.
 
 ```yaml
-{{ example_block(e) | trim }}
-```
-{% if e['examples'] | length > 1 %}
-
-More tasks for the same `block`:
-
-```yaml
-{% for x in e['examples'][1:] %}
-{{ '\n' if not loop.first }}{{ short_task(e, x) | trim }}
+{% for x in e['examples'] %}
+{{ '\n' if not loop.first }}{{ example_task(entry['key'], e, x) | trim }}
 {% endfor %}
 ```
-{% endif %}
 
-Copy the options under `module_defaults` as they are. {{ 'Put your own values under `items`. One task can hold several items.' if is_item else 'Put your own values under `fields`, and list only the fields you want to manage.' }}
-
-| Option | What it does here |
-|---|---|
-| `path`, `key` | the API controller, and the name under which its answers hold the data |
+{{ 'Put your own values under `items`. One task can hold several items.' if is_item else 'Put your own values under `fields`, and list only the fields you want to manage.' }}
 {% if is_item %}
-| `lookup` | how the module finds an existing item: by {{ codes(e['lookup']) }}. {{ 'The value' if e['lookup'] | length == 1 else 'The combination' }} must be unique. If you change it, the module adds a second item and does not rename the first |
-{% endif %}
-{% if e.get('actions') %}
-| `actions` | the API action names of this area. They differ from the module defaults, so copy all of them |
-{% endif %}
-{% if e.get('separators') %}
-| `separators` | the character between list values, where it is not a comma |
-{% endif %}
-{% if e.get('ordered_fields') %}
-| `ordered_fields` | lists where the order matters |
-{% endif %}
-{% if e.get('secret_fields') %}
-| `secret_fields` | fields the module hides in its output |
-{% endif %}
-{% if e.get('always_send') %}
-| `always_send` | fields the module sends with every update, even if they did not change |
-{% endif %}
-{% if e.get('id_format') %}
-| `id_format` | items in this area have a name as their ID instead of a UUID |
-{% endif %}
-{% if e.get('apply') %}
-| `apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+
+The module finds an existing item by {{ codes(e['lookup']) }}. {{ 'The value' if e['lookup'] | length == 1 else 'The combination' }} must be unique. If you change it, the module adds a second item and does not rename the first.
 {% endif %}
 {% if e.get('write_only') %}
 
@@ -83,4 +51,37 @@ Copy the options under `module_defaults` as they are. {{ 'Put your own values un
 {% for name, description in e.get('api_fields', {}) | dictsort %}
 | `{{ name }}` |{{ ' |' if is_item }} | | API only: {{ description }} |
 {% endfor %}
+
+### What the preset sets
+
+You need these values only to [override a part of the preset](../usage.md#override-a-part-of-a-preset).
+
+| Option | Value | What it does |
+|---|---|---|
+| `path` | `{{ e['path'] }}` | the API controller |
+| `key` | `{{ e['key'] }}` | the name under which its answers hold the data |
+{% if is_item %}
+| `lookup` | {{ codes(e['lookup']) }} | how the module finds an existing item |
+{% endif %}
+{% if e.get('actions') %}
+| `actions` | {% for role in ['search', 'get', 'add', 'set', 'del'] if role in e['actions'] %}{{ ', ' if not loop.first }}{{ role }}: `{{ e['actions'][role] }}`{% endfor %} | the API action names |
+{% endif %}
+{% for name, separator in e.get('separators', {}) | dictsort %}
+| `separators` | {{ name }}: `{{ separator | to_json }}` | the character between list values, where it is not a comma |
+{% endfor %}
+{% if e.get('ordered_fields') %}
+| `ordered_fields` | {{ codes(e['ordered_fields']) }} | lists where the order matters |
+{% endif %}
+{% if e.get('secret_fields') %}
+| `secret_fields` | {{ codes(e['secret_fields']) if e['secret_fields'] | length <= 10 else 'the ' ~ e['secret_fields'] | length ~ ' fields marked "(secret)" above' }} | fields the module hides in its output |
+{% endif %}
+{% if e.get('always_send') %}
+| `always_send` | {{ codes(e['always_send']) }} | fields the module sends with every update, even if they did not change |
+{% endif %}
+{% if e.get('id_format') %}
+| `id_format` | `{{ e['id_format'] }}` | items have a name as their ID instead of a UUID |
+{% endif %}
+{% if e.get('apply') %}
+| `apply` | `{{ e['apply'] }}` | the API call that applies the change. The module calls it once, and only after it changed something |
+{% endif %}
 {% endfor %}

@@ -3,52 +3,31 @@
 
 ## ACL
 
-Module: `routerops.opnsense.item`. The API user needs the privilege "Services: Unbound" (`page-services-unbound`). [Usage](../usage.md) shows how to connect.
+Module: `routerops.opnsense.item`, preset: `unbound_acl`. The API user needs the privilege "Services: Unbound" (`page-services-unbound`). [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: ACL
-  module_defaults:
-    routerops.opnsense.item:
-      path: "unbound/settings"
-      key: "acl"
-      lookup: ["name"]
-      actions:
-        add: "addAcl"
-        del: "delAcl"
-        get: "getAcl"
-        search: "searchAcl"
-        set: "setAcl"
-      apply: "unbound/service/reconfigure"
-  block:
-    - name: Allow a network
-      routerops.opnsense.item:
-        items:
-          - fields:
-              name: "routerops_example"
-              action: "allow"
-              networks: ["10.250.72.0/24"]
-              description: "routerops example"
-```
+- name: Allow a network
+  routerops.opnsense.item:
+    preset: unbound_acl
+    items:
+      - fields:
+          name: "routerops_example"
+          action: "allow"
+          networks: ["10.250.72.0/24"]
+          description: "routerops example"
 
-More tasks for the same `block`:
-
-```yaml
 - name: Remove an ACL
   routerops.opnsense.item:
+    preset: unbound_acl
     items:
       - fields:
           name: "routerops_example"
         state: "absent"
 ```
 
-Copy the options under `module_defaults` as they are. Put your own values under `items`. One task can hold several items.
+Put your own values under `items`. One task can hold several items.
 
-| Option | What it does here |
-|---|---|
-| `path`, `key` | the API controller, and the name under which its answers hold the data |
-| `lookup` | how the module finds an existing item: by `name`. The value must be unique. If you change it, the module adds a second item and does not rename the first |
-| `actions` | the API action names of this area. They differ from the module defaults, so copy all of them |
-| `apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+The module finds an existing item by `name`. The value must be unique. If you change it, the module adds a second item and does not rename the first.
 
 ### Good to know
 
@@ -66,39 +45,35 @@ For a new item, set the fields marked "yes". OPNsense fills in the default for a
 | `networks` | yes |  |  | NetworkField, multiple |
 | `description` | |  |  | DescriptionField |
 
+### What the preset sets
+
+You need these values only to [override a part of the preset](../usage.md#override-a-part-of-a-preset).
+
+| Option | Value | What it does |
+|---|---|---|
+| `path` | `unbound/settings` | the API controller |
+| `key` | `acl` | the name under which its answers hold the data |
+| `lookup` | `name` | how the module finds an existing item |
+| `actions` | search: `searchAcl`, get: `getAcl`, add: `addAcl`, set: `setAcl`, del: `delAcl` | the API action names |
+| `apply` | `unbound/service/reconfigure` | the API call that applies the change. The module calls it once, and only after it changed something |
+
 ## Query forward
 
-Module: `routerops.opnsense.item`. The API user needs the privilege "Services: Unbound" (`page-services-unbound`). [Usage](../usage.md) shows how to connect.
+Module: `routerops.opnsense.item`, preset: `unbound_forward`. The API user needs the privilege "Services: Unbound" (`page-services-unbound`). [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: Query forward
-  module_defaults:
-    routerops.opnsense.item:
-      path: "unbound/settings"
-      key: "dot"
-      lookup: ["domain", "server"]
-      actions:
-        add: "addForward"
-        del: "delForward"
-        get: "getForward"
-        search: "searchForward"
-        set: "setForward"
-      apply: "unbound/service/reconfigure"
-  block:
-    - name: Forward a domain
-      routerops.opnsense.item:
-        items:
-          - fields:
-              domain: "routerops.test"
-              server: "10.250.1.53"
-              description: "routerops example"
-```
+- name: Forward a domain
+  routerops.opnsense.item:
+    preset: unbound_forward
+    items:
+      - fields:
+          domain: "routerops.test"
+          server: "10.250.1.53"
+          description: "routerops example"
 
-More tasks for the same `block`:
-
-```yaml
 - name: Remove a forward
   routerops.opnsense.item:
+    preset: unbound_forward
     items:
       - fields:
           domain: "routerops.test"
@@ -106,14 +81,9 @@ More tasks for the same `block`:
         state: "absent"
 ```
 
-Copy the options under `module_defaults` as they are. Put your own values under `items`. One task can hold several items.
+Put your own values under `items`. One task can hold several items.
 
-| Option | What it does here |
-|---|---|
-| `path`, `key` | the API controller, and the name under which its answers hold the data |
-| `lookup` | how the module finds an existing item: by `domain`, `server`. The combination must be unique. If you change it, the module adds a second item and does not rename the first |
-| `actions` | the API action names of this area. They differ from the module defaults, so copy all of them |
-| `apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+The module finds an existing item by `domain`, `server`. The combination must be unique. If you change it, the module adds a second item and does not rename the first.
 
 ### Good to know
 
@@ -135,30 +105,31 @@ For a new item, set the fields marked "yes". OPNsense fills in the default for a
 | `forward_first` | | `0` |  | BooleanField |
 | `description` | |  |  | DescriptionField |
 
+### What the preset sets
+
+You need these values only to [override a part of the preset](../usage.md#override-a-part-of-a-preset).
+
+| Option | Value | What it does |
+|---|---|---|
+| `path` | `unbound/settings` | the API controller |
+| `key` | `dot` | the name under which its answers hold the data |
+| `lookup` | `domain`, `server` | how the module finds an existing item |
+| `actions` | search: `searchForward`, get: `getForward`, add: `addForward`, set: `setForward`, del: `delForward` | the API action names |
+| `apply` | `unbound/service/reconfigure` | the API call that applies the change. The module calls it once, and only after it changed something |
+
 ## Unbound general
 
-Module: `routerops.opnsense.settings`. The API user needs the privilege "Services: Unbound" (`page-services-unbound`). [Usage](../usage.md) shows how to connect.
+Module: `routerops.opnsense.settings`, preset: `unbound_general`. The API user needs the privilege "Services: Unbound" (`page-services-unbound`). [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: Unbound general
-  module_defaults:
-    routerops.opnsense.settings:
-      path: "unbound/settings"
-      key: "unbound.general"
-      apply: "unbound/service/reconfigureGeneral"
-  block:
-    - name: Enable TXT records for host overrides
-      routerops.opnsense.settings:
-        fields:
-          txtsupport: true
+- name: Enable TXT records for host overrides
+  routerops.opnsense.settings:
+    preset: unbound_general
+    fields:
+      txtsupport: true
 ```
 
-Copy the options under `module_defaults` as they are. Put your own values under `fields`, and list only the fields you want to manage.
-
-| Option | What it does here |
-|---|---|
-| `path`, `key` | the API controller, and the name under which its answers hold the data |
-| `apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+Put your own values under `fields`, and list only the fields you want to manage.
 
 ### Good to know
 
@@ -190,40 +161,34 @@ Fields you leave out keep their value. The list comes from `general` in [`Unboun
 | `outgoing_interface` |  |  | UnboundInterfaceField, multiple |
 | `enable_wpad` |  |  | BooleanField |
 
+### What the preset sets
+
+You need these values only to [override a part of the preset](../usage.md#override-a-part-of-a-preset).
+
+| Option | Value | What it does |
+|---|---|---|
+| `path` | `unbound/settings` | the API controller |
+| `key` | `unbound.general` | the name under which its answers hold the data |
+| `apply` | `unbound/service/reconfigureGeneral` | the API call that applies the change. The module calls it once, and only after it changed something |
+
 ## Host alias
 
-Module: `routerops.opnsense.item`. The API user needs the privilege "Services: Unbound" (`page-services-unbound`). [Usage](../usage.md) shows how to connect.
+Module: `routerops.opnsense.item`, preset: `unbound_host_alias`. The API user needs the privilege "Services: Unbound" (`page-services-unbound`). [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: Host alias
-  module_defaults:
-    routerops.opnsense.item:
-      path: "unbound/settings"
-      key: "alias"
-      lookup: ["host", "hostname", "domain"]
-      actions:
-        add: "addHostAlias"
-        del: "delHostAlias"
-        get: "getHostAlias"
-        search: "searchHostAlias"
-        set: "setHostAlias"
-      apply: "unbound/service/reconfigure"
-  block:
-    - name: Add an alias for the example host
-      routerops.opnsense.item:
-        items:
-          - fields:
-              host: "HOST_OVERRIDE_UUID"
-              hostname: "rt-example-alias"
-              domain: ""
-              description: "routerops example"
-```
+- name: Add an alias for the example host
+  routerops.opnsense.item:
+    preset: unbound_host_alias
+    items:
+      - fields:
+          host: "HOST_OVERRIDE_UUID"
+          hostname: "rt-example-alias"
+          domain: ""
+          description: "routerops example"
 
-More tasks for the same `block`:
-
-```yaml
 - name: Remove the alias
   routerops.opnsense.item:
+    preset: unbound_host_alias
     items:
       - fields:
           host: "HOST_OVERRIDE_UUID"
@@ -232,14 +197,9 @@ More tasks for the same `block`:
         state: "absent"
 ```
 
-Copy the options under `module_defaults` as they are. Put your own values under `items`. One task can hold several items.
+Put your own values under `items`. One task can hold several items.
 
-| Option | What it does here |
-|---|---|
-| `path`, `key` | the API controller, and the name under which its answers hold the data |
-| `lookup` | how the module finds an existing item: by `host`, `hostname`, `domain`. The combination must be unique. If you change it, the module adds a second item and does not rename the first |
-| `actions` | the API action names of this area. They differ from the module defaults, so copy all of them |
-| `apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+The module finds an existing item by `host`, `hostname`, `domain`. The combination must be unique. If you change it, the module adds a second item and does not rename the first.
 
 ### Good to know
 
@@ -257,41 +217,37 @@ For a new item, set the fields marked "yes". OPNsense fills in the default for a
 | `domain` | yes |  |  | TextField |
 | `description` | |  |  | DescriptionField |
 
+### What the preset sets
+
+You need these values only to [override a part of the preset](../usage.md#override-a-part-of-a-preset).
+
+| Option | Value | What it does |
+|---|---|---|
+| `path` | `unbound/settings` | the API controller |
+| `key` | `alias` | the name under which its answers hold the data |
+| `lookup` | `host`, `hostname`, `domain` | how the module finds an existing item |
+| `actions` | search: `searchHostAlias`, get: `getHostAlias`, add: `addHostAlias`, set: `setHostAlias`, del: `delHostAlias` | the API action names |
+| `apply` | `unbound/service/reconfigure` | the API call that applies the change. The module calls it once, and only after it changed something |
+
 ## Host override
 
-Module: `routerops.opnsense.item`. The API user needs the privilege "Services: Unbound" (`page-services-unbound`). [Usage](../usage.md) shows how to connect.
+Module: `routerops.opnsense.item`, preset: `unbound_host_override`. The API user needs the privilege "Services: Unbound" (`page-services-unbound`). [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: Host override
-  module_defaults:
-    routerops.opnsense.item:
-      path: "unbound/settings"
-      key: "host"
-      lookup: ["hostname", "domain", "rr"]
-      actions:
-        add: "addHostOverride"
-        del: "delHostOverride"
-        get: "getHostOverride"
-        search: "searchHostOverride"
-        set: "setHostOverride"
-      apply: "unbound/service/reconfigure"
-  block:
-    - name: Add a host override
-      routerops.opnsense.item:
-        items:
-          - fields:
-              hostname: "rt-example"
-              domain: "routerops.test"
-              rr: "A"
-              server: "10.250.1.30"
-              description: "routerops example"
-```
+- name: Add a host override
+  routerops.opnsense.item:
+    preset: unbound_host_override
+    items:
+      - fields:
+          hostname: "rt-example"
+          domain: "routerops.test"
+          rr: "A"
+          server: "10.250.1.30"
+          description: "routerops example"
 
-More tasks for the same `block`:
-
-```yaml
 - name: Remove a host override
   routerops.opnsense.item:
+    preset: unbound_host_override
     items:
       - fields:
           hostname: "rt-example"
@@ -300,14 +256,9 @@ More tasks for the same `block`:
         state: "absent"
 ```
 
-Copy the options under `module_defaults` as they are. Put your own values under `items`. One task can hold several items.
+Put your own values under `items`. One task can hold several items.
 
-| Option | What it does here |
-|---|---|
-| `path`, `key` | the API controller, and the name under which its answers hold the data |
-| `lookup` | how the module finds an existing item: by `hostname`, `domain`, `rr`. The combination must be unique. If you change it, the module adds a second item and does not rename the first |
-| `actions` | the API action names of this area. They differ from the module defaults, so copy all of them |
-| `apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+The module finds an existing item by `hostname`, `domain`, `rr`. The combination must be unique. If you change it, the module adds a second item and does not rename the first.
 
 ### Good to know
 
@@ -331,3 +282,15 @@ For a new item, set the fields marked "yes". OPNsense fills in the default for a
 | `addptr` | | `1` |  | BooleanField |
 | `aliases` | |  |  | AliasReflector, not stored |
 | `description` | |  |  | DescriptionField |
+
+### What the preset sets
+
+You need these values only to [override a part of the preset](../usage.md#override-a-part-of-a-preset).
+
+| Option | Value | What it does |
+|---|---|---|
+| `path` | `unbound/settings` | the API controller |
+| `key` | `host` | the name under which its answers hold the data |
+| `lookup` | `hostname`, `domain`, `rr` | how the module finds an existing item |
+| `actions` | search: `searchHostOverride`, get: `getHostOverride`, add: `addHostOverride`, set: `setHostOverride`, del: `delHostOverride` | the API action names |
+| `apply` | `unbound/service/reconfigure` | the API call that applies the change. The module calls it once, and only after it changed something |

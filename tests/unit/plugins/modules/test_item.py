@@ -847,3 +847,44 @@ def test_missing_endpoint_names_what_the_preset_needs(run_module, preset, status
     fields = {name: "x" for name in PRESETS[preset]["lookup"] + PRESETS[preset].get("always_send", [])}
     result = run_module(item, preset_args(preset, {"fields": fields}), MissingEndpoint(None))
     assert result["msg"] == "request failed" + hint
+
+
+def test_task_replaces_path_key_and_always_send_of_the_preset(run_module):
+    fields = {name: value for name, value in OVERRIDE_ROW.items() if name != "uuid"}
+    client = FakeClient(
+        None,
+        get_by_path={
+            "new/settings/searchDomain?rowCount=-1": {"rows": [OVERRIDE_ROW]},
+            "new/settings/getDomain/" + U1: {"entry": fields},
+        },
+    )
+    extra = {"path": "new/settings", "key": "entry", "always_send": ["domain"]}
+    result = run_module(item, preset_args("dnsmasq_domain_override", OVERRIDE, **extra), client)
+    assert result["changed"] is True
+    assert client.calls[-2] == ("POST", "new/settings/setDomain/" + U1, {"entry": {"descr": "new", "domain": "example.test"}})
+
+
+def test_task_replaces_id_format_of_the_preset(run_module):
+    row = {"uuid": "lan", "descr": "LAN"}
+    client = FakeClient({"rows": [row]})
+    query = {"fields": {"descr": "LAN"}, "state": "query"}
+    absent = {"fields": {"descr": "LAN"}, "state": "absent"}
+    assert run_module(item, preset_args("interfaces_assignment", query), client)["outcomes"][0]["uuid"] == "lan"
+    result = run_module(item, preset_args("interfaces_assignment", absent, id_format="uuid"), client)
+    assert result["outcomes"][0]["action"] == "unchanged"
+
+
+@pytest.mark.parametrize("extra, changed", [({}, False), ({"ordered_fields": ["descr"]}, True)])
+def test_task_adds_ordered_fields_to_a_preset(run_module, extra, changed):
+    client = override_client()
+    client.get_by_path["dnsmasq/settings/getDomain/" + U1]["domainoverride"]["descr"] = "b,a"
+    entry = {"fields": dict(OVERRIDE["fields"], descr=["a", "b"])}
+    assert run_module(item, preset_args("dnsmasq_domain_override", entry, **extra), client)["changed"] is changed
+
+
+def test_preset_accepts_a_field_the_catalog_does_not_know(run_module):
+    client = override_client()
+    client.get_by_path["dnsmasq/settings/getDomain/" + U1]["domainoverride"]["new_field"] = ""
+    entry = {"fields": dict(OVERRIDE["fields"], descr="old", new_field="value")}
+    run_module(item, preset_args("dnsmasq_domain_override", entry), client)
+    assert client.calls[-2][2] == {"domainoverride": {"new_field": "value"}}
