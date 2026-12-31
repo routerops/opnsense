@@ -20,6 +20,15 @@ options:
       - Without it, set O(path) and O(key) and the other options yourself. This works for every MVC controller.
     type: str
     version_added: "1.0.0"
+  force_apply:
+    description:
+      - Call O(apply) even if the task wrote nothing.
+      - Use it once after a task failed with C(saved but not applied), then remove it.
+      - The task reports changed on every run. In check mode, it reports changed but does not apply.
+      - The task fails when neither O(apply) nor O(preset) names an apply action.
+    type: bool
+    default: false
+    version_added: "1.0.0"
   secret_fields:
     description:
       - Fields that hold a secret OPNsense returns on read, such as a WireGuard private key or pre-shared key.

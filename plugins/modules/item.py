@@ -12,7 +12,7 @@ version_added: "1.0.0"
 description:
   - Searches the items of one controller, matches each listed item by its lookup fields, then adds, updates or deletes it.
   - Compares and writes only the fields the caller names.
-  - Runs the apply action once after any write, and never when nothing changed.
+  - Runs the apply action once after any write. When nothing changed, it runs only with O(force_apply=true).
 author:
   - routerops.opnsense contributors (@routerops)
 attributes:
@@ -84,7 +84,7 @@ options:
       - Action path below C(/api/) that applies the configuration after a write, for example C(firewall/alias/reconfigure).
       - Omit it to skip applying. With O(preset), set it to an empty string to skip applying.
       - The module calls it only after it wrote something. After a failed apply, a rerun finds no difference and does not apply.
-        Fix the cause and call the action yourself, for example with M(ansible.builtin.uri).
+        Fix the cause and run the task once with O(force_apply=true).
     type: str
   purge:
     description:
@@ -373,6 +373,7 @@ ARGUMENT_SPEC = dict(
     lookup=dict(type="list", elements="str"),
     actions=dict(type="dict"),
     apply=dict(type="str"),
+    force_apply=dict(type="bool", default=False),
     purge=dict(type="bool", default=False),
     id_format=dict(type="str", choices=["uuid", "name"]),
     update_write_only=dict(type="str", choices=["on_create", "always"], default="on_create"),
@@ -658,7 +659,7 @@ class Run:
                     lookup = {name: row[name] for name in self.lookup}
                     if self.delete(row["uuid"], "%s (%s)" % (self.label(lookup), row["uuid"]), lookup):
                         self.purged.append(row["uuid"])
-        if self.wrote and p["apply"] and not self.module.check_mode:
+        if (self.wrote or p["force_apply"]) and p["apply"] and not self.module.check_mode:
             require_ok(self.client.post(p["apply"]))
         return results
 
@@ -672,7 +673,7 @@ def main():
         results = run.run()
     except OPNsenseError as e:
         module.fail_json(msg=e.msg + preset_needs(params, e) + run.saved_note(), validations=e.validations, changed=bool(run.saved))
-    module.exit_json(changed=run.wrote, outcomes=results, purged=run.purged, diff=dict(before=run.before, after=run.after))
+    module.exit_json(changed=run.wrote or params["force_apply"], outcomes=results, purged=run.purged, diff=dict(before=run.before, after=run.after))
 
 
 if __name__ == "__main__":

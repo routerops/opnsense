@@ -11,7 +11,7 @@ short_description: Manage an OPNsense settings singleton through the MVC API
 version_added: "1.0.0"
 description:
   - Reads a settings singleton with its C(get) action, compares the named fields and writes only the fields that differ with its C(set) action.
-  - Runs the apply action once after a write, and never when nothing changed.
+  - Runs the apply action once after a write. When nothing changed, it runs only with O(force_apply=true).
   - Works on every OPNsense model controller, because the controller base class provides C(get) and C(set).
 author:
   - routerops.opnsense contributors (@routerops)
@@ -49,7 +49,7 @@ options:
       - Action path below C(/api/) that applies the configuration after a write, for example C(nodeexporter/service/reconfigure).
       - Omit it to skip applying. With O(preset), set it to an empty string to skip applying.
       - The module calls it only after it wrote something. After a failed apply, a rerun finds no difference and does not apply.
-        Fix the cause and call the action yourself, for example with M(ansible.builtin.uri).
+        Fix the cause and run the task once with O(force_apply=true).
     type: str
   write_only:
     description:
@@ -168,6 +168,7 @@ ARGUMENT_SPEC = dict(
     fields=dict(type="dict", required=True),
     actions=dict(type="dict"),
     apply=dict(type="str"),
+    force_apply=dict(type="bool", default=False),
     write_only=dict(type="dict", default={}, no_log=True),
     update_write_only=dict(type="str", choices=["on_create", "always"], default="on_create"),
     ordered_fields=dict(type="list", elements="str"),
@@ -225,8 +226,8 @@ def main():
             payload.update({k: to_api(v, separators.get(k, ",")) for k, v in write_only.items()})
             require_saved(client.post("%s/%s" % (p["path"], actions["set"]), nest(p["key"], nest_fields(payload))))
             saved = True
-            if p["apply"]:
-                require_ok(client.post(p["apply"]))
+        if (write_needed or p["force_apply"]) and p["apply"] and not module.check_mode:
+            require_ok(client.post(p["apply"]))
     except OPNsenseError as e:
         msg = e.msg + preset_needs(p, e)
         if saved:
@@ -234,7 +235,7 @@ def main():
         module.fail_json(msg=msg, validations=e.validations, changed=saved)
 
     module.exit_json(
-        changed=write_needed,
+        changed=write_needed or p["force_apply"],
         settings=mask_secrets(current, secrets),
         diff=dict(
             before=mask_secrets({k: v[0] for k, v in changes.items()}, secrets),
