@@ -20,6 +20,7 @@ entries() { yq -o json -I 0 '.opnsense_areas // {} | to_entries | .[]' | jq -Sc 
 
 {
     sed -nE "s,^$tests/((test|scenario)-[^/]*)\.yml$,\1,p" <<< "$changed"
+    sed -nE "s,^docs/examples/([^/]*)\.yml$,scenario-\1,p" <<< "$changed"
     { grep '^meta/areas/' <<< "$changed" || true; } | while read -r file; do
         old=$({ git show "$base:$file" 2> /dev/null || true; } | entries)
         new=$({ cat "$file" 2> /dev/null || true; } | entries)

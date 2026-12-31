@@ -1,0 +1,73 @@
+# SPDX-FileCopyrightText: routerops.opnsense contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+---
+- name: Test the example playbook of the docs
+  hosts: localhost
+  gather_facts: false
+  vars:
+    opnsense_test_command:
+      - "{{ ansible_playbook_python }}"
+      - -m
+      - ansible
+      - playbook
+      - "{{ playbook_dir }}/../../docs/examples/configure-firewall.yml"
+    opnsense_test_items:
+      - preset: firewall_filter_rule
+        fields:
+          description: Example HTTPS to the web servers
+      - preset: firewall_alias
+        fields:
+          name: example_web_servers
+      - preset: unbound_host_override
+        fields:
+          hostname: web
+          domain: example.test
+          rr: A
+      - preset: dnsmasq_host
+        fields:
+          host: printer
+          domain: example.test
+  tasks:
+    - name: Run the example playbook scenario
+      block:
+        # A playbook can only be run twice and its recap read through the command line.
+        - name: Run the example playbook
+          ansible.builtin.command:
+            argv: "{{ opnsense_test_command }}"
+          register: opnsense_test_first
+          changed_when: true
+
+        # A playbook can only be run twice and its recap read through the command line.
+        - name: Run the example playbook again
+          ansible.builtin.command:
+            argv: "{{ opnsense_test_command }}"
+          register: opnsense_test_second
+          changed_when: false
+
+        - name: Assert that the first run changed every task and the second run none
+          ansible.builtin.assert:
+            that:
+              - opnsense_test_first['stdout'] is search('ok=4\s+changed=4\s')
+              - opnsense_test_second['stdout'] is search('ok=4\s+changed=0\s')
+      always:
+        - name: Remove the items of the example playbook
+          routerops.opnsense.item:
+            preset: "{{ item['preset'] }}"
+            items:
+              - fields: "{{ item['fields'] }}"
+                state: absent
+          loop: "{{ opnsense_test_items }}"
+
+        - name: Look up the items after the cleanup
+          routerops.opnsense.item:
+            preset: "{{ item['preset'] }}"
+            items:
+              - fields: "{{ item['fields'] }}"
+                state: query
+          loop: "{{ opnsense_test_items }}"
+          register: opnsense_test_left
+
+        - name: Assert that the cleanup removed every item
+          ansible.builtin.assert:
+            that:
+              - opnsense_test_left['results'] | map(attribute='outcomes') | flatten | map(attribute='uuid') | select | list | length == 0
