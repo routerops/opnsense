@@ -29,7 +29,7 @@ awk -F '\t' '
     function note_ids(text,   list, n, i) { n = split(text, list, ","); for (i = 1; i <= n; i++) if (trim(list[i]) != "") shown[trim(list[i])] = 1 }
     function inside_table() {
         if (/^<!-- BEGIN controllers/) table = 1
-        if (/^<!-- END controllers/) table = 0
+        if (/^<!-- END controllers/ || /^### /) table = 0
         return table && /^\| .*`/
     }
     FILENAME == ARGV[1] { entry[$1] = 1; id[$4] = 1; if ($2 == "item") added[$1, plain($3)] = 1; next }
