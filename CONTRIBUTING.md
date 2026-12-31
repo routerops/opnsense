@@ -5,7 +5,7 @@
 1. Install Python 3.12 and 3.13, `yq` and `gitleaks` in the versions of `mise.toml` (`mise install` does this). Install `rsync` too. Then run `make venv` once.
 2. Run `make check` before every commit.
 3. Add a changelog fragment in `changelogs/fragments/` for every user-visible change.
-4. Integration tests need a dedicated OPNsense test VM. Never run them against a production router. If you have no test VM, say in the pull request that the integration tests did not run.
+4. Run the [integration tests](docs/testing.md#run-the-tests) your change affects on a test firewall, never on a production router, and name them in the pull request. Name the ones that did not run too.
 5. Contributions are under the [Developer Certificate of Origin](https://developercertificate.org/), there is no CLA.
 6. Open a pull request to `main`. CI must be green before a merge, and pull requests are merged by rebase or squash.
 
@@ -20,7 +20,7 @@ An area groups the item types and settings pages of one part of OPNsense. For ex
 5. Copy the test of a similar entry to `tests/integration/test-<id>-<module>.yml`. In the file name, write `-` instead of `_` in the ID. See [Writing a test](docs/testing.md#writing-a-test).
 6. Run `make docs` and `make api-inventory`. `make api-inventory` needs `gh` and `jq`.
 7. Add a changelog fragment.
-8. Run `make check`. If you have the test VM, run `make integration-full` too.
+8. Run `make check`, and `make integration` on a [test firewall](docs/testing.md#test-firewall).
 
 | Key | Value |
 |---|---|
