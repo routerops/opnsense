@@ -10,4 +10,5 @@ build/
 *.pyc
 tests/output/
 integration.local.mk
+.env
 tests/integration/fault-*.yml

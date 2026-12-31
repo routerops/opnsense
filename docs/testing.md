@@ -18,25 +18,23 @@ Any OPNsense that exists only for tests will do, however you run it. It needs:
 | DHCP server on the LAN | off |
 | Plugins | `os-acme-client`, `os-mdns-repeater` and `os-node_exporter`. Without a plugin, its tests fail unless you set `OPNSENSE_SKIP_MISSING_PLUGINS=1` |
 | API user | a user of its own with the [API privileges](#api-privileges) and an API key |
-| Admin API key | optional, a key of `root`. Only `check-admin-key` and `make package-versions` use it |
+| Admin API key | optional, a key of `root` in `OPNSENSE_ADMIN_API_KEY` and `OPNSENSE_ADMIN_API_SECRET`. Only `check-admin-key` and `make package-versions` use it |
 | Way back | a snapshot or a configuration backup from before the first run, because a failed test can leave items behind |
 
 ## Run the tests
 
-Set the connection in your shell. This works in zsh (`read` works differently in bash). The secret is read without echo and never lands in the shell history.
+Copy `.env.dist` to `.env` (gitignored) and fill in the URL, the API key and the secret. Set `OPNSENSE_VALIDATE_CERTS` to `true` if the test firewall has a trusted certificate. The secret lies in plain text in this file, so never put the key of a production router there.
+
+Run the tests from the repository root:
 
 ```sh
-read -r "OPNSENSE_API_KEY?API key: "; read -rs "OPNSENSE_API_SECRET?API secret: "; echo
-export OPNSENSE_API_KEY OPNSENSE_API_SECRET OPNSENSE_URL=https://10.250.1.1 OPNSENSE_INTEGRATION=1
-export OPNSENSE_VALIDATE_CERTS=false   # only for a self-signed certificate
+OPNSENSE_INTEGRATION=1 make integration TARGET=test-nodeexporter-general-settings # one test
+OPNSENSE_INTEGRATION=1 make integration                                           # every test
 ```
 
-`OPNSENSE_INTEGRATION=1` confirms that the URL belongs to a test firewall. Run the tests from the repository root:
+`OPNSENSE_INTEGRATION=1` confirms that the URL belongs to a test firewall, so it is not in the file. Every command below needs it.
 
-```sh
-make integration TARGET=test-nodeexporter-general-settings # one test
-make integration                                           # every test
-```
+The file is optional. A variable from your shell or from the command line wins over it, for example `make integration OPNSENSE_URL=https://firewall.example`.
 
 | Command | What it does |
 |---|---|
