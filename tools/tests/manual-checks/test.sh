@@ -31,7 +31,7 @@ cat > "$list" <<'LIST'
 opnsense_manual_checks:
   cron_apply:
     fact: The apply answers ok
-    reason: The test VM cannot make cron fail
+    reason: A test cannot make cron fail
     check: Read the controller
     core: [src/cron]
     checked: "26.7.1"
