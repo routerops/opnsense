@@ -34,6 +34,18 @@ The connection then applies to every task of the play. Instead of the three opti
 
 If OPNsense uses a self-signed certificate, install its CA on the host the task runs on. `validate_certs: false` turns the check off and is only for test systems.
 
+## Start with the example playbook
+
+[configure-firewall.yml](examples/configure-firewall.yml) adds an alias, a firewall rule, a DNS name and a DHCP reservation. If you run it unchanged, it adds these examples to your firewall.
+
+1. Copy the file into your project.
+2. Replace the names, the IP addresses and the MAC address with your own. Delete the tasks you do not need.
+3. Set the environment variables from [Connect](#connect).
+4. See what would change: `ansible-playbook configure-firewall.yml --check --diff`
+5. Run it: `ansible-playbook configure-firewall.yml`
+
+The DNS name needs Unbound, and the DHCP reservation needs Dnsmasq as the DHCP server.
+
 ## Which module to use
 
 Each section of an area page names its module. The difference is how often a thing can exist:

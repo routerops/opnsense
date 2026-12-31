@@ -33,7 +33,7 @@ This playbook adds a cron job. On the second run it changes nothing.
 
 ## Using the collection
 
-- [Example playbook](docs/examples/configure-firewall.yml): an alias, a firewall rule, a DNS name and a DHCP reservation. To run it, set the three environment variables from [Connect](docs/usage.md#connect)
+- [Example playbook](docs/usage.md#start-with-the-example-playbook): an alias, a firewall rule, a DNS name and a DHCP reservation, ready to copy and adapt
 - [Usage](docs/usage.md): create an API key, connect, choose the module, fix common errors
 - [Areas](#find-your-preset): presets, fields and examples for each part of OPNsense
 - [New OPNsense features](docs/usage.md#use-what-a-new-opnsense-release-adds): use them before this collection knows about them
