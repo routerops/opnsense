@@ -68,7 +68,7 @@ def with_preset(module, name, defaults):
     """Return the module parameters with the preset filled in, or fail when the preset does not fit the module of this name.
 
     An option of the task wins. The task's actions and separators are merged into the preset's, and its secret_fields are added to them.
-    Options set by neither take their value from defaults.
+    Options set by neither take their value from defaults. Fails when force_apply has no apply path.
     """
     params = dict(module.params)
     preset = {}
@@ -88,6 +88,8 @@ def with_preset(module, name, defaults):
             params[option] = sorted(set(supplied or []) | set(given or []))
         elif given is None:
             params[option] = supplied if supplied is not None else defaults.get(option)
+    if params["force_apply"] and not params["apply"]:
+        module.fail_json(msg="force_apply needs an apply path; set apply or use a preset that has one")
     return params
 
 

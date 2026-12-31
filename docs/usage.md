@@ -47,7 +47,7 @@ Each section of an area page names its module. The difference is how often a thi
 | Fields you leave out | get the OPNsense default in a new item and keep their value in an existing one | keep their value |
 | Only here | `state: query` looks an item up without changing it, `purge` deletes every item you did not list | - |
 
-Both modules compare your fields with the values in OPNsense and write only if a field differs. If `apply` is set, they apply once, after all writes. In check mode, changed means that the task would write.
+Both modules compare your fields with the values in OPNsense and write only if a field differs. If `apply` is set, they apply once, after all writes. With `force_apply: true`, they apply even if nothing was written. In check mode, changed means that the task would write.
 
 Before you use `purge`, read "Good to know" on the area page and run the task with `--check`. Some areas list items that OPNsense created itself.
 
@@ -268,4 +268,4 @@ Run the task with `--check --diff` first, then run it on a test system.
 | `CERTIFICATE_VERIFY_FAILED` | see [Connect](#connect) |
 | `write rejected by OPNsense` | `validations` in the result names the field and the reason |
 | `matches several items` | two items have the same lookup value. Rename or delete one in OPNsense |
-| `saved but not applied` | OPNsense saved the change but did not apply it, and a rerun does not apply it either. Fix the cause, then call the path in the message as shown in [Call an action the modules do not cover](#call-an-action-the-modules-do-not-cover) |
+| `saved but not applied` | OPNsense saved the change but did not apply it, and a rerun does not apply it either. Fix the cause, run the task once with `force_apply: true`, then remove the option |

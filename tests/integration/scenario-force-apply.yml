@@ -1,0 +1,155 @@
+# SPDX-FileCopyrightText: routerops.opnsense contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+---
+- name: Test that force_apply applies a change that is saved but not applied
+  hosts: localhost
+  gather_facts: false
+  module_defaults:
+    ansible.builtin.uri:
+      url_username: "{{ lookup('ansible.builtin.env', 'OPNSENSE_API_KEY') }}"
+      url_password: "{{ lookup('ansible.builtin.env', 'OPNSENSE_API_SECRET') }}"
+      force_basic_auth: true
+      validate_certs: "{{ lookup('ansible.builtin.env', 'OPNSENSE_VALIDATE_CERTS') | default('true', true) | bool }}"
+  vars:
+    opnsense_test_api: "{{ lookup('ansible.builtin.env', 'OPNSENSE_URL') }}/api"
+    opnsense_test_alias:
+      name: rt_scenario_apply
+      type: host
+      content: [10.250.1.50]
+      description: routerops test scenario
+  tasks:
+    - name: Run the force_apply scenario
+      block:
+        - name: Save the alias without applying it
+          routerops.opnsense.item:
+            preset: firewall_alias
+            apply: ""
+            items:
+              - fields: "{{ opnsense_test_alias }}"
+          register: opnsense_test_save
+
+        - name: Add the alias again
+          routerops.opnsense.item:
+            preset: firewall_alias
+            items:
+              - fields: "{{ opnsense_test_alias }}"
+          register: opnsense_test_again
+
+        - name: Force the apply in check mode
+          routerops.opnsense.item:
+            preset: firewall_alias
+            force_apply: true
+            items:
+              - fields: "{{ opnsense_test_alias }}"
+          check_mode: true
+          register: opnsense_test_check
+
+        - name: Read the aliases the firewall uses before the apply
+          ansible.builtin.uri:
+            url: "{{ opnsense_test_api }}/firewall/alias/get_table_size"
+          register: opnsense_test_before
+
+        - name: Force the apply
+          routerops.opnsense.item:
+            preset: firewall_alias
+            force_apply: true
+            items:
+              - fields: "{{ opnsense_test_alias }}"
+          register: opnsense_test_force
+
+        - name: Read the aliases the firewall uses after the apply
+          ansible.builtin.uri:
+            url: "{{ opnsense_test_api }}/firewall/alias/get_table_size"
+          register: opnsense_test_after
+          until: (opnsense_test_after['json']['details']['rt_scenario_apply'] | default({}))['count'] | default(0) == 1
+          retries: 10
+          delay: 1
+
+        - name: Assert the results
+          ansible.builtin.assert:
+            that:
+              - opnsense_test_save['changed']
+              - not opnsense_test_again['changed']
+              - opnsense_test_check['changed']
+              - (opnsense_test_before['json']['details']['rt_scenario_apply'] | default({}))['count'] | default(0) == 0
+              - opnsense_test_force['changed']
+              - opnsense_test_force['outcomes'][0]['action'] == 'unchanged'
+              - opnsense_test_after['json']['details']['rt_scenario_apply']['count'] == 1
+
+        - name: Read the node_exporter settings
+          routerops.opnsense.settings:
+            preset: nodeexporter_general
+            fields:
+              enabled: true
+          check_mode: true
+          register: opnsense_test_original
+
+        - name: Stop node_exporter
+          routerops.opnsense.settings:
+            preset: nodeexporter_general
+            force_apply: true
+            fields:
+              enabled: false
+
+        - name: Enable node_exporter without applying it
+          routerops.opnsense.settings:
+            preset: nodeexporter_general
+            apply: ""
+            fields:
+              enabled: true
+
+        - name: Read the state of node_exporter before the apply
+          ansible.builtin.uri:
+            url: "{{ opnsense_test_api }}/nodeexporter/service/status"
+          register: opnsense_test_stopped
+
+        - name: Force the apply of the node_exporter settings
+          routerops.opnsense.settings:
+            preset: nodeexporter_general
+            force_apply: true
+            fields:
+              enabled: true
+          register: opnsense_test_settings_force
+
+        - name: Read the state of node_exporter after the apply
+          ansible.builtin.uri:
+            url: "{{ opnsense_test_api }}/nodeexporter/service/status"
+          register: opnsense_test_started
+          until: opnsense_test_started['json']['status'] == 'running'
+          retries: 10
+          delay: 1
+
+        - name: Assert that only the forced apply started node_exporter
+          ansible.builtin.assert:
+            that:
+              - opnsense_test_stopped['json']['status'] == 'stopped'
+              - opnsense_test_settings_force['changed']
+              - opnsense_test_settings_force['settings']['enabled']
+              - opnsense_test_started['json']['status'] == 'running'
+      always:
+        - name: Restore the node_exporter settings
+          routerops.opnsense.settings:
+            preset: nodeexporter_general
+            fields:
+              enabled: "{{ opnsense_test_original['settings']['enabled'] }}"
+          when: opnsense_test_original['settings'] is defined
+
+        - name: Remove the alias
+          routerops.opnsense.item:
+            preset: firewall_alias
+            items:
+              - fields: "{{ opnsense_test_alias }}"
+                state: absent
+
+        - name: Look up the alias after the cleanup
+          routerops.opnsense.item:
+            preset: firewall_alias
+            items:
+              - fields: "{{ opnsense_test_alias }}"
+                state: query
+          register: opnsense_test_alias_left
+
+        - name: Assert that the cleanup removed the alias
+          ansible.builtin.assert:
+            that:
+              - opnsense_test_alias_left['outcomes'][0]['uuid'] is none

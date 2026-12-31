@@ -13,7 +13,7 @@ Single source of rules for every contributor and agent. `CLAUDE.md` imports this
 | Licences | `plugins/module_utils/` BSD-2-Clause, everything else GPL-3.0-or-later. Every file starts with an `SPDX-FileCopyrightText: routerops.opnsense contributors` and an `SPDX-License-Identifier` comment, or is covered by `REUSE.toml`. No code copied from `oxlorg.opnsense` or `matthew-on-git/terraform-provider-opnsense`, facts and ideas only, each fact re-checked against `opnsense/core` or `opnsense/plugins`. Contributions under the DCO, no CLA |
 | Dependencies | every dependency pinned to an exact version (`requirements-*.txt`, `mise.toml`, actions by commit SHA). Renovate bumps them |
 | API results | a write succeeds on `result == "saved"` (delete: `"deleted"`), an action on `status` `ok`, or on `result` `ok` when the answer has no `status` (OpenVPN, WireGuard). Never trust the HTTP code. Show `validations` and `status_msg` on failure |
-| Module behaviour | check mode never writes. `changed` only on a real write. One apply per call, only after a write. `--diff` per field. Secrets carry `no_log` and never reach a diff |
+| Module behaviour | check mode never writes. `changed` only on a real write. One apply per call, only after a write or with `force_apply`. `--diff` per field. Secrets carry `no_log` and never reach a diff |
 | Ansible style | see "Ansible" below |
 | Tests | TDD: a test fails before the code exists. A new check or assert counts only after it failed once against a real fault. Check mode must not fail on a fresh target, a rerun shows `changed=0`. A documented fact without a possible test goes into `meta/manual-checks.yml` |
 | Modules | full `DOCUMENTATION`, `EXAMPLES`, `RETURN`. Generated tables are never edited by hand |

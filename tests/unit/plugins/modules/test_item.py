@@ -437,7 +437,55 @@ def test_apply_failure_after_write_reports_changed(run_module):
     assert result["failed"] is True
     assert result["changed"] is True
     assert "already saved but not applied" in result["msg"]
-    assert "POST to /api/%s yourself" % APPLY in result["msg"]
+    assert "force_apply: true" in result["msg"]
+
+
+def applies(client):
+    return [c for c in client.calls if c[1] == APPLY]
+
+
+def test_force_apply_applies_without_a_write(run_module):
+    client = fake()
+    result = run_module(item, args(present(name="web"), force_apply=True), client)
+    assert result["changed"] is True
+    assert result["outcomes"][0]["action"] == "unchanged"
+    assert posts(client) == applies(client) == [("POST", APPLY, None)]
+
+
+def test_force_apply_applies_once_after_a_write(run_module):
+    client = fake(post_responses={"firewall/alias/add_item": {"result": "saved", "uuid": U9}})
+    run_module(item, args(present(name="mail"), force_apply=True), client)
+    assert len(applies(client)) == 1
+
+
+def test_force_apply_in_check_mode_reports_changed_only(run_module):
+    client = fake()
+    result = run_module(item, args(present(name="web"), force_apply=True), client, check_mode=True)
+    assert result["changed"] is True
+    assert posts(client) == []
+
+
+def test_force_apply_failure_without_a_write_reports_unchanged(run_module):
+    client = fake(post_responses={APPLY: {"status": "failed", "status_msg": "x"}})
+    result = run_module(item, args(present(name="web"), force_apply=True), client)
+    assert result["failed"] is True
+    assert result["changed"] is False
+
+
+@pytest.mark.parametrize("apply", [None, ""])
+def test_force_apply_without_an_apply_path_fails(run_module, apply):
+    client = fake()
+    result = run_module(item, dict(args(present(name="web"), force_apply=True), apply=apply), client)
+    assert result["failed"] is True
+    assert "force_apply" in result["msg"]
+    assert client.calls == []
+
+
+def test_force_apply_uses_the_apply_path_of_the_preset(run_module):
+    client = fake()
+    result = run_module(item, dict(CONNECTION, preset="firewall_alias", force_apply=True, items=[present(name="web")]), client)
+    assert result["changed"] is True
+    assert posts(client) == [("POST", PRESETS["firewall_alias"]["apply"], None)]
 
 
 def test_failure_without_apply_names_no_apply_path(run_module):
@@ -445,7 +493,7 @@ def test_failure_without_apply_names_no_apply_path(run_module):
                   post_responses={"firewall/alias/add_item": {"result": "saved", "uuid": U9}})
     result = run_module(item, dict(args(present(name="mail"), return_fields=["name"]), apply=None), client)
     assert "already saved" in result["msg"]
-    assert "POST to" not in result["msg"]
+    assert "force_apply" not in result["msg"]
 
 
 def test_always_send_rides_along_with_a_change(run_module):
@@ -596,7 +644,7 @@ def test_failure_after_saved_add_reports_changed(run_module):
     assert result["failed"] is True
     assert result["changed"] is True
     assert "already saved but not applied" in result["msg"]
-    assert "POST to /api/%s yourself" % APPLY in result["msg"]
+    assert "force_apply: true" in result["msg"]
 
 
 def test_secret_field_naming_a_container_fails(run_module):

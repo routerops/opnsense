@@ -1,0 +1,3 @@
+---
+minor_changes:
+  - item, settings - use the new option ``force_apply`` to apply changes that OPNsense saved but did not apply, even if the task writes nothing.

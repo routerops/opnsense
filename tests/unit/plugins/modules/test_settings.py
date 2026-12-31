@@ -197,7 +197,36 @@ def test_settings_apply_failure_reports_saved(run_module):
     assert result["failed"] is True
     assert result["changed"] is True
     assert "saved but not applied" in result["msg"]
-    assert "POST to /api/nodeexporter/service/reconfigure yourself" in result["msg"]
+    assert "force_apply: true" in result["msg"]
+
+
+def test_force_apply_applies_without_a_write(run_module):
+    client = fake()
+    result = run_module(settings, dict(BASE_ARGS, fields={"listenport": 9100}, force_apply=True), client)
+    assert result["changed"] is True
+    assert posts(client) == [("POST", "nodeexporter/service/reconfigure", None)]
+
+
+def test_force_apply_in_check_mode_reports_changed_only(run_module):
+    client = fake()
+    result = run_module(settings, dict(BASE_ARGS, fields={"listenport": 9100}, force_apply=True), client, check_mode=True)
+    assert result["changed"] is True
+    assert posts(client) == []
+
+
+def test_force_apply_failure_without_a_write_reports_unchanged(run_module):
+    client = fake({"nodeexporter/service/reconfigure": {"status": "failed"}})
+    result = run_module(settings, dict(BASE_ARGS, fields={"listenport": 9100}, force_apply=True), client)
+    assert result["failed"] is True
+    assert result["changed"] is False
+
+
+def test_force_apply_without_an_apply_path_fails(run_module):
+    client = fake()
+    result = run_module(settings, dict(BASE_ARGS, apply="", fields={"listenport": 9100}, force_apply=True), client)
+    assert result["failed"] is True
+    assert "force_apply" in result["msg"]
+    assert client.calls == []
 
 
 def run_capturing_params(monkeypatch, capsys, module_args):

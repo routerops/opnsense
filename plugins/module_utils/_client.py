@@ -157,4 +157,4 @@ def not_applied(apply):
     """Tell in a message that saved changes are not applied yet, and how to apply them when the task has an apply path."""
     if not apply:
         return "not applied"
-    return "not applied; a rerun applies them only together with another change, so fix the cause and POST to /api/%s yourself" % apply
+    return "not applied; fix the cause, then run the task once with force_apply: true, because a rerun without a change does not apply"
