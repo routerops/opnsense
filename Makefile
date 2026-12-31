@@ -117,10 +117,12 @@ licences:
 	$(BIN)/reuse lint
 
 DOCS_OUT := build/docs
-DOCS_SPLICED := README.md docs/testing.md plugins/modules/item.py plugins/modules/settings.py
+DOCS_SPLICED := README.md docs/testing.md plugins/modules/item.py plugins/modules/settings.py plugins/module_utils/_presets.py
 
 docs-generate: catalog
 	$(BIN)/ansible-playbook -i localhost, tools/generate-docs.yml -e opnsense_docs_out=$(CURDIR)/$(DOCS_OUT)
+	mkdir -p $(DOCS_OUT)/plugins/module_utils
+	bash tools/render-presets.sh $(CATALOG) > $(DOCS_OUT)/plugins/module_utils/_presets.py
 
 docs: docs-generate
 	rsync -a --delete $(DOCS_OUT)/docs/areas/ docs/areas/

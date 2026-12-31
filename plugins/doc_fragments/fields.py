@@ -10,6 +10,16 @@ class ModuleDocFragment:
     """Field options shared by the item and settings modules."""
     DOCUMENTATION = r"""
 options:
+  preset:
+    description:
+      - Name of a tested item type or settings singleton.
+      - For example V(dnsmasq_domain_override) for M(routerops.opnsense.item) and V(unbound_general) for M(routerops.opnsense.settings).
+      - It supplies O(path), O(key) and every other option that describes the API, so the task only names the wanted values.
+      - An option set in the task wins over the preset.
+      - O(secret_fields) of the task and the preset are added together, so a task cannot reveal a secret by accident.
+      - Without it, set O(path) and O(key) and the other options yourself. This works for every MVC controller.
+    type: str
+    version_added: "1.0.0"
   secret_fields:
     description:
       - Fields that hold a secret OPNsense returns on read, such as a WireGuard private key or pre-shared key.
@@ -19,6 +29,5 @@ options:
       - For a secret OPNsense never returns, such as a user password, use C(write_only) instead.
     type: list
     elements: str
-    default: []
     version_added: "1.0.0"
 """
