@@ -11,7 +11,9 @@ from ansible_collections.routerops.opnsense.plugins.module_utils._fields import 
     flatten,
     nest_fields,
     normalize,
+    similar_names,
     to_api,
+    unknown_field,
 )
 
 
@@ -120,3 +122,31 @@ def test_check_names_unknown_ordered():
 
 def test_check_names_accepts_write_only_separator():
     check_names({"a": 1}, {"s": "x"}, [], {"s": "\n"})
+
+
+SECTION = {
+    "address": "192.0.2.1",
+    "Description": "private value",
+    "source": {"network": "any", "port": ""},
+    "type": {"host": {"value": "Host(s)", "selected": 1}},
+}
+
+
+@pytest.mark.parametrize(
+    "name, expected",
+    [
+        ("adress", "field 'adress' not found in 'host'. Similar: address"),
+        ("description", "field 'description' not found in 'host'. Similar: Description"),
+        ("source.netwrk", "field 'source.netwrk' not found in 'host'. Similar: source.network"),
+        ("sorce.network", "field 'sorce.network' not found in 'host'. Similar: source"),
+        ("type.hots", "field 'type.hots' not found in 'host'"),
+        ("address.x", "field 'address.x' not found in 'host'"),
+        ("zzz", "field 'zzz' not found in 'host'"),
+    ],
+)
+def test_unknown_field_names_similar_fields(name, expected):
+    assert unknown_field(name, "host", SECTION) == expected
+
+
+def test_similar_names_at_most_three():
+    assert similar_names("ab1", ["ab2", "ab3", "ab4", "ab5"]).count(",") == 2

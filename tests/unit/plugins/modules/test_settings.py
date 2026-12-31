@@ -280,3 +280,9 @@ def test_settings_wanted_and_stored_secrets_are_hidden(run_module):
     assert result["invocation"]["module_args"]["fields"]
     assert is_hidden(result, "EXAMPLE-new")
     assert is_hidden(result, "EXAMPLE-old")
+
+
+@pytest.mark.parametrize("extra", [{"fields": {"listenprt": 1}}, {"fields": {}, "write_only": {"listenprt": "1"}}])
+def test_unknown_field_message_names_a_similar_field(run_module, extra):
+    result = run_module(settings, dict(BASE_ARGS, **extra), fake())
+    assert result["msg"] == "field 'listenprt' not found in 'general'. Similar: listenport"

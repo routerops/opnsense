@@ -5,6 +5,8 @@
 
 from __future__ import annotations
 
+import difflib
+
 SELECTED = (1, "1", True)
 SECRET_MASK = "********"
 
@@ -191,3 +193,26 @@ def stored_secret_values(section, names):
 def is_container(value):
     """Tell whether a read value is a nested object of fields rather than a single field or an option map."""
     return isinstance(value, dict) and bool(value) and not _is_option_map(value)
+
+
+def similar_names(name, names, prefix=""):
+    """Return '. Similar: a, b' with up to three names close to a mistyped one, each after the prefix, or an empty string when none is close."""
+    by_lower = {}
+    for known in names:
+        by_lower.setdefault(known.lower(), known)
+    close = difflib.get_close_matches(name.lower(), list(by_lower), n=3)
+    return ". Similar: %s" % ", ".join(prefix + by_lower[match] for match in close) if close else ""
+
+
+def unknown_field(name, key, section):
+    """Return the message for a dotted field name missing from a read section, with similar names of the level where the lookup stops."""
+    msg = "field '%s' not found in '%s'" % (name, key)
+    prefix = ""
+    for part in name.split("."):
+        if not isinstance(section, dict) or any(isinstance(v, dict) and "selected" in v for v in section.values()):
+            return msg
+        if part not in section:
+            return msg + similar_names(part, section, prefix)
+        section = section[part]
+        prefix += part + "."
+    return msg

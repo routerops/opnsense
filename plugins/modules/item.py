@@ -422,6 +422,7 @@ from ansible_collections.routerops.opnsense.plugins.module_utils._fields import 
     secret_values,
     stored_secret_values,
     to_api,
+    unknown_field,
 )
 
 MVC_UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", re.IGNORECASE)
@@ -529,11 +530,11 @@ class Run:
             try:
                 get_path(current, name)
             except KeyError:
-                self.fail("field '%s' not found in '%s'" % (name, self.key))
+                self.fail(unknown_field(name, self.key, current))
         try:
             return field_diff(current, entry["fields"], self.ordered, self.separators, secrets=self.secrets)
         except KeyError as e:
-            self.fail("field '%s' not found in '%s'" % (e.args[0], self.key))
+            self.fail(unknown_field(e.args[0], self.key, current))
         except ValueError as e:
             self.fail(str(e))
 
@@ -682,7 +683,7 @@ class Run:
                 try:
                     value = get_path(template, name)
                 except KeyError:
-                    self.fail("return field '%s' not found in '%s'" % (name, self.key))
+                    self.fail("return " + unknown_field(name, self.key, template))
                 if is_container(value):
                     self.fail("return field '%s' holds nested fields; name each field, for example '%s.%s'" % (name, name, sorted(value)[0]))
             for entry in to_add:
