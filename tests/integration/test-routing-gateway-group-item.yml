@@ -8,18 +8,9 @@
     - ../../build/areas.yml
   module_defaults:
     group/routerops.opnsense.opnsense:
-      path: "{{ opnsense_test_area['path'] }}"
-      key: "{{ opnsense_test_area['key'] }}"
-      lookup: "{{ opnsense_test_area['lookup'] }}"
-      actions: "{{ opnsense_test_area['actions'] | default({}) }}"
-      separators: "{{ opnsense_test_area['separators'] | default({}) }}"
-      secret_fields: "{{ opnsense_test_area['secret_fields'] | default([]) }}"
-      ordered_fields: "{{ opnsense_test_area['ordered_fields'] | default([]) }}"
-      always_send: "{{ opnsense_test_area['always_send'] | default([]) }}"
-      apply: "{{ opnsense_test_area['apply'] | default(none) }}"
+      preset: routing_gateway_group
   vars:
     opnsense_test_area: "{{ opnsense_areas['routing_gateway_group'] }}"
-    opnsense_test_gateway_area: "{{ opnsense_areas['routing_gateway'] }}"
     opnsense_test_gateway_one:
       name: RT_EXAMPLE_GW
       interface: lan
@@ -47,11 +38,7 @@
       block:
         - name: Add the gateways
           routerops.opnsense.item:
-            path: "{{ opnsense_test_gateway_area['path'] }}"
-            key: "{{ opnsense_test_gateway_area['key'] }}"
-            lookup: "{{ opnsense_test_gateway_area['lookup'] }}"
-            actions: "{{ opnsense_test_gateway_area['actions'] }}"
-            apply: "{{ opnsense_test_gateway_area['apply'] }}"
+            preset: routing_gateway
             items:
               - fields: "{{ opnsense_test_gateway_one }}"
               - fields: "{{ opnsense_test_gateway_two }}"
@@ -99,11 +86,7 @@
 
         - name: Remove the gateways
           routerops.opnsense.item:
-            path: "{{ opnsense_test_gateway_area['path'] }}"
-            key: "{{ opnsense_test_gateway_area['key'] }}"
-            lookup: "{{ opnsense_test_gateway_area['lookup'] }}"
-            actions: "{{ opnsense_test_gateway_area['actions'] }}"
-            apply: "{{ opnsense_test_gateway_area['apply'] }}"
+            preset: routing_gateway
             items:
               - fields: "{{ opnsense_test_gateway_one }}"
                 state: absent
@@ -112,11 +95,7 @@
 
         - name: Look up the gateways after the cleanup
           routerops.opnsense.item:
-            path: "{{ opnsense_test_gateway_area['path'] }}"
-            key: "{{ opnsense_test_gateway_area['key'] }}"
-            lookup: "{{ opnsense_test_gateway_area['lookup'] }}"
-            actions: "{{ opnsense_test_gateway_area['actions'] }}"
-            apply: "{{ opnsense_test_gateway_area['apply'] }}"
+            preset: routing_gateway
             items:
               - fields: "{{ opnsense_test_gateway_one }}"
                 state: query

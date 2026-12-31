@@ -4,17 +4,10 @@
 - name: Test a filter rule that uses a category
   hosts: localhost
   gather_facts: false
-  vars_files:
-    - ../../build/areas.yml
   module_defaults:
     group/routerops.opnsense.opnsense:
-      path: "{{ opnsense_test_category_area['path'] }}"
-      key: "{{ opnsense_test_category_area['key'] }}"
-      lookup: "{{ opnsense_test_category_area['lookup'] }}"
-      always_send: "{{ opnsense_test_category_area['always_send'] }}"
+      preset: firewall_category
   vars:
-    opnsense_test_category_area: "{{ opnsense_areas['firewall_category'] }}"
-    opnsense_test_rule_area: "{{ opnsense_areas['firewall_filter_rule'] }}"
     opnsense_test_category:
       name: rt_scenario
       color: "0088cc"
@@ -43,12 +36,7 @@
 
         - name: Add the filter rule that uses the category
           routerops.opnsense.item:
-            path: "{{ opnsense_test_rule_area['path'] }}"
-            key: "{{ opnsense_test_rule_area['key'] }}"
-            lookup: "{{ opnsense_test_rule_area['lookup'] }}"
-            always_send: []
-            actions: "{{ opnsense_test_rule_area['actions'] }}"
-            apply: "{{ opnsense_test_rule_area['apply'] }}"
+            preset: firewall_filter_rule
             items:
               - fields: "{{ opnsense_test_rule }}"
           register: opnsense_test_rule_add
@@ -61,12 +49,7 @@
 
         - name: Add the filter rule again
           routerops.opnsense.item:
-            path: "{{ opnsense_test_rule_area['path'] }}"
-            key: "{{ opnsense_test_rule_area['key'] }}"
-            lookup: "{{ opnsense_test_rule_area['lookup'] }}"
-            always_send: []
-            actions: "{{ opnsense_test_rule_area['actions'] }}"
-            apply: "{{ opnsense_test_rule_area['apply'] }}"
+            preset: firewall_filter_rule
             items:
               - fields: "{{ opnsense_test_rule }}"
           register: opnsense_test_rule_again
@@ -79,12 +62,7 @@
 
         - name: Read the filter rule after the color change
           routerops.opnsense.item:
-            path: "{{ opnsense_test_rule_area['path'] }}"
-            key: "{{ opnsense_test_rule_area['key'] }}"
-            lookup: "{{ opnsense_test_rule_area['lookup'] }}"
-            always_send: []
-            actions: "{{ opnsense_test_rule_area['actions'] }}"
-            apply: "{{ opnsense_test_rule_area['apply'] }}"
+            preset: firewall_filter_rule
             return_fields: [categories]
             items:
               - fields: "{{ opnsense_test_rule }}"
@@ -100,12 +78,7 @@
 
         - name: Read the filter rule after the rename
           routerops.opnsense.item:
-            path: "{{ opnsense_test_rule_area['path'] }}"
-            key: "{{ opnsense_test_rule_area['key'] }}"
-            lookup: "{{ opnsense_test_rule_area['lookup'] }}"
-            always_send: []
-            actions: "{{ opnsense_test_rule_area['actions'] }}"
-            apply: "{{ opnsense_test_rule_area['apply'] }}"
+            preset: firewall_filter_rule
             return_fields: [categories]
             items:
               - fields: "{{ opnsense_test_rule }}"
@@ -137,12 +110,7 @@
       always:
         - name: Remove the filter rule
           routerops.opnsense.item:
-            path: "{{ opnsense_test_rule_area['path'] }}"
-            key: "{{ opnsense_test_rule_area['key'] }}"
-            lookup: "{{ opnsense_test_rule_area['lookup'] }}"
-            always_send: []
-            actions: "{{ opnsense_test_rule_area['actions'] }}"
-            apply: "{{ opnsense_test_rule_area['apply'] }}"
+            preset: firewall_filter_rule
             items:
               - fields:
                   description: "{{ opnsense_test_rule_description }}"
@@ -162,12 +130,7 @@
 
         - name: Look up the filter rule after the cleanup
           routerops.opnsense.item:
-            path: "{{ opnsense_test_rule_area['path'] }}"
-            key: "{{ opnsense_test_rule_area['key'] }}"
-            lookup: "{{ opnsense_test_rule_area['lookup'] }}"
-            always_send: []
-            actions: "{{ opnsense_test_rule_area['actions'] }}"
-            apply: "{{ opnsense_test_rule_area['apply'] }}"
+            preset: firewall_filter_rule
             items:
               - fields:
                   description: "{{ opnsense_test_rule_description }}"

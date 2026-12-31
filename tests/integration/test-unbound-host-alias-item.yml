@@ -8,15 +8,7 @@
     - ../../build/areas.yml
   module_defaults:
     group/routerops.opnsense.opnsense:
-      path: "{{ opnsense_test_area['path'] }}"
-      key: "{{ opnsense_test_area['key'] }}"
-      lookup: "{{ opnsense_test_area['lookup'] }}"
-      actions: "{{ opnsense_test_area['actions'] | default({}) }}"
-      separators: "{{ opnsense_test_area['separators'] | default({}) }}"
-      secret_fields: "{{ opnsense_test_area['secret_fields'] | default([]) }}"
-      ordered_fields: "{{ opnsense_test_area['ordered_fields'] | default([]) }}"
-      always_send: "{{ opnsense_test_area['always_send'] | default([]) }}"
-      apply: "{{ opnsense_test_area['apply'] | default(none) }}"
+      preset: unbound_host_alias
   vars:
     opnsense_test_area: "{{ opnsense_areas['unbound_host_alias'] }}"
     opnsense_test_host_area: "{{ opnsense_areas['unbound_host_override'] }}"
@@ -61,11 +53,7 @@
       block:
         - name: Add the host overrides the aliases use
           routerops.opnsense.item:
-            path: "{{ opnsense_test_host_area['path'] }}"
-            key: "{{ opnsense_test_host_area['key'] }}"
-            lookup: "{{ opnsense_test_host_area['lookup'] }}"
-            actions: "{{ opnsense_test_host_area['actions'] }}"
-            apply: "{{ opnsense_test_host_area['apply'] }}"
+            preset: unbound_host_override
             items: "{{ opnsense_test_hosts }}"
           register: opnsense_test_host_add
 
@@ -121,11 +109,7 @@
 
         - name: Remove the host overrides
           routerops.opnsense.item:
-            path: "{{ opnsense_test_host_area['path'] }}"
-            key: "{{ opnsense_test_host_area['key'] }}"
-            lookup: "{{ opnsense_test_host_area['lookup'] }}"
-            actions: "{{ opnsense_test_host_area['actions'] }}"
-            apply: "{{ opnsense_test_host_area['apply'] }}"
+            preset: unbound_host_override
             items: "{{ opnsense_test_hosts | map('combine', {'state': 'absent'}) | list }}"
 
         - name: Look up the aliases after the cleanup
@@ -138,10 +122,7 @@
 
         - name: Look up the host overrides after the cleanup
           routerops.opnsense.item:
-            path: "{{ opnsense_test_host_area['path'] }}"
-            key: "{{ opnsense_test_host_area['key'] }}"
-            lookup: "{{ opnsense_test_host_area['lookup'] }}"
-            actions: "{{ opnsense_test_host_area['actions'] }}"
+            preset: unbound_host_override
             items: "{{ opnsense_test_hosts | map('combine', {'state': 'query'}) | list }}"
           register: opnsense_test_hosts_left
 

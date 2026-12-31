@@ -58,9 +58,11 @@ Reset the test firewall and run `make integration` before a release, for a new O
 
 ## Writing a test
 
-The steps that every item test has in common live in `tests/integration/tasks/`: `item-add.yml`, `item-update.yml`, `item-delete.yml`, `item-examples.yml` and `item-cleanup.yml`. The header of each file names the variables it reads. A test defines `opnsense_test_area`, `opnsense_test_one`, `opnsense_test_two` and `opnsense_test_change`, includes the files that fit, and adds the cases only its item type has. `test-cron-job-item.yml` is a good example to copy.
+The steps that every item test has in common live in `tests/integration/tasks/`: `item-add.yml`, `item-update.yml`, `item-delete.yml`, `item-examples.yml` and `item-cleanup.yml`. The header of each file names the variables it reads. A test sets its `preset` in `module_defaults`, defines `opnsense_test_area`, `opnsense_test_one`, `opnsense_test_two` and `opnsense_test_change`, includes the files that fit, and adds the cases only its item type has. `test-unbound-forward-item.yml` is a good example to copy.
 
-The settings tests share `settings-read.yml`, `settings-change.yml`, `settings-examples.yml` and `settings-restore.yml`. A settings test defines `opnsense_test_area`, `opnsense_test_fields` (the fields to read and restore) and `opnsense_test_change` (values that differ from the original ones). Put `settings-restore.yml` in `always`, so that a failing test restores the original values too. `test-unbound-general-settings.yml` is a good example to copy.
+The settings tests share `settings-read.yml`, `settings-change.yml`, `settings-examples.yml` and `settings-restore.yml`. A settings test sets its `preset` the same way and defines `opnsense_test_area`, `opnsense_test_fields` (the fields to read and restore) and `opnsense_test_change` (values that differ from the original ones). Put `settings-restore.yml` in `always`, so that a failing test restores the original values too. `test-unbound-general-settings.yml` is a good example to copy.
+
+`test-cron-job-item.yml` and `test-nodeexporter-general-settings.yml` set `path`, `key` and the other options instead of a preset. Keep them that way, because they test the modules without a preset.
 
 A new check counts only after it failed once against a real fault. How you prove that depends on where the check lives.
 
