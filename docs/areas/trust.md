@@ -3,54 +3,33 @@
 
 ## Certificate authority
 
-Module: `routerops.opnsense.item`. The API user needs the privilege "System: Trust: Authorities" (`page-system-camanager`). [Usage](../usage.md) shows how to connect.
+Module: `routerops.opnsense.item`, preset: `trust_ca`. The API user needs the privilege "System: Trust: Authorities" (`page-system-camanager`). [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: Certificate authority
-  module_defaults:
-    routerops.opnsense.item:
-      path: "trust/ca"
-      key: "ca"
-      lookup: ["descr"]
-      actions:
-        add: "add"
-        del: "del"
-        get: "get"
-        search: "search"
-        set: "set"
-      secret_fields: ["prv", "prv_payload"]
-  block:
-    - name: Create an internal CA
-      routerops.opnsense.item:
-        return_fields: ["refid"]
-        items:
-          - fields:
-              descr: "routerops example ca"
-            write_only:
-              action: "internal"
-              commonname: "routerops-example-ca"
-              country: "AT"
-```
+- name: Create an internal CA
+  routerops.opnsense.item:
+    preset: trust_ca
+    return_fields: ["refid"]
+    items:
+      - fields:
+          descr: "routerops example ca"
+        write_only:
+          action: "internal"
+          commonname: "routerops-example-ca"
+          country: "AT"
 
-More tasks for the same `block`:
-
-```yaml
 - name: Remove a CA
   routerops.opnsense.item:
+    preset: trust_ca
     items:
       - fields:
           descr: "routerops example ca"
         state: "absent"
 ```
 
-Copy the options under `module_defaults` as they are. Put your own values under `items`. One task can hold several items.
+Put your own values under `items`. One task can hold several items.
 
-| Option | What it does here |
-|---|---|
-| `path`, `key` | the API controller, and the name under which its answers hold the data |
-| `lookup` | how the module finds an existing item: by `descr`. The value must be unique. If you change it, the module adds a second item and does not rename the first |
-| `actions` | the API action names of this area. They differ from the module defaults, so copy all of them |
-| `secret_fields` | fields the module hides in its output |
+The module finds an existing item by `descr`. The value must be unique. If you change it, the module adds a second item and does not rename the first.
 
 `action`, `key_type`, `digest`, `lifetime`, `commonname`, `country`, `city`, `state`, `organization`, `organizationalunit`, `email` go under `write_only`, not under `fields`, because OPNsense never returns them. [Usage](../usage.md#set-and-rotate-a-password) shows how to change them later.
 
@@ -89,57 +68,48 @@ For a new item, set the fields marked "yes". OPNsense fills in the default for a
 | `valid_from` | |  |  | TextField, not stored |
 | `valid_to` | |  |  | TextField, not stored |
 
+### What the preset sets
+
+You need these values only to [override a part of the preset](../usage.md#override-a-part-of-a-preset).
+
+| Option | Value | What it does |
+|---|---|---|
+| `path` | `trust/ca` | the API controller |
+| `key` | `ca` | the name under which its answers hold the data |
+| `lookup` | `descr` | how the module finds an existing item |
+| `actions` | search: `search`, get: `get`, add: `add`, set: `set`, del: `del` | the API action names |
+| `secret_fields` | `prv`, `prv_payload` | fields the module hides in its output |
+
 ## Certificate
 
-Module: `routerops.opnsense.item`. The API user needs the privilege "System: Trust: Certificates" (`page-system-certmanager`). [Usage](../usage.md) shows how to connect.
+Module: `routerops.opnsense.item`, preset: `trust_cert`. The API user needs the privilege "System: Trust: Certificates" (`page-system-certmanager`). [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: Certificate
-  module_defaults:
-    routerops.opnsense.item:
-      path: "trust/cert"
-      key: "cert"
-      lookup: ["descr"]
-      actions:
-        add: "add"
-        del: "del"
-        get: "get"
-        search: "search"
-        set: "set"
-      secret_fields: ["prv", "prv_payload"]
-  block:
-    - name: Create a server certificate
-      routerops.opnsense.item:
-        return_fields: ["refid"]
-        items:
-          - fields:
-              descr: "routerops example server"
-              caref: "CA_REFID"
-            write_only:
-              action: "internal"
-              cert_type: "server_cert"
-              commonname: "rt-example-server"
-```
+- name: Create a server certificate
+  routerops.opnsense.item:
+    preset: trust_cert
+    return_fields: ["refid"]
+    items:
+      - fields:
+          descr: "routerops example server"
+          caref: "CA_REFID"
+        write_only:
+          action: "internal"
+          cert_type: "server_cert"
+          commonname: "rt-example-server"
 
-More tasks for the same `block`:
-
-```yaml
 - name: Remove a certificate
   routerops.opnsense.item:
+    preset: trust_cert
     items:
       - fields:
           descr: "routerops example server"
         state: "absent"
 ```
 
-Copy the options under `module_defaults` as they are. Put your own values under `items`. One task can hold several items.
+Put your own values under `items`. One task can hold several items.
 
-| Option | What it does here |
-|---|---|
-| `path`, `key` | the API controller, and the name under which its answers hold the data |
-| `lookup` | how the module finds an existing item: by `descr`. The value must be unique. If you change it, the module adds a second item and does not rename the first |
-| `actions` | the API action names of this area. They differ from the module defaults, so copy all of them |
-| `secret_fields` | fields the module hides in its output |
+The module finds an existing item by `descr`. The value must be unique. If you change it, the module adds a second item and does not rename the first.
 
 `action`, `key_type`, `digest`, `lifetime`, `cert_type`, `private_key_location`, `commonname`, `country`, `city`, `state`, `organization`, `organizationalunit`, `email`, `altnames_dns`, `altnames_ip`, `altnames_uri`, `altnames_email` go under `write_only`, not under `fields`, because OPNsense never returns them. [Usage](../usage.md#set-and-rotate-a-password) shows how to change them later.
 
@@ -186,3 +156,15 @@ For a new item, set the fields marked "yes". OPNsense fills in the default for a
 | `name` | |  |  | TextField, not stored |
 | `valid_from` | |  |  | TextField, not stored |
 | `valid_to` | |  |  | TextField, not stored |
+
+### What the preset sets
+
+You need these values only to [override a part of the preset](../usage.md#override-a-part-of-a-preset).
+
+| Option | Value | What it does |
+|---|---|---|
+| `path` | `trust/cert` | the API controller |
+| `key` | `cert` | the name under which its answers hold the data |
+| `lookup` | `descr` | how the module finds an existing item |
+| `actions` | search: `search`, get: `get`, add: `add`, set: `set`, del: `del` | the API action names |
+| `secret_fields` | `prv`, `prv_payload` | fields the module hides in its output |

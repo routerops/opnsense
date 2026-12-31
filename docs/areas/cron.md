@@ -3,52 +3,31 @@
 
 ## Cron job
 
-Module: `routerops.opnsense.item`. The API user needs the privilege "System: Settings: Cron" (`page-system-cron`). [Usage](../usage.md) shows how to connect.
+Module: `routerops.opnsense.item`, preset: `cron_job`. The API user needs the privilege "System: Settings: Cron" (`page-system-cron`). [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: Cron job
-  module_defaults:
-    routerops.opnsense.item:
-      path: "cron/settings"
-      key: "job"
-      lookup: ["description"]
-      actions:
-        add: "addJob"
-        del: "delJob"
-        get: "getJob"
-        search: "searchJobs"
-        set: "setJob"
-      apply: "cron/service/reconfigure"
-  block:
-    - name: Run a job every night
-      routerops.opnsense.item:
-        items:
-          - fields:
-              description: "routerops example"
-              command: "firmware changelog cron"
-              minutes: "30"
-              hours: "3"
-```
+- name: Run a job every night
+  routerops.opnsense.item:
+    preset: cron_job
+    items:
+      - fields:
+          description: "routerops example"
+          command: "firmware changelog cron"
+          minutes: "30"
+          hours: "3"
 
-More tasks for the same `block`:
-
-```yaml
 - name: Remove a job
   routerops.opnsense.item:
+    preset: cron_job
     items:
       - fields:
           description: "routerops example"
         state: "absent"
 ```
 
-Copy the options under `module_defaults` as they are. Put your own values under `items`. One task can hold several items.
+Put your own values under `items`. One task can hold several items.
 
-| Option | What it does here |
-|---|---|
-| `path`, `key` | the API controller, and the name under which its answers hold the data |
-| `lookup` | how the module finds an existing item: by `description`. The value must be unique. If you change it, the module adds a second item and does not rename the first |
-| `actions` | the API action names of this area. They differ from the module defaults, so copy all of them |
-| `apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+The module finds an existing item by `description`. The value must be unique. If you change it, the module adds a second item and does not rename the first.
 
 ### Good to know
 
@@ -71,3 +50,15 @@ For a new item, set the fields marked "yes". OPNsense fills in the default for a
 | `command` | yes |  |  | ConfigdActionsField |
 | `parameters` | |  |  | TextField |
 | `description` | yes |  |  | DescriptionField |
+
+### What the preset sets
+
+You need these values only to [override a part of the preset](../usage.md#override-a-part-of-a-preset).
+
+| Option | Value | What it does |
+|---|---|---|
+| `path` | `cron/settings` | the API controller |
+| `key` | `job` | the name under which its answers hold the data |
+| `lookup` | `description` | how the module finds an existing item |
+| `actions` | search: `searchJobs`, get: `getJob`, add: `addJob`, set: `setJob`, del: `delJob` | the API action names |
+| `apply` | `cron/service/reconfigure` | the API call that applies the change. The module calls it once, and only after it changed something |

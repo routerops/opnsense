@@ -3,58 +3,31 @@
 
 ## WireGuard peer
 
-Module: `routerops.opnsense.item`. The API user needs the privilege "VPN: WireGuard: Configuration" (`page-wireguard-config`). [Usage](../usage.md) shows how to connect.
+Module: `routerops.opnsense.item`, preset: `wireguard_peer`. The API user needs the privilege "VPN: WireGuard: Configuration" (`page-wireguard-config`). [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: WireGuard peer
-  module_defaults:
-    routerops.opnsense.item:
-      path: "wireguard/client"
-      key: "client"
-      lookup: ["name"]
-      actions:
-        add: "addClient"
-        del: "delClient"
-        get: "getClient"
-        search: "searchClient"
-        set: "setClient"
-      ordered_fields: ["tunneladdress"]
-      secret_fields: ["psk", "privkey"]
-      always_send: ["servers"]
-      apply: "wireguard/service/reconfigure"
-  block:
-    - name: Add a WireGuard peer
-      routerops.opnsense.item:
-        items:
-          - fields:
-              name: "rt-example-peer"
-              pubkey: "EXAMPLE_PEER_PUBKEY"
-              tunneladdress: ["10.250.92.2/32"]
-              servers: ["SERVER_UUID"]
-```
+- name: Add a WireGuard peer
+  routerops.opnsense.item:
+    preset: wireguard_peer
+    items:
+      - fields:
+          name: "rt-example-peer"
+          pubkey: "EXAMPLE_PEER_PUBKEY"
+          tunneladdress: ["10.250.92.2/32"]
+          servers: ["SERVER_UUID"]
 
-More tasks for the same `block`:
-
-```yaml
 - name: Remove a WireGuard peer
   routerops.opnsense.item:
+    preset: wireguard_peer
     items:
       - fields:
           name: "rt-example-peer"
         state: "absent"
 ```
 
-Copy the options under `module_defaults` as they are. Put your own values under `items`. One task can hold several items.
+Put your own values under `items`. One task can hold several items.
 
-| Option | What it does here |
-|---|---|
-| `path`, `key` | the API controller, and the name under which its answers hold the data |
-| `lookup` | how the module finds an existing item: by `name`. The value must be unique. If you change it, the module adds a second item and does not rename the first |
-| `actions` | the API action names of this area. They differ from the module defaults, so copy all of them |
-| `ordered_fields` | lists where the order matters |
-| `secret_fields` | fields the module hides in its output |
-| `always_send` | fields the module sends with every update, even if they did not change |
-| `apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+The module finds an existing item by `name`. The value must be unique. If you change it, the module adds a second item and does not rename the first.
 
 ### Good to know
 
@@ -78,57 +51,49 @@ For a new item, set the fields marked "yes". OPNsense fills in the default for a
 | `servers` | yes |  |  | ModelRelationField, multiple, not stored |
 | `privkey` (secret) | |  |  | Base64Field |
 
+### What the preset sets
+
+You need these values only to [override a part of the preset](../usage.md#override-a-part-of-a-preset).
+
+| Option | Value | What it does |
+|---|---|---|
+| `path` | `wireguard/client` | the API controller |
+| `key` | `client` | the name under which its answers hold the data |
+| `lookup` | `name` | how the module finds an existing item |
+| `actions` | search: `searchClient`, get: `getClient`, add: `addClient`, set: `setClient`, del: `delClient` | the API action names |
+| `ordered_fields` | `tunneladdress` | lists where the order matters |
+| `secret_fields` | `psk`, `privkey` | fields the module hides in its output |
+| `always_send` | `servers` | fields the module sends with every update, even if they did not change |
+| `apply` | `wireguard/service/reconfigure` | the API call that applies the change. The module calls it once, and only after it changed something |
+
 ## WireGuard server
 
-Module: `routerops.opnsense.item`. The API user needs the privilege "VPN: WireGuard: Configuration" (`page-wireguard-config`). [Usage](../usage.md) shows how to connect.
+Module: `routerops.opnsense.item`, preset: `wireguard_server`. The API user needs the privilege "VPN: WireGuard: Configuration" (`page-wireguard-config`). [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: WireGuard server
-  module_defaults:
-    routerops.opnsense.item:
-      path: "wireguard/server"
-      key: "server"
-      lookup: ["name"]
-      actions:
-        add: "addServer"
-        del: "delServer"
-        get: "getServer"
-        search: "searchServer"
-        set: "setServer"
-      secret_fields: ["privkey"]
-      apply: "wireguard/service/reconfigure"
-  block:
-    - name: Add a WireGuard server
-      routerops.opnsense.item:
-        items:
-          - fields:
-              name: "rt-example"
-              privkey: "EXAMPLE_SERVER_PRIVKEY"
-              pubkey: "EXAMPLE_SERVER_PUBKEY"
-              port: "51822"
-              tunneladdress: ["10.250.92.1/24"]
-```
+- name: Add a WireGuard server
+  routerops.opnsense.item:
+    preset: wireguard_server
+    items:
+      - fields:
+          name: "rt-example"
+          privkey: "EXAMPLE_SERVER_PRIVKEY"
+          pubkey: "EXAMPLE_SERVER_PUBKEY"
+          port: "51822"
+          tunneladdress: ["10.250.92.1/24"]
 
-More tasks for the same `block`:
-
-```yaml
 - name: Remove a WireGuard server
   routerops.opnsense.item:
+    preset: wireguard_server
     items:
       - fields:
           name: "rt-example"
         state: "absent"
 ```
 
-Copy the options under `module_defaults` as they are. Put your own values under `items`. One task can hold several items.
+Put your own values under `items`. One task can hold several items.
 
-| Option | What it does here |
-|---|---|
-| `path`, `key` | the API controller, and the name under which its answers hold the data |
-| `lookup` | how the module finds an existing item: by `name`. The value must be unique. If you change it, the module adds a second item and does not rename the first |
-| `actions` | the API action names of this area. They differ from the module defaults, so copy all of them |
-| `secret_fields` | fields the module hides in its output |
-| `apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+The module finds an existing item by `name`. The value must be unique. If you change it, the module adds a second item and does not rename the first.
 
 ### Good to know
 
@@ -160,3 +125,16 @@ For a new item, set the fields marked "yes". OPNsense fills in the default for a
 | `endpoint` | |  |  | TextField |
 | `peer_dns` | |  |  | TextField |
 | `allowed_ips` | |  |  | TextField |
+
+### What the preset sets
+
+You need these values only to [override a part of the preset](../usage.md#override-a-part-of-a-preset).
+
+| Option | Value | What it does |
+|---|---|---|
+| `path` | `wireguard/server` | the API controller |
+| `key` | `server` | the name under which its answers hold the data |
+| `lookup` | `name` | how the module finds an existing item |
+| `actions` | search: `searchServer`, get: `getServer`, add: `addServer`, set: `setServer`, del: `delServer` | the API action names |
+| `secret_fields` | `privkey` | fields the module hides in its output |
+| `apply` | `wireguard/service/reconfigure` | the API call that applies the change. The module calls it once, and only after it changed something |

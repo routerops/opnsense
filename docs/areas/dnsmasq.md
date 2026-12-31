@@ -3,38 +3,22 @@
 
 ## Dnsmasq domain override
 
-Module: `routerops.opnsense.item`. The API user needs the privilege "Services: Dnsmasq DNS/DHCP: Settings" (`page-services-dnsforwarder`). [Usage](../usage.md) shows how to connect.
+Module: `routerops.opnsense.item`, preset: `dnsmasq_domain_override`. The API user needs the privilege "Services: Dnsmasq DNS/DHCP: Settings" (`page-services-dnsforwarder`). [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: Dnsmasq domain override
-  module_defaults:
-    routerops.opnsense.item:
-      path: "dnsmasq/settings"
-      key: "domainoverride"
-      lookup: ["domain", "ip", "ipset"]
-      actions:
-        add: "addDomain"
-        del: "delDomain"
-        get: "getDomain"
-        search: "searchDomain"
-        set: "setDomain"
-      apply: "dnsmasq/service/reconfigure"
-  block:
-    - name: Send a domain to another server
-      routerops.opnsense.item:
-        items:
-          - fields:
-              domain: "example.routerops.test"
-              ip: "10.250.1.53"
-              ipset: ""
-              descr: "routerops example"
-```
+- name: Send a domain to another server
+  routerops.opnsense.item:
+    preset: dnsmasq_domain_override
+    items:
+      - fields:
+          domain: "example.routerops.test"
+          ip: "10.250.1.53"
+          ipset: ""
+          descr: "routerops example"
 
-More tasks for the same `block`:
-
-```yaml
 - name: Remove a domain override
   routerops.opnsense.item:
+    preset: dnsmasq_domain_override
     items:
       - fields:
           domain: "example.routerops.test"
@@ -43,14 +27,9 @@ More tasks for the same `block`:
         state: "absent"
 ```
 
-Copy the options under `module_defaults` as they are. Put your own values under `items`. One task can hold several items.
+Put your own values under `items`. One task can hold several items.
 
-| Option | What it does here |
-|---|---|
-| `path`, `key` | the API controller, and the name under which its answers hold the data |
-| `lookup` | how the module finds an existing item: by `domain`, `ip`, `ipset`. The combination must be unique. If you change it, the module adds a second item and does not rename the first |
-| `actions` | the API action names of this area. They differ from the module defaults, so copy all of them |
-| `apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+The module finds an existing item by `domain`, `ip`, `ipset`. The combination must be unique. If you change it, the module adds a second item and does not rename the first.
 
 ### Good to know
 
@@ -70,31 +49,32 @@ For a new item, set the fields marked "yes". OPNsense fills in the default for a
 | `ip` | yes |  |  | DomainIPField |
 | `descr` | |  |  | TextField |
 
+### What the preset sets
+
+You need these values only to [override a part of the preset](../usage.md#override-a-part-of-a-preset).
+
+| Option | Value | What it does |
+|---|---|---|
+| `path` | `dnsmasq/settings` | the API controller |
+| `key` | `domainoverride` | the name under which its answers hold the data |
+| `lookup` | `domain`, `ip`, `ipset` | how the module finds an existing item |
+| `actions` | search: `searchDomain`, get: `getDomain`, add: `addDomain`, set: `setDomain`, del: `delDomain` | the API action names |
+| `apply` | `dnsmasq/service/reconfigure` | the API call that applies the change. The module calls it once, and only after it changed something |
+
 ## Dnsmasq general
 
-Module: `routerops.opnsense.settings`. The API user needs the privilege "Services: Dnsmasq DNS/DHCP: Settings" (`page-services-dnsforwarder`). [Usage](../usage.md) shows how to connect.
+Module: `routerops.opnsense.settings`, preset: `dnsmasq_general`. The API user needs the privilege "Services: Dnsmasq DNS/DHCP: Settings" (`page-services-dnsforwarder`). [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: Dnsmasq general
-  module_defaults:
-    routerops.opnsense.settings:
-      path: "dnsmasq/settings"
-      key: "dnsmasq"
-      apply: "dnsmasq/service/reconfigure"
-  block:
-    - name: Raise the lease limit
-      routerops.opnsense.settings:
-        fields:
-          dhcp:
-            lease_max: 2000
+- name: Raise the lease limit
+  routerops.opnsense.settings:
+    preset: dnsmasq_general
+    fields:
+      dhcp:
+        lease_max: 2000
 ```
 
-Copy the options under `module_defaults` as they are. Put your own values under `fields`, and list only the fields you want to manage.
-
-| Option | What it does here |
-|---|---|
-| `path`, `key` | the API controller, and the name under which its answers hold the data |
-| `apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+Put your own values under `fields`, and list only the fields you want to manage.
 
 ### Good to know
 
@@ -144,39 +124,33 @@ Fields you leave out keep their value. The list comes from [`Dnsmasq.xml`](https
 | `dhcp.log_quiet` |  |  | BooleanField |
 | `no_ident` | `1` |  | BooleanField |
 
+### What the preset sets
+
+You need these values only to [override a part of the preset](../usage.md#override-a-part-of-a-preset).
+
+| Option | Value | What it does |
+|---|---|---|
+| `path` | `dnsmasq/settings` | the API controller |
+| `key` | `dnsmasq` | the name under which its answers hold the data |
+| `apply` | `dnsmasq/service/reconfigure` | the API call that applies the change. The module calls it once, and only after it changed something |
+
 ## Dnsmasq host
 
-Module: `routerops.opnsense.item`. The API user needs the privilege "Services: Dnsmasq DNS/DHCP: Settings" (`page-services-dnsforwarder`). [Usage](../usage.md) shows how to connect.
+Module: `routerops.opnsense.item`, preset: `dnsmasq_host`. The API user needs the privilege "Services: Dnsmasq DNS/DHCP: Settings" (`page-services-dnsforwarder`). [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: Dnsmasq host
-  module_defaults:
-    routerops.opnsense.item:
-      path: "dnsmasq/settings"
-      key: "host"
-      lookup: ["host", "domain"]
-      actions:
-        add: "addHost"
-        del: "delHost"
-        get: "getHost"
-        search: "searchHost"
-        set: "setHost"
-      apply: "dnsmasq/service/reconfigure"
-  block:
-    - name: Add a Dnsmasq host
-      routerops.opnsense.item:
-        items:
-          - fields:
-              host: "printer"
-              domain: "example.test"
-              ip: "192.0.2.10"
-```
+- name: Add a Dnsmasq host
+  routerops.opnsense.item:
+    preset: dnsmasq_host
+    items:
+      - fields:
+          host: "printer"
+          domain: "example.test"
+          ip: "192.0.2.10"
 
-More tasks for the same `block`:
-
-```yaml
 - name: Keep only the listed Dnsmasq hosts
   routerops.opnsense.item:
+    preset: dnsmasq_host
     purge: true
     items:
       - fields:
@@ -190,6 +164,7 @@ More tasks for the same `block`:
 
 - name: Remove a Dnsmasq host
   routerops.opnsense.item:
+    preset: dnsmasq_host
     items:
       - fields:
           host: "scanner"
@@ -197,14 +172,9 @@ More tasks for the same `block`:
         state: "absent"
 ```
 
-Copy the options under `module_defaults` as they are. Put your own values under `items`. One task can hold several items.
+Put your own values under `items`. One task can hold several items.
 
-| Option | What it does here |
-|---|---|
-| `path`, `key` | the API controller, and the name under which its answers hold the data |
-| `lookup` | how the module finds an existing item: by `host`, `domain`. The combination must be unique. If you change it, the module adds a second item and does not rename the first |
-| `actions` | the API action names of this area. They differ from the module defaults, so copy all of them |
-| `apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+The module finds an existing item by `host`, `domain`. The combination must be unique. If you change it, the module adds a second item and does not rename the first.
 
 ### Fields
 
@@ -226,57 +196,46 @@ For a new item, set the fields marked "yes". OPNsense fills in the default for a
 | `comments` | |  |  | TextField |
 | `aliases` | |  |  | HostnameField |
 
+### What the preset sets
+
+You need these values only to [override a part of the preset](../usage.md#override-a-part-of-a-preset).
+
+| Option | Value | What it does |
+|---|---|---|
+| `path` | `dnsmasq/settings` | the API controller |
+| `key` | `host` | the name under which its answers hold the data |
+| `lookup` | `host`, `domain` | how the module finds an existing item |
+| `actions` | search: `searchHost`, get: `getHost`, add: `addHost`, set: `setHost`, del: `delHost` | the API action names |
+| `apply` | `dnsmasq/service/reconfigure` | the API call that applies the change. The module calls it once, and only after it changed something |
+
 ## Dnsmasq DHCP option
 
-Module: `routerops.opnsense.item`. The API user needs the privilege "Services: Dnsmasq DNS/DHCP: Settings" (`page-services-dnsforwarder`). [Usage](../usage.md) shows how to connect.
+Module: `routerops.opnsense.item`, preset: `dnsmasq_option`. The API user needs the privilege "Services: Dnsmasq DNS/DHCP: Settings" (`page-services-dnsforwarder`). [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: Dnsmasq DHCP option
-  module_defaults:
-    routerops.opnsense.item:
-      path: "dnsmasq/settings"
-      key: "option"
-      lookup: ["description"]
-      actions:
-        add: "addOption"
-        del: "delOption"
-        get: "getOption"
-        search: "searchOption"
-        set: "setOption"
-      always_send: ["type"]
-      apply: "dnsmasq/service/reconfigure"
-  block:
-    - name: Hand out the LAN DNS server
-      routerops.opnsense.item:
-        items:
-          - fields:
-              type: "set"
-              option: "6"
-              interface: "lan"
-              value: "10.250.1.1"
-              description: "routerops example"
-```
+- name: Hand out the LAN DNS server
+  routerops.opnsense.item:
+    preset: dnsmasq_option
+    items:
+      - fields:
+          type: "set"
+          option: "6"
+          interface: "lan"
+          value: "10.250.1.1"
+          description: "routerops example"
 
-More tasks for the same `block`:
-
-```yaml
 - name: Remove a DHCP option
   routerops.opnsense.item:
+    preset: dnsmasq_option
     items:
       - fields:
           description: "routerops example"
         state: "absent"
 ```
 
-Copy the options under `module_defaults` as they are. Put your own values under `items`. One task can hold several items.
+Put your own values under `items`. One task can hold several items.
 
-| Option | What it does here |
-|---|---|
-| `path`, `key` | the API controller, and the name under which its answers hold the data |
-| `lookup` | how the module finds an existing item: by `description`. The value must be unique. If you change it, the module adds a second item and does not rename the first |
-| `actions` | the API action names of this area. They differ from the module defaults, so copy all of them |
-| `always_send` | fields the module sends with every update, even if they did not change |
-| `apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+The module finds an existing item by `description`. The value must be unique. If you change it, the module adds a second item and does not rename the first.
 
 ### Good to know
 
@@ -298,40 +257,37 @@ For a new item, set the fields marked "yes". OPNsense fills in the default for a
 | `force` | |  |  | BooleanField |
 | `description` | yes |  |  | DescriptionField |
 
+### What the preset sets
+
+You need these values only to [override a part of the preset](../usage.md#override-a-part-of-a-preset).
+
+| Option | Value | What it does |
+|---|---|---|
+| `path` | `dnsmasq/settings` | the API controller |
+| `key` | `option` | the name under which its answers hold the data |
+| `lookup` | `description` | how the module finds an existing item |
+| `actions` | search: `searchOption`, get: `getOption`, add: `addOption`, set: `setOption`, del: `delOption` | the API action names |
+| `always_send` | `type` | fields the module sends with every update, even if they did not change |
+| `apply` | `dnsmasq/service/reconfigure` | the API call that applies the change. The module calls it once, and only after it changed something |
+
 ## Dnsmasq DHCP range
 
-Module: `routerops.opnsense.item`. The API user needs the privilege "Services: Dnsmasq DNS/DHCP: Settings" (`page-services-dnsforwarder`). [Usage](../usage.md) shows how to connect.
+Module: `routerops.opnsense.item`, preset: `dnsmasq_range`. The API user needs the privilege "Services: Dnsmasq DNS/DHCP: Settings" (`page-services-dnsforwarder`). [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: Dnsmasq DHCP range
-  module_defaults:
-    routerops.opnsense.item:
-      path: "dnsmasq/settings"
-      key: "range"
-      lookup: ["interface", "start_addr"]
-      actions:
-        add: "addRange"
-        del: "delRange"
-        get: "getRange"
-        search: "searchRange"
-        set: "setRange"
-      apply: "dnsmasq/service/reconfigure"
-  block:
-    - name: Add a DHCP range on LAN
-      routerops.opnsense.item:
-        items:
-          - fields:
-              interface: "lan"
-              start_addr: "10.250.1.200"
-              end_addr: "10.250.1.219"
-              description: "routerops example"
-```
+- name: Add a DHCP range on LAN
+  routerops.opnsense.item:
+    preset: dnsmasq_range
+    items:
+      - fields:
+          interface: "lan"
+          start_addr: "10.250.1.200"
+          end_addr: "10.250.1.219"
+          description: "routerops example"
 
-More tasks for the same `block`:
-
-```yaml
 - name: Remove a DHCP range
   routerops.opnsense.item:
+    preset: dnsmasq_range
     items:
       - fields:
           interface: "lan"
@@ -339,14 +295,9 @@ More tasks for the same `block`:
         state: "absent"
 ```
 
-Copy the options under `module_defaults` as they are. Put your own values under `items`. One task can hold several items.
+Put your own values under `items`. One task can hold several items.
 
-| Option | What it does here |
-|---|---|
-| `path`, `key` | the API controller, and the name under which its answers hold the data |
-| `lookup` | how the module finds an existing item: by `interface`, `start_addr`. The combination must be unique. If you change it, the module adds a second item and does not rename the first |
-| `actions` | the API action names of this area. They differ from the module defaults, so copy all of them |
-| `apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+The module finds an existing item by `interface`, `start_addr`. The combination must be unique. If you change it, the module adds a second item and does not rename the first.
 
 ### Good to know
 
@@ -376,3 +327,15 @@ For a new item, set the fields marked "yes". OPNsense fills in the default for a
 | `ra_interval` | |  |  | IntegerField |
 | `ra_router_lifetime` | |  |  | IntegerField |
 | `description` | |  |  | DescriptionField |
+
+### What the preset sets
+
+You need these values only to [override a part of the preset](../usage.md#override-a-part-of-a-preset).
+
+| Option | Value | What it does |
+|---|---|---|
+| `path` | `dnsmasq/settings` | the API controller |
+| `key` | `range` | the name under which its answers hold the data |
+| `lookup` | `interface`, `start_addr` | how the module finds an existing item |
+| `actions` | search: `searchRange`, get: `getRange`, add: `addRange`, set: `setRange`, del: `delRange` | the API action names |
+| `apply` | `dnsmasq/service/reconfigure` | the API call that applies the change. The module calls it once, and only after it changed something |

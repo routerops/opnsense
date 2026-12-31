@@ -1,6 +1,6 @@
 # routerops.opnsense
 
-Ansible collection for the OPNsense MVC API with two generic modules: `routerops.opnsense.item` for items (a cron job, a firewall alias) and `routerops.opnsense.settings` for settings singletons (the Unbound general page). You pass the API path and the fields, so when a new OPNsense release changes a field, you update your playbook and don't need a new collection release.
+Ansible collection for the OPNsense MVC API. It has two generic modules: `routerops.opnsense.item` for items (a cron job, a firewall alias) and `routerops.opnsense.settings` for settings pages that exist only once (the Unbound general page). You name a preset, such as `cron_job`, and pass the fields. The fields go to OPNsense as you write them, so when a new OPNsense release adds or changes a field, you only update your playbook. You don't need a new release of this collection.
 
 Status: in development, not released yet. Until there is a release, install from Git:
 
@@ -22,16 +22,7 @@ This playbook adds a cron job. On the second run it changes nothing.
         url: https://fw.example
         api_key: "{{ opnsense_api_key }}"
         api_secret: "{{ opnsense_api_secret }}"
-        path: cron/settings
-        key: job
-        lookup: [description]
-        actions:
-          search: searchJobs
-          get: getJob
-          add: addJob
-          set: setJob
-          del: delJob
-        apply: cron/service/reconfigure
+        preset: cron_job
         items:
           - fields:
               description: Nightly update check
@@ -43,12 +34,13 @@ This playbook adds a cron job. On the second run it changes nothing.
 ## Using the collection
 
 - [Usage](docs/usage.md): create an API key, connect, choose the module, fix common errors
-- [Areas](#find-the-values-for-your-area): what to copy for each part of OPNsense
-- [core.md](docs/core.md) and [plugins.md](docs/plugins.md): every OPNsense API, including those without an area page
+- [Areas](#find-your-preset): presets, fields and examples for each part of OPNsense
+- [New OPNsense features](docs/usage.md#use-what-a-new-opnsense-release-adds): use them before this collection knows about them
+- [core.md](docs/core.md) and [plugins.md](docs/plugins.md): every OPNsense API, including those without a preset
 
-## Find the values for your area
+## Find your preset
 
-Open the area page for your area below. It has the options to copy, the privileges the API user needs, the fields, and examples that run in the integration tests.
+Find your area in the table below and open its page. The page has the presets, the privileges the API user needs, the fields, and examples that run in the integration tests.
 
 <!-- BEGIN areas: generated from meta/areas/ by make docs -->
 | Area | Item types |

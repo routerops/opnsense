@@ -4,7 +4,7 @@ Single source of rules for every contributor and agent. `CLAUDE.md` imports this
 
 ## Gate
 
-`make venv` once, then `make check` before every commit: `ansible-lint` (production profile), `ansible-test sanity` and `ansible-test units` on the newest and the oldest supported ansible-core (`requirements-dev.txt`, `requirements-oldest.txt`), gitleaks, `antsibull-changelog lint`, `reuse lint`, the tests of the repository tools, `make coverage-check` (every API controller has a catalog entry or a reason), `make manual-checks` (no fact without a test is due for a new check) and `make docs-check` (the generated docs match the catalog, otherwise run `make docs`). The integration tests run only against a firewall that exists for tests (`docs/testing.md`), never against a production router.
+`make venv` once, then `make check` before every commit: `ansible-lint` (production profile), `ansible-test sanity` and `ansible-test units` on the newest and the oldest supported ansible-core (`requirements-dev.txt`, `requirements-oldest.txt`), gitleaks, `antsibull-changelog lint`, `reuse lint`, the tests of the repository tools, `make coverage-check` (every API controller has a catalog entry or a reason), `make manual-checks` (no fact without a test is due for a new check), `make docs-check` (the generated docs match the catalog, otherwise run `make docs`) and `make docs-examples` (the preset examples in `README.md` and `docs/usage.md` match the catalog). The integration tests run only against a firewall that exists for tests (`docs/testing.md`), never against a production router.
 
 ## Rules
 

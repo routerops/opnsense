@@ -3,49 +3,30 @@
 
 ## OpenVPN client-specific override
 
-Module: `routerops.opnsense.item`. The API user needs the privilege "VPN: OpenVPN: Client Specific Override" (`page-openvpn-csc`). [Usage](../usage.md) shows how to connect.
+Module: `routerops.opnsense.item`, preset: `openvpn_cso`. The API user needs the privilege "VPN: OpenVPN: Client Specific Override" (`page-openvpn-csc`). [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: OpenVPN client-specific override
-  module_defaults:
-    routerops.opnsense.item:
-      path: "openvpn/client_overwrites"
-      key: "cso"
-      lookup: ["common_name"]
-      actions:
-        add: "add"
-        del: "del"
-        get: "get"
-        search: "search"
-        set: "set"
-  block:
-    - name: Give a client a fixed tunnel address
-      routerops.opnsense.item:
-        items:
-          - fields:
-              common_name: "rt-example-client"
-              tunnel_network: "10.250.82.10/24"
-              description: "routerops example"
-```
+- name: Give a client a fixed tunnel address
+  routerops.opnsense.item:
+    preset: openvpn_cso
+    items:
+      - fields:
+          common_name: "rt-example-client"
+          tunnel_network: "10.250.82.10/24"
+          description: "routerops example"
 
-More tasks for the same `block`:
-
-```yaml
 - name: Remove an override
   routerops.opnsense.item:
+    preset: openvpn_cso
     items:
       - fields:
           common_name: "rt-example-client"
         state: "absent"
 ```
 
-Copy the options under `module_defaults` as they are. Put your own values under `items`. One task can hold several items.
+Put your own values under `items`. One task can hold several items.
 
-| Option | What it does here |
-|---|---|
-| `path`, `key` | the API controller, and the name under which its answers hold the data |
-| `lookup` | how the module finds an existing item: by `common_name`. The value must be unique. If you change it, the module adds a second item and does not rename the first |
-| `actions` | the API action names of this area. They differ from the module defaults, so copy all of them |
+The module finds an existing item by `common_name`. The value must be unique. If you change it, the module adds a second item and does not rename the first.
 
 ### Good to know
 
@@ -76,61 +57,49 @@ For a new item, set the fields marked "yes". OPNsense fills in the default for a
 | `wins_servers` | |  |  | NetworkField |
 | `description` | |  |  | DescriptionField |
 
+### What the preset sets
+
+You need these values only to [override a part of the preset](../usage.md#override-a-part-of-a-preset).
+
+| Option | Value | What it does |
+|---|---|---|
+| `path` | `openvpn/client_overwrites` | the API controller |
+| `key` | `cso` | the name under which its answers hold the data |
+| `lookup` | `common_name` | how the module finds an existing item |
+| `actions` | search: `search`, get: `get`, add: `add`, set: `set`, del: `del` | the API action names |
+
 ## OpenVPN instance
 
-Module: `routerops.opnsense.item`. The API user needs the privileges "VPN: OpenVPN: Instances" (`page-openvpn-instances`) and "Status: OpenVPN" (`page-status-openvpn`). [Usage](../usage.md) shows how to connect.
+Module: `routerops.opnsense.item`, preset: `openvpn_instance`. The API user needs the privileges "VPN: OpenVPN: Instances" (`page-openvpn-instances`) and "Status: OpenVPN" (`page-status-openvpn`). [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: OpenVPN instance
-  module_defaults:
-    routerops.opnsense.item:
-      path: "openvpn/instances"
-      key: "instance"
-      lookup: ["description"]
-      actions:
-        add: "add"
-        del: "del"
-        get: "get"
-        search: "search"
-        set: "set"
-      secret_fields: ["password", "auth-gen-token-secret"]
-      apply: "openvpn/service/reconfigure"
-  block:
-    - name: Run an OpenVPN server
-      routerops.opnsense.item:
-        items:
-          - fields:
-              role: "server"
-              dev_type: "tun"
-              proto: "udp"
-              port: "11942"
-              server: "10.250.82.0/24"
-              cert: "CERT_REFID"
-              description: "routerops example"
-            write_only:
-              vpnid: ""
-```
+- name: Run an OpenVPN server
+  routerops.opnsense.item:
+    preset: openvpn_instance
+    items:
+      - fields:
+          role: "server"
+          dev_type: "tun"
+          proto: "udp"
+          port: "11942"
+          server: "10.250.82.0/24"
+          cert: "CERT_REFID"
+          description: "routerops example"
+        write_only:
+          vpnid: ""
 
-More tasks for the same `block`:
-
-```yaml
 - name: Remove an OpenVPN instance
   routerops.opnsense.item:
+    preset: openvpn_instance
     items:
       - fields:
           description: "routerops example"
         state: "absent"
 ```
 
-Copy the options under `module_defaults` as they are. Put your own values under `items`. One task can hold several items.
+Put your own values under `items`. One task can hold several items.
 
-| Option | What it does here |
-|---|---|
-| `path`, `key` | the API controller, and the name under which its answers hold the data |
-| `lookup` | how the module finds an existing item: by `description`. The value must be unique. If you change it, the module adds a second item and does not rename the first |
-| `actions` | the API action names of this area. They differ from the module defaults, so copy all of them |
-| `secret_fields` | fields the module hides in its output |
-| `apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+The module finds an existing item by `description`. The value must be unique. If you change it, the module adds a second item and does not rename the first.
 
 `vpnid` goes under `write_only`, not under `fields`, because OPNsense never returns it. [Usage](../usage.md#set-and-rotate-a-password) shows how to change it later.
 
@@ -208,55 +177,45 @@ For a new item, set the fields marked "yes". OPNsense fills in the default for a
 | `http-proxy` | |  |  | IPPortField |
 | `verify-x509-name` | |  |  | StrictTextField |
 
+### What the preset sets
+
+You need these values only to [override a part of the preset](../usage.md#override-a-part-of-a-preset).
+
+| Option | Value | What it does |
+|---|---|---|
+| `path` | `openvpn/instances` | the API controller |
+| `key` | `instance` | the name under which its answers hold the data |
+| `lookup` | `description` | how the module finds an existing item |
+| `actions` | search: `search`, get: `get`, add: `add`, set: `set`, del: `del` | the API action names |
+| `secret_fields` | `password`, `auth-gen-token-secret` | fields the module hides in its output |
+| `apply` | `openvpn/service/reconfigure` | the API call that applies the change. The module calls it once, and only after it changed something |
+
 ## OpenVPN static key
 
-Module: `routerops.opnsense.item`. The API user needs the privileges "VPN: OpenVPN: Instances" (`page-openvpn-instances`) and "Status: OpenVPN" (`page-status-openvpn`). [Usage](../usage.md) shows how to connect.
+Module: `routerops.opnsense.item`, preset: `openvpn_static_key`. The API user needs the privileges "VPN: OpenVPN: Instances" (`page-openvpn-instances`) and "Status: OpenVPN" (`page-status-openvpn`). [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: OpenVPN static key
-  module_defaults:
-    routerops.opnsense.item:
-      path: "openvpn/instances"
-      key: "statickey"
-      lookup: ["description"]
-      actions:
-        add: "addStaticKey"
-        del: "delStaticKey"
-        get: "getStaticKey"
-        search: "searchStaticKey"
-        set: "setStaticKey"
-      secret_fields: ["key"]
-      apply: "openvpn/service/reconfigure"
-  block:
-    - name: Add a TLS crypt key
-      routerops.opnsense.item:
-        items:
-          - fields:
-              mode: "crypt"
-              key: "EXAMPLE_STATIC_KEY"
-              description: "routerops example"
-```
+- name: Add a TLS crypt key
+  routerops.opnsense.item:
+    preset: openvpn_static_key
+    items:
+      - fields:
+          mode: "crypt"
+          key: "EXAMPLE_STATIC_KEY"
+          description: "routerops example"
 
-More tasks for the same `block`:
-
-```yaml
 - name: Remove a static key
   routerops.opnsense.item:
+    preset: openvpn_static_key
     items:
       - fields:
           description: "routerops example"
         state: "absent"
 ```
 
-Copy the options under `module_defaults` as they are. Put your own values under `items`. One task can hold several items.
+Put your own values under `items`. One task can hold several items.
 
-| Option | What it does here |
-|---|---|
-| `path`, `key` | the API controller, and the name under which its answers hold the data |
-| `lookup` | how the module finds an existing item: by `description`. The value must be unique. If you change it, the module adds a second item and does not rename the first |
-| `actions` | the API action names of this area. They differ from the module defaults, so copy all of them |
-| `secret_fields` | fields the module hides in its output |
-| `apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+The module finds an existing item by `description`. The value must be unique. If you change it, the module adds a second item and does not rename the first.
 
 ### Good to know
 
@@ -271,3 +230,16 @@ For a new item, set the fields marked "yes". OPNsense fills in the default for a
 | `mode` | | `crypt` | `auth`, `crypt`, `crypt-v2` | OptionField |
 | `key` (secret) | yes |  |  | TextField |
 | `description` | yes |  |  | DescriptionField |
+
+### What the preset sets
+
+You need these values only to [override a part of the preset](../usage.md#override-a-part-of-a-preset).
+
+| Option | Value | What it does |
+|---|---|---|
+| `path` | `openvpn/instances` | the API controller |
+| `key` | `statickey` | the name under which its answers hold the data |
+| `lookup` | `description` | how the module finds an existing item |
+| `actions` | search: `searchStaticKey`, get: `getStaticKey`, add: `addStaticKey`, set: `setStaticKey`, del: `delStaticKey` | the API action names |
+| `secret_fields` | `key` | fields the module hides in its output |
+| `apply` | `openvpn/service/reconfigure` | the API call that applies the change. The module calls it once, and only after it changed something |

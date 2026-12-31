@@ -3,29 +3,18 @@
 
 ## node_exporter general
 
-Module: `routerops.opnsense.settings`. The API user needs the privilege "Services: Prometheus Exporter" (`page-services-nodeexporter`). Install the plugin `os-node_exporter`. [Usage](../usage.md) shows how to connect.
+Module: `routerops.opnsense.settings`, preset: `nodeexporter_general`. The API user needs the privilege "Services: Prometheus Exporter" (`page-services-nodeexporter`). Install the plugin `os-node_exporter`. [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: node_exporter general
-  module_defaults:
-    routerops.opnsense.settings:
-      path: "nodeexporter/general"
-      key: "general"
-      apply: "nodeexporter/service/reconfigure"
-  block:
-    - name: Enable node_exporter on port 9100
-      routerops.opnsense.settings:
-        fields:
-          enabled: true
-          listenport: 9100
+- name: Enable node_exporter on port 9100
+  routerops.opnsense.settings:
+    preset: nodeexporter_general
+    fields:
+      enabled: true
+      listenport: 9100
 ```
 
-Copy the options under `module_defaults` as they are. Put your own values under `fields`, and list only the fields you want to manage.
-
-| Option | What it does here |
-|---|---|
-| `path`, `key` | the API controller, and the name under which its answers hold the data |
-| `apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+Put your own values under `fields`, and list only the fields you want to manage.
 
 ### Fields
 
@@ -47,3 +36,13 @@ Fields you leave out keep their value. The list comes from [`General.xml`](https
 | `interrupts` |  |  | BooleanField |
 | `ntp` |  |  | BooleanField |
 | `zfs` |  |  | BooleanField |
+
+### What the preset sets
+
+You need these values only to [override a part of the preset](../usage.md#override-a-part-of-a-preset).
+
+| Option | Value | What it does |
+|---|---|---|
+| `path` | `nodeexporter/general` | the API controller |
+| `key` | `general` | the name under which its answers hold the data |
+| `apply` | `nodeexporter/service/reconfigure` | the API call that applies the change. The module calls it once, and only after it changed something |

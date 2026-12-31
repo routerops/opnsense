@@ -3,28 +3,17 @@
 
 ## Kea DHCPv4 general
 
-Module: `routerops.opnsense.settings`. The API user needs the privilege "Services: DHCP: Kea(v4)" (`page-dhcp-kea-v4`). [Usage](../usage.md) shows how to connect.
+Module: `routerops.opnsense.settings`, preset: `kea_dhcpv4_general`. The API user needs the privilege "Services: DHCP: Kea(v4)" (`page-dhcp-kea-v4`). [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: Kea DHCPv4 general
-  module_defaults:
-    routerops.opnsense.settings:
-      path: "kea/dhcpv4"
-      key: "dhcpv4.general"
-      apply: "kea/service/reconfigure"
-  block:
-    - name: Set the default lease time
-      routerops.opnsense.settings:
-        fields:
-          valid_lifetime: 7200
+- name: Set the default lease time
+  routerops.opnsense.settings:
+    preset: kea_dhcpv4_general
+    fields:
+      valid_lifetime: 7200
 ```
 
-Copy the options under `module_defaults` as they are. Put your own values under `fields`, and list only the fields you want to manage.
-
-| Option | What it does here |
-|---|---|
-| `path`, `key` | the API controller, and the name under which its answers hold the data |
-| `apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+Put your own values under `fields`, and list only the fields you want to manage.
 
 ### Good to know
 
@@ -47,42 +36,36 @@ Fields you leave out keep their value. The list comes from `general` in [`KeaDhc
 | `dhcp_socket_type` | `raw` | `udp`, `raw` | OptionField |
 | `compatibility` |  | `exclude-first-last-24`, `ignore-dhcp-server-identifier`, `ignore-rai-link-selection`, `lenient-option-parsing` | OptionField, multiple |
 
+### What the preset sets
+
+You need these values only to [override a part of the preset](../usage.md#override-a-part-of-a-preset).
+
+| Option | Value | What it does |
+|---|---|---|
+| `path` | `kea/dhcpv4` | the API controller |
+| `key` | `dhcpv4.general` | the name under which its answers hold the data |
+| `apply` | `kea/service/reconfigure` | the API call that applies the change. The module calls it once, and only after it changed something |
+
 ## DHCPv4 reservation
 
-Module: `routerops.opnsense.item`. The API user needs the privilege "Services: DHCP: Kea(v4)" (`page-dhcp-kea-v4`). [Usage](../usage.md) shows how to connect.
+Module: `routerops.opnsense.item`, preset: `kea_dhcpv4_reservation`. The API user needs the privilege "Services: DHCP: Kea(v4)" (`page-dhcp-kea-v4`). [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: DHCPv4 reservation
-  module_defaults:
-    routerops.opnsense.item:
-      path: "kea/dhcpv4"
-      key: "reservation"
-      lookup: ["subnet", "hw_address", "client_id"]
-      actions:
-        add: "addReservation"
-        del: "delReservation"
-        get: "getReservation"
-        search: "searchReservation"
-        set: "setReservation"
-      apply: "kea/service/reconfigure"
-  block:
-    - name: Reserve an address
-      routerops.opnsense.item:
-        items:
-          - fields:
-              subnet: "SUBNET_UUID"
-              hw_address: "02:00:00:00:69:01"
-              client_id: ""
-              ip_address: "10.250.69.10"
-              hostname: "rt-example"
-              description: "routerops example"
-```
+- name: Reserve an address
+  routerops.opnsense.item:
+    preset: kea_dhcpv4_reservation
+    items:
+      - fields:
+          subnet: "SUBNET_UUID"
+          hw_address: "02:00:00:00:69:01"
+          client_id: ""
+          ip_address: "10.250.69.10"
+          hostname: "rt-example"
+          description: "routerops example"
 
-More tasks for the same `block`:
-
-```yaml
 - name: Remove a reservation
   routerops.opnsense.item:
+    preset: kea_dhcpv4_reservation
     items:
       - fields:
           subnet: "SUBNET_UUID"
@@ -91,14 +74,9 @@ More tasks for the same `block`:
         state: "absent"
 ```
 
-Copy the options under `module_defaults` as they are. Put your own values under `items`. One task can hold several items.
+Put your own values under `items`. One task can hold several items.
 
-| Option | What it does here |
-|---|---|
-| `path`, `key` | the API controller, and the name under which its answers hold the data |
-| `lookup` | how the module finds an existing item: by `subnet`, `hw_address`, `client_id`. The combination must be unique. If you change it, the module adds a second item and does not rename the first |
-| `actions` | the API action names of this area. They differ from the module defaults, so copy all of them |
-| `apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+The module finds an existing item by `subnet`, `hw_address`, `client_id`. The combination must be unique. If you change it, the module adds a second item and does not rename the first.
 
 ### Good to know
 
@@ -131,58 +109,44 @@ For a new item, set the fields marked "yes". OPNsense fills in the default for a
 | `option_data.boot_file_name` | |  |  | TextField |
 | `option` | |  |  | ModelRelationField, multiple |
 
+### What the preset sets
+
+You need these values only to [override a part of the preset](../usage.md#override-a-part-of-a-preset).
+
+| Option | Value | What it does |
+|---|---|---|
+| `path` | `kea/dhcpv4` | the API controller |
+| `key` | `reservation` | the name under which its answers hold the data |
+| `lookup` | `subnet`, `hw_address`, `client_id` | how the module finds an existing item |
+| `actions` | search: `searchReservation`, get: `getReservation`, add: `addReservation`, set: `setReservation`, del: `delReservation` | the API action names |
+| `apply` | `kea/service/reconfigure` | the API call that applies the change. The module calls it once, and only after it changed something |
+
 ## DHCPv4 subnet
 
-Module: `routerops.opnsense.item`. The API user needs the privilege "Services: DHCP: Kea(v4)" (`page-dhcp-kea-v4`). [Usage](../usage.md) shows how to connect.
+Module: `routerops.opnsense.item`, preset: `kea_dhcpv4_subnet`. The API user needs the privilege "Services: DHCP: Kea(v4)" (`page-dhcp-kea-v4`). [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: DHCPv4 subnet
-  module_defaults:
-    routerops.opnsense.item:
-      path: "kea/dhcpv4"
-      key: "subnet4"
-      lookup: ["subnet"]
-      actions:
-        add: "addSubnet"
-        del: "delSubnet"
-        get: "getSubnet"
-        search: "searchSubnet"
-        set: "setSubnet"
-      separators:
-        pools: "\n"
-      secret_fields: ["ddns_domain_key_secret"]
-      apply: "kea/service/reconfigure"
-  block:
-    - name: Add a subnet
-      routerops.opnsense.item:
-        items:
-          - fields:
-              subnet: "10.250.69.0/24"
-              pools: ["10.250.69.100-10.250.69.199"]
-              description: "routerops example"
-```
+- name: Add a subnet
+  routerops.opnsense.item:
+    preset: kea_dhcpv4_subnet
+    items:
+      - fields:
+          subnet: "10.250.69.0/24"
+          pools: ["10.250.69.100-10.250.69.199"]
+          description: "routerops example"
 
-More tasks for the same `block`:
-
-```yaml
 - name: Remove a subnet
   routerops.opnsense.item:
+    preset: kea_dhcpv4_subnet
     items:
       - fields:
           subnet: "10.250.69.0/24"
         state: "absent"
 ```
 
-Copy the options under `module_defaults` as they are. Put your own values under `items`. One task can hold several items.
+Put your own values under `items`. One task can hold several items.
 
-| Option | What it does here |
-|---|---|
-| `path`, `key` | the API controller, and the name under which its answers hold the data |
-| `lookup` | how the module finds an existing item: by `subnet`. The value must be unique. If you change it, the module adds a second item and does not rename the first |
-| `actions` | the API action names of this area. They differ from the module defaults, so copy all of them |
-| `separators` | the character between list values, where it is not a comma |
-| `secret_fields` | fields the module hides in its output |
-| `apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+The module finds an existing item by `subnet`. The value must be unique. If you change it, the module adds a second item and does not rename the first.
 
 ### Good to know
 
@@ -235,3 +199,17 @@ For a new item, set the fields marked "yes". OPNsense fills in the default for a
 | `ddns_update_on_renew` | |  |  | BooleanField |
 | `ddns_conflict_resolution_mode` | |  | `no-check-with-dhcid`, `check-exists-with-dhcid`, `no-check-without-dhcid` | OptionField |
 | `description` | |  |  | DescriptionField |
+
+### What the preset sets
+
+You need these values only to [override a part of the preset](../usage.md#override-a-part-of-a-preset).
+
+| Option | Value | What it does |
+|---|---|---|
+| `path` | `kea/dhcpv4` | the API controller |
+| `key` | `subnet4` | the name under which its answers hold the data |
+| `lookup` | `subnet` | how the module finds an existing item |
+| `actions` | search: `searchSubnet`, get: `getSubnet`, add: `addSubnet`, set: `setSubnet`, del: `delSubnet` | the API action names |
+| `separators` | pools: `"\n"` | the character between list values, where it is not a comma |
+| `secret_fields` | `ddns_domain_key_secret` | fields the module hides in its output |
+| `apply` | `kea/service/reconfigure` | the API call that applies the change. The module calls it once, and only after it changed something |

@@ -3,30 +3,19 @@
 
 ## mDNS repeater
 
-Module: `routerops.opnsense.settings`. The API user needs the privilege "Services: mDNS Repeater" (`page-services-mdnsrepeater`). Install the plugin `os-mdns-repeater`. [Usage](../usage.md) shows how to connect.
+Module: `routerops.opnsense.settings`, preset: `mdnsrepeater_general`. The API user needs the privilege "Services: mDNS Repeater" (`page-services-mdnsrepeater`). Install the plugin `os-mdns-repeater`. [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: mDNS repeater
-  module_defaults:
-    routerops.opnsense.settings:
-      path: "mdnsrepeater/settings"
-      key: "mdnsrepeater"
-      apply: "mdnsrepeater/service/reconfigure"
-  block:
-    - name: Repeat mDNS between two networks
-      routerops.opnsense.settings:
-        fields:
-          enabled: true
-          interfaces: ["lan", "wan"]
-          blocklist: ["10.250.120.0/24"]
+- name: Repeat mDNS between two networks
+  routerops.opnsense.settings:
+    preset: mdnsrepeater_general
+    fields:
+      enabled: true
+      interfaces: ["lan", "wan"]
+      blocklist: ["10.250.120.0/24"]
 ```
 
-Copy the options under `module_defaults` as they are. Put your own values under `fields`, and list only the fields you want to manage.
-
-| Option | What it does here |
-|---|---|
-| `path`, `key` | the API controller, and the name under which its answers hold the data |
-| `apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+Put your own values under `fields`, and list only the fields you want to manage.
 
 ### Good to know
 
@@ -42,3 +31,13 @@ Fields you leave out keep their value. The list comes from [`MDNSRepeater.xml`](
 | `enablecarp` | `0` |  | BooleanField |
 | `interfaces` | `lan` |  | InterfaceField, multiple |
 | `blocklist` |  |  | NetworkField |
+
+### What the preset sets
+
+You need these values only to [override a part of the preset](../usage.md#override-a-part-of-a-preset).
+
+| Option | Value | What it does |
+|---|---|---|
+| `path` | `mdnsrepeater/settings` | the API controller |
+| `key` | `mdnsrepeater` | the name under which its answers hold the data |
+| `apply` | `mdnsrepeater/service/reconfigure` | the API call that applies the change. The module calls it once, and only after it changed something |

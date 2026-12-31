@@ -3,54 +3,33 @@
 
 ## Syslog destination
 
-Module: `routerops.opnsense.item`. The API user needs the privilege "System: Settings: Logging" (`page-diagnostics-logs-settings-targets`). [Usage](../usage.md) shows how to connect.
+Module: `routerops.opnsense.item`, preset: `syslog_destination`. The API user needs the privilege "System: Settings: Logging" (`page-diagnostics-logs-settings-targets`). [Usage](../usage.md) shows how to connect.
 
 ```yaml
-- name: Syslog destination
-  module_defaults:
-    routerops.opnsense.item:
-      path: "syslog/settings"
-      key: "destination"
-      lookup: ["description"]
-      actions:
-        add: "addDestination"
-        del: "delDestination"
-        get: "getDestination"
-        search: "searchDestinations"
-        set: "setDestination"
-      apply: "syslog/service/reconfigure"
-  block:
-    - name: Send firewall logs to a collector
-      routerops.opnsense.item:
-        items:
-          - fields:
-              description: "routerops example"
-              transport: "udp4"
-              hostname: "10.250.1.42"
-              port: "514"
-              facility: ["local0"]
-              level: ["info", "notice", "warn", "err", "crit", "alert", "emerg"]
-```
+- name: Send firewall logs to a collector
+  routerops.opnsense.item:
+    preset: syslog_destination
+    items:
+      - fields:
+          description: "routerops example"
+          transport: "udp4"
+          hostname: "10.250.1.42"
+          port: "514"
+          facility: ["local0"]
+          level: ["info", "notice", "warn", "err", "crit", "alert", "emerg"]
 
-More tasks for the same `block`:
-
-```yaml
 - name: Remove a destination
   routerops.opnsense.item:
+    preset: syslog_destination
     items:
       - fields:
           description: "routerops example"
         state: "absent"
 ```
 
-Copy the options under `module_defaults` as they are. Put your own values under `items`. One task can hold several items.
+Put your own values under `items`. One task can hold several items.
 
-| Option | What it does here |
-|---|---|
-| `path`, `key` | the API controller, and the name under which its answers hold the data |
-| `lookup` | how the module finds an existing item: by `description`. The value must be unique. If you change it, the module adds a second item and does not rename the first |
-| `actions` | the API action names of this area. They differ from the module defaults, so copy all of them |
-| `apply` | the API call that applies the change. The module calls it once, and only after it changed something |
+The module finds an existing item by `description`. The value must be unique. If you change it, the module adds a second item and does not rename the first.
 
 ### Good to know
 
@@ -73,3 +52,15 @@ For a new item, set the fields marked "yes". OPNsense fills in the default for a
 | `rfc5424` | | `0` |  | BooleanField |
 | `suppress` | | `0` |  | BooleanField |
 | `description` | yes |  |  | DescriptionField |
+
+### What the preset sets
+
+You need these values only to [override a part of the preset](../usage.md#override-a-part-of-a-preset).
+
+| Option | Value | What it does |
+|---|---|---|
+| `path` | `syslog/settings` | the API controller |
+| `key` | `destination` | the name under which its answers hold the data |
+| `lookup` | `description` | how the module finds an existing item |
+| `actions` | search: `searchDestinations`, get: `getDestination`, add: `addDestination`, set: `setDestination`, del: `delDestination` | the API action names |
+| `apply` | `syslog/service/reconfigure` | the API call that applies the change. The module calls it once, and only after it changed something |
