@@ -1,14 +1,14 @@
 # SPDX-FileCopyrightText: routerops.opnsense contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Documented facts that no test on the test VM can show. make manual-checks fails when one is due for the tested release.
-# core and plugins list the watched paths in opnsense/core and opnsense/plugins, packages the watched packages of the test VM.
+# Documented facts that no test can show. make manual-checks fails when one is due for the tested release.
+# core and plugins list the watched paths in opnsense/core and opnsense/plugins, packages the watched packages.
 ---
 opnsense_manual_checks:
   acme_ca:
     fact: >-
       Registering an ACME account and issuing or renewing a certificate are separate actions (accounts/register, certificates/sign, the renewal job),
       and all of them contact the CA.
-    reason: The CA has to reach the firewall to validate a domain, and the test VM is isolated.
+    reason: The CA has to reach the firewall to validate a domain, and the tests do not assume that.
     check: Read registerAction and signAction in AccountsController.php and CertificatesController.php, then the scripts they start.
     plugins:
       - security/acme-client/src/opnsense/mvc/app/controllers/OPNsense/AcmeClient/Api
@@ -18,7 +18,7 @@ opnsense_manual_checks:
     checked: "26.7.11"
   cron_apply:
     fact: The cron apply answers ok even when cron fails to restart.
-    reason: The API of the test VM offers no way to make the restart fail.
+    reason: The API offers no way to make the restart fail.
     check: Read reconfigureAction in ServiceController.php. It has to ignore the answer of the configd action "cron restart".
     core:
       - src/opnsense/mvc/app/controllers/OPNsense/Cron/Api
@@ -40,7 +40,7 @@ opnsense_manual_checks:
     checked: "26.7.11"
   interfaces_assignment_apply:
     fact: The interface assignment apply runs every pending interface change, including ones made in the web interface, and can cut the management connection.
-    reason: A test would cut its own connection to the test VM.
+    reason: A test would cut its own connection to the firewall.
     check: Read reconfigureAction in AssignmentController.php and the script behind the configd action "interface apply".
     core:
       - src/opnsense/mvc/app/controllers/OPNsense/Interfaces/Api
@@ -48,7 +48,7 @@ opnsense_manual_checks:
     checked: "26.7.11"
   openvpn_cso_connect:
     fact: OpenVPN reads the client specific overrides when a client connects, so there is nothing to apply.
-    reason: The test VM has no VPN client that connects.
+    reason: The tests have no VPN client that connects.
     check: Read client_connect.php and getOverwrite in the OpenVPN model.
     core:
       - src/opnsense/scripts/openvpn
@@ -56,7 +56,7 @@ opnsense_manual_checks:
     checked: "26.7.11"
   wireguard_apply:
     fact: The WireGuard apply answers ok even when the configuration fails.
-    reason: The API of the test VM rejects the settings that would make the configuration fail.
+    reason: The API rejects the settings that would make the configuration fail.
     check: Read reconfigureAction in ServiceController.php. It has to ignore the answer of the configd action "wireguard configure".
     core:
       - src/opnsense/mvc/app/controllers/OPNsense/Wireguard/Api

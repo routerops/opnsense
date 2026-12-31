@@ -1,17 +1,17 @@
 # SPDX-FileCopyrightText: routerops.opnsense contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Checks that the admin key of the test VM is loaded and accepted. Writes nothing.
+# Checks that the admin key of the test firewall is set and accepted. Writes nothing.
 ---
-- name: Check the admin key of the test VM
+- name: Check the admin key of the test firewall
   hosts: localhost
   gather_facts: false
   tasks:
-    - name: Assert that the admin key is loaded
+    - name: Assert that the admin key is set
       ansible.builtin.assert:
         that:
           - lookup('ansible.builtin.env', 'OPNSENSE_ADMIN_API_KEY') | length > 0
           - lookup('ansible.builtin.env', 'OPNSENSE_ADMIN_API_SECRET') | length > 0
-        fail_msg: No admin key loaded, run make integration-unlock
+        fail_msg: Set OPNSENSE_ADMIN_API_KEY and OPNSENSE_ADMIN_API_SECRET
 
     - name: Read the node_exporter settings with the admin key
       routerops.opnsense.settings:

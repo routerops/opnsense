@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: routerops.opnsense contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Breaks one step of the shared integration test tasks at a time, in a copy, and expects the matching assert to fail.
-# Usage: bash tools/fault-tests.sh <ansible-playbook> <test playbook>...; leaves items on the test VM (make fault resets it).
+# Usage: bash tools/fault-tests.sh <ansible-playbook> <test playbook>...; leaves items on the test firewall, so reset it afterwards.
 set -uo pipefail
 
 playbook_bin=$1
