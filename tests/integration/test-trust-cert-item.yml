@@ -8,15 +8,7 @@
     - ../../build/areas.yml
   module_defaults:
     group/routerops.opnsense.opnsense:
-      path: "{{ opnsense_test_area['path'] }}"
-      key: "{{ opnsense_test_area['key'] }}"
-      lookup: "{{ opnsense_test_area['lookup'] }}"
-      actions: "{{ opnsense_test_area['actions'] | default({}) }}"
-      separators: "{{ opnsense_test_area['separators'] | default({}) }}"
-      secret_fields: "{{ opnsense_test_area['secret_fields'] | default([]) }}"
-      ordered_fields: "{{ opnsense_test_area['ordered_fields'] | default([]) }}"
-      always_send: "{{ opnsense_test_area['always_send'] | default([]) }}"
-      apply: "{{ opnsense_test_area['apply'] | default(none) }}"
+      preset: trust_cert
     ansible.builtin.uri:
       url_username: "{{ lookup('ansible.builtin.env', 'OPNSENSE_API_KEY') }}"
       url_password: "{{ lookup('ansible.builtin.env', 'OPNSENSE_API_SECRET') }}"
@@ -65,10 +57,7 @@
       block:
         - name: Add the CAs that sign the certificates
           routerops.opnsense.item:
-            path: "{{ opnsense_test_ca_area['path'] }}"
-            key: "{{ opnsense_test_ca_area['key'] }}"
-            lookup: "{{ opnsense_test_ca_area['lookup'] }}"
-            actions: "{{ opnsense_test_ca_area['actions'] }}"
+            preset: trust_ca
             return_fields: [refid]
             items: "{{ opnsense_test_cas }}"
           register: opnsense_test_ca_add
@@ -186,10 +175,7 @@
 
         - name: Remove the CAs
           routerops.opnsense.item:
-            path: "{{ opnsense_test_ca_area['path'] }}"
-            key: "{{ opnsense_test_ca_area['key'] }}"
-            lookup: "{{ opnsense_test_ca_area['lookup'] }}"
-            actions: "{{ opnsense_test_ca_area['actions'] }}"
+            preset: trust_ca
             items: "{{ opnsense_test_ca_names | map('combine', {'state': 'absent'}) | list }}"
 
         - name: Look up the certificates after the cleanup
@@ -199,10 +185,7 @@
 
         - name: Look up the CAs after the cleanup
           routerops.opnsense.item:
-            path: "{{ opnsense_test_ca_area['path'] }}"
-            key: "{{ opnsense_test_ca_area['key'] }}"
-            lookup: "{{ opnsense_test_ca_area['lookup'] }}"
-            actions: "{{ opnsense_test_ca_area['actions'] }}"
+            preset: trust_ca
             items: "{{ opnsense_test_ca_names | map('combine', {'state': 'query'}) | list }}"
           register: opnsense_test_ca_left
 

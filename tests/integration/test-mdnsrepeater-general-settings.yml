@@ -8,13 +8,7 @@
     - ../../build/areas.yml
   module_defaults:
     group/routerops.opnsense.opnsense:
-      path: "{{ opnsense_test_area['path'] }}"
-      key: "{{ opnsense_test_area['key'] }}"
-      ordered_fields: "{{ opnsense_test_area['ordered_fields'] | default([]) }}"
-      separators: "{{ opnsense_test_area['separators'] | default({}) }}"
-      secret_fields: "{{ opnsense_test_area['secret_fields'] | default([]) }}"
-      actions: "{{ opnsense_test_area['actions'] | default({}) }}"
-      apply: "{{ opnsense_test_area['apply'] | default(none) }}"
+      preset: mdnsrepeater_general
   vars:
     opnsense_test_area: "{{ opnsense_areas['mdnsrepeater_general'] }}"
     opnsense_test_fields:

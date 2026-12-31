@@ -8,15 +8,7 @@
     - ../../build/areas.yml
   module_defaults:
     group/routerops.opnsense.opnsense:
-      path: "{{ opnsense_test_area['path'] }}"
-      key: "{{ opnsense_test_area['key'] }}"
-      lookup: "{{ opnsense_test_area['lookup'] }}"
-      actions: "{{ opnsense_test_area['actions'] | default({}) }}"
-      separators: "{{ opnsense_test_area['separators'] | default({}) }}"
-      secret_fields: "{{ opnsense_test_area['secret_fields'] | default([]) }}"
-      ordered_fields: "{{ opnsense_test_area['ordered_fields'] | default([]) }}"
-      always_send: "{{ opnsense_test_area['always_send'] | default([]) }}"
-      apply: "{{ opnsense_test_area['apply'] | default(none) }}"
+      preset: wireguard_peer
     ansible.builtin.uri:
       url_username: "{{ lookup('ansible.builtin.env', 'OPNSENSE_API_KEY') }}"
       url_password: "{{ lookup('ansible.builtin.env', 'OPNSENSE_API_SECRET') }}"
@@ -70,14 +62,7 @@
 
         - name: Add the servers the peers belong to
           routerops.opnsense.item:
-            path: "{{ opnsense_test_server_area['path'] }}"
-            key: "{{ opnsense_test_server_area['key'] }}"
-            lookup: "{{ opnsense_test_server_area['lookup'] }}"
-            actions: "{{ opnsense_test_server_area['actions'] }}"
-            secret_fields: "{{ opnsense_test_server_area['secret_fields'] }}"
-            ordered_fields: []
-            always_send: []
-            apply: "{{ opnsense_test_server_area['apply'] }}"
+            preset: wireguard_server
             items: "{{ opnsense_test_servers }}"
           register: opnsense_test_server_add
           no_log: true
@@ -148,13 +133,7 @@
 
         - name: Remove the servers
           routerops.opnsense.item:
-            path: "{{ opnsense_test_server_area['path'] }}"
-            key: "{{ opnsense_test_server_area['key'] }}"
-            lookup: "{{ opnsense_test_server_area['lookup'] }}"
-            actions: "{{ opnsense_test_server_area['actions'] }}"
-            ordered_fields: []
-            always_send: []
-            apply: "{{ opnsense_test_server_area['apply'] }}"
+            preset: wireguard_server
             items:
               - fields: {name: rt-test-one}
                 state: absent
@@ -168,12 +147,7 @@
 
         - name: Look up the servers after the cleanup
           routerops.opnsense.item:
-            path: "{{ opnsense_test_server_area['path'] }}"
-            key: "{{ opnsense_test_server_area['key'] }}"
-            lookup: "{{ opnsense_test_server_area['lookup'] }}"
-            actions: "{{ opnsense_test_server_area['actions'] }}"
-            ordered_fields: []
-            always_send: []
+            preset: wireguard_server
             items:
               - fields: {name: rt-test-one}
                 state: query

@@ -4,16 +4,7 @@
 - name: Test that a certificate an OpenVPN instance uses cannot be deleted
   hosts: localhost
   gather_facts: false
-  vars_files:
-    - ../../build/areas.yml
   module_defaults:
-    group/routerops.opnsense.opnsense:
-      path: "{{ opnsense_test_area['path'] }}"
-      key: "{{ opnsense_test_area['key'] }}"
-      lookup: "{{ opnsense_test_area['lookup'] }}"
-      actions: "{{ opnsense_test_area['actions'] | default({}) }}"
-      secret_fields: "{{ opnsense_test_area['secret_fields'] | default([]) }}"
-      apply: "{{ opnsense_test_area['apply'] | default(none) }}"
   vars:
     opnsense_test_ca:
       fields:
@@ -41,65 +32,59 @@
       write_only:
         vpnid: ""
     opnsense_test_names:
-      - {area: openvpn_instance, fields: {description: routerops scenario}}
-      - {area: trust_cert, fields: {descr: routerops scenario server}}
-      - {area: trust_ca, fields: {descr: routerops scenario ca}}
+      - {preset: openvpn_instance, fields: {description: routerops scenario}}
+      - {preset: trust_cert, fields: {descr: routerops scenario server}}
+      - {preset: trust_ca, fields: {descr: routerops scenario ca}}
   tasks:
     - name: Run the CA, certificate and OpenVPN scenario
       block:
         - name: Add the CA
           routerops.opnsense.item:
+            preset: trust_ca
             return_fields: [refid]
             items: ["{{ opnsense_test_ca }}"]
-          vars:
-            opnsense_test_area: "{{ opnsense_areas['trust_ca'] }}"
           register: opnsense_test_ca_add
 
         - name: Add the certificate signed by the CA
           routerops.opnsense.item:
+            preset: trust_cert
             return_fields: [refid]
             items: ["{{ opnsense_test_cert }}"]
-          vars:
-            opnsense_test_area: "{{ opnsense_areas['trust_cert'] }}"
           register: opnsense_test_cert_add
 
         - name: Add the OpenVPN instance that uses the certificate
           routerops.opnsense.item:
+            preset: openvpn_instance
             items: ["{{ opnsense_test_instance }}"]
-          vars:
-            opnsense_test_area: "{{ opnsense_areas['openvpn_instance'] }}"
           register: opnsense_test_instance_add
 
         - name: Add the CA, the certificate and the instance again
           routerops.opnsense.item:
+            preset: "{{ item['preset'] }}"
             items: ["{{ item['item'] }}"]
-          vars:
-            opnsense_test_area: "{{ opnsense_areas[item['area']] }}"
           loop:
-            - {area: trust_ca, item: "{{ opnsense_test_ca }}"}
-            - {area: trust_cert, item: "{{ opnsense_test_cert }}"}
-            - {area: openvpn_instance, item: "{{ opnsense_test_instance }}"}
+            - {preset: trust_ca, item: "{{ opnsense_test_ca }}"}
+            - {preset: trust_cert, item: "{{ opnsense_test_cert }}"}
+            - {preset: openvpn_instance, item: "{{ opnsense_test_instance }}"}
           loop_control:
-            label: "{{ item['area'] }}"
+            label: "{{ item['preset'] }}"
           register: opnsense_test_again
 
         - name: Remove the certificate while the instance uses it
           routerops.opnsense.item:
+            preset: trust_cert
             items:
               - fields: "{{ opnsense_test_cert['fields'] }}"
                 state: absent
-          vars:
-            opnsense_test_area: "{{ opnsense_areas['trust_cert'] }}"
           register: opnsense_test_cert_delete
           ignore_errors: true
 
         - name: Look up the certificate after the refused delete
           routerops.opnsense.item:
+            preset: trust_cert
             items:
               - fields: "{{ opnsense_test_cert['fields'] }}"
                 state: query
-          vars:
-            opnsense_test_area: "{{ opnsense_areas['trust_cert'] }}"
           register: opnsense_test_cert_left
 
         - name: Assert the results
@@ -113,25 +98,23 @@
       always:
         - name: Remove the instance, the certificate and the CA in that order
           routerops.opnsense.item:
+            preset: "{{ item['preset'] }}"
             items:
               - fields: "{{ item['fields'] }}"
                 state: absent
-          vars:
-            opnsense_test_area: "{{ opnsense_areas[item['area']] }}"
           loop: "{{ opnsense_test_names }}"
           loop_control:
-            label: "{{ item['area'] }}"
+            label: "{{ item['preset'] }}"
 
         - name: Look up the instance, the certificate and the CA after the cleanup
           routerops.opnsense.item:
+            preset: "{{ item['preset'] }}"
             items:
               - fields: "{{ item['fields'] }}"
                 state: query
-          vars:
-            opnsense_test_area: "{{ opnsense_areas[item['area']] }}"
           loop: "{{ opnsense_test_names }}"
           loop_control:
-            label: "{{ item['area'] }}"
+            label: "{{ item['preset'] }}"
           register: opnsense_test_left
 
         - name: Assert that the cleanup left nothing behind

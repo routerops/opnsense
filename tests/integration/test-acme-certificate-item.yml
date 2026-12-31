@@ -8,15 +8,7 @@
     - ../../build/areas.yml
   module_defaults:
     group/routerops.opnsense.opnsense:
-      path: "{{ opnsense_test_area['path'] }}"
-      key: "{{ opnsense_test_area['key'] }}"
-      lookup: "{{ opnsense_test_area['lookup'] }}"
-      actions: "{{ opnsense_test_area['actions'] | default({}) }}"
-      separators: "{{ opnsense_test_area['separators'] | default({}) }}"
-      secret_fields: "{{ opnsense_test_area['secret_fields'] | default([]) }}"
-      ordered_fields: "{{ opnsense_test_area['ordered_fields'] | default([]) }}"
-      always_send: "{{ opnsense_test_area['always_send'] | default([]) }}"
-      apply: "{{ opnsense_test_area['apply'] | default(none) }}"
+      preset: acme_certificate
   vars:
     opnsense_test_area: "{{ opnsense_areas['acme_certificate'] }}"
     opnsense_test_account_area: "{{ opnsense_areas['acme_account'] }}"
@@ -57,11 +49,7 @@
       block:
         - name: Add the accounts the certificates use
           routerops.opnsense.item:
-            path: "{{ opnsense_test_account_area['path'] }}"
-            key: "{{ opnsense_test_account_area['key'] }}"
-            lookup: "{{ opnsense_test_account_area['lookup'] }}"
-            actions: "{{ opnsense_test_account_area['actions'] }}"
-            secret_fields: "{{ opnsense_test_account_area['secret_fields'] }}"
+            preset: acme_account
             items:
               - fields: "{{ opnsense_test_account }}"
               - "{{ opnsense_test_account_area['examples'][0]['items'][0] }}"
@@ -69,11 +57,7 @@
 
         - name: Add the validations the certificates use
           routerops.opnsense.item:
-            path: "{{ opnsense_test_validation_area['path'] }}"
-            key: "{{ opnsense_test_validation_area['key'] }}"
-            lookup: "{{ opnsense_test_validation_area['lookup'] }}"
-            actions: "{{ opnsense_test_validation_area['actions'] }}"
-            secret_fields: "{{ opnsense_test_validation_area['secret_fields'] }}"
+            preset: acme_validation
             items:
               - fields: "{{ opnsense_test_validation }}"
               - "{{ opnsense_test_validation_example }}"
@@ -161,10 +145,7 @@
 
         - name: Remove the test validations
           routerops.opnsense.item:
-            path: "{{ opnsense_test_validation_area['path'] }}"
-            key: "{{ opnsense_test_validation_area['key'] }}"
-            lookup: "{{ opnsense_test_validation_area['lookup'] }}"
-            actions: "{{ opnsense_test_validation_area['actions'] }}"
+            preset: acme_validation
             items:
               - fields: {name: routerops test one}
                 state: absent
@@ -173,10 +154,7 @@
 
         - name: Remove the test accounts
           routerops.opnsense.item:
-            path: "{{ opnsense_test_account_area['path'] }}"
-            key: "{{ opnsense_test_account_area['key'] }}"
-            lookup: "{{ opnsense_test_account_area['lookup'] }}"
-            actions: "{{ opnsense_test_account_area['actions'] }}"
+            preset: acme_account
             items:
               - fields: {name: routerops test one}
                 state: absent
@@ -196,10 +174,7 @@
 
         - name: Look up the validations after the cleanup
           routerops.opnsense.item:
-            path: "{{ opnsense_test_validation_area['path'] }}"
-            key: "{{ opnsense_test_validation_area['key'] }}"
-            lookup: "{{ opnsense_test_validation_area['lookup'] }}"
-            actions: "{{ opnsense_test_validation_area['actions'] }}"
+            preset: acme_validation
             items:
               - fields: {name: routerops test one}
                 state: query
@@ -209,10 +184,7 @@
 
         - name: Look up the accounts after the cleanup
           routerops.opnsense.item:
-            path: "{{ opnsense_test_account_area['path'] }}"
-            key: "{{ opnsense_test_account_area['key'] }}"
-            lookup: "{{ opnsense_test_account_area['lookup'] }}"
-            actions: "{{ opnsense_test_account_area['actions'] }}"
+            preset: acme_account
             items:
               - fields: {name: routerops test one}
                 state: query

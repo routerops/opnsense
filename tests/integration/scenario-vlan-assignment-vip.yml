@@ -4,13 +4,7 @@
 - name: Test a virtual IP on an assigned VLAN
   hosts: localhost
   gather_facts: false
-  vars_files:
-    - ../../build/areas.yml
   vars:
-    opnsense_test_vlan_area: "{{ opnsense_areas['interfaces_vlan'] }}"
-    opnsense_test_assignment_area: "{{ opnsense_areas['interfaces_assignment'] }}"
-    opnsense_test_vip_area: "{{ opnsense_areas['interfaces_vip'] }}"
-    opnsense_test_rule_area: "{{ opnsense_areas['firewall_filter_rule'] }}"
     opnsense_test_vlan:
       if: vtnet1
       tag: 4003
@@ -36,72 +30,47 @@
       block:
         - name: Add the VLAN
           routerops.opnsense.item:
-            path: "{{ opnsense_test_vlan_area['path'] }}"
-            key: "{{ opnsense_test_vlan_area['key'] }}"
-            lookup: "{{ opnsense_test_vlan_area['lookup'] }}"
-            apply: "{{ opnsense_test_vlan_area['apply'] }}"
+            preset: interfaces_vlan
             items:
               - fields: "{{ opnsense_test_vlan }}"
 
         - name: Assign the VLAN
           routerops.opnsense.item:
-            path: "{{ opnsense_test_assignment_area['path'] }}"
-            key: "{{ opnsense_test_assignment_area['key'] }}"
-            lookup: "{{ opnsense_test_assignment_area['lookup'] }}"
-            id_format: "{{ opnsense_test_assignment_area['id_format'] }}"
-            apply: "{{ opnsense_test_assignment_area['apply'] }}"
+            preset: interfaces_assignment
             items:
               - fields: "{{ opnsense_test_assignment }}"
           register: opnsense_test_assignment_add
 
         - name: Add the virtual IP on the assigned VLAN
           routerops.opnsense.item:
-            path: "{{ opnsense_test_vip_area['path'] }}"
-            key: "{{ opnsense_test_vip_area['key'] }}"
-            lookup: "{{ opnsense_test_vip_area['lookup'] }}"
-            secret_fields: "{{ opnsense_test_vip_area['secret_fields'] }}"
-            apply: "{{ opnsense_test_vip_area['apply'] }}"
+            preset: interfaces_vip
             items:
               - fields: "{{ opnsense_test_vip | combine({'interface': opnsense_test_assignment_add['outcomes'][0]['uuid']}) }}"
 
         - name: Add the VLAN again
           routerops.opnsense.item:
-            path: "{{ opnsense_test_vlan_area['path'] }}"
-            key: "{{ opnsense_test_vlan_area['key'] }}"
-            lookup: "{{ opnsense_test_vlan_area['lookup'] }}"
-            apply: "{{ opnsense_test_vlan_area['apply'] }}"
+            preset: interfaces_vlan
             items:
               - fields: "{{ opnsense_test_vlan }}"
           register: opnsense_test_vlan_again
 
         - name: Assign the VLAN again
           routerops.opnsense.item:
-            path: "{{ opnsense_test_assignment_area['path'] }}"
-            key: "{{ opnsense_test_assignment_area['key'] }}"
-            lookup: "{{ opnsense_test_assignment_area['lookup'] }}"
-            id_format: "{{ opnsense_test_assignment_area['id_format'] }}"
-            apply: "{{ opnsense_test_assignment_area['apply'] }}"
+            preset: interfaces_assignment
             items:
               - fields: "{{ opnsense_test_assignment }}"
           register: opnsense_test_assignment_again
 
         - name: Add the virtual IP again
           routerops.opnsense.item:
-            path: "{{ opnsense_test_vip_area['path'] }}"
-            key: "{{ opnsense_test_vip_area['key'] }}"
-            lookup: "{{ opnsense_test_vip_area['lookup'] }}"
-            secret_fields: "{{ opnsense_test_vip_area['secret_fields'] }}"
-            apply: "{{ opnsense_test_vip_area['apply'] }}"
+            preset: interfaces_vip
             items:
               - fields: "{{ opnsense_test_vip | combine({'interface': opnsense_test_assignment_add['outcomes'][0]['uuid']}) }}"
           register: opnsense_test_vip_again
 
         - name: Remove the VLAN while it is assigned
           routerops.opnsense.item:
-            path: "{{ opnsense_test_vlan_area['path'] }}"
-            key: "{{ opnsense_test_vlan_area['key'] }}"
-            lookup: "{{ opnsense_test_vlan_area['lookup'] }}"
-            apply: "{{ opnsense_test_vlan_area['apply'] }}"
+            preset: interfaces_vlan
             items:
               - fields: "{{ opnsense_test_vlan }}"
                 state: absent
@@ -110,32 +79,21 @@
 
         - name: Add a filter rule on the assigned VLAN
           routerops.opnsense.item:
-            path: "{{ opnsense_test_rule_area['path'] }}"
-            key: "{{ opnsense_test_rule_area['key'] }}"
-            lookup: "{{ opnsense_test_rule_area['lookup'] }}"
-            actions: "{{ opnsense_test_rule_area['actions'] }}"
-            apply: "{{ opnsense_test_rule_area['apply'] }}"
+            preset: firewall_filter_rule
             items:
               - fields: "{{ opnsense_test_rule | combine({'interface': opnsense_test_assignment_add['outcomes'][0]['uuid']}) }}"
           register: opnsense_test_rule_add
 
         - name: Remove the assignment while a rule and a virtual IP use it
           routerops.opnsense.item:
-            path: "{{ opnsense_test_assignment_area['path'] }}"
-            key: "{{ opnsense_test_assignment_area['key'] }}"
-            lookup: "{{ opnsense_test_assignment_area['lookup'] }}"
-            id_format: "{{ opnsense_test_assignment_area['id_format'] }}"
-            apply: "{{ opnsense_test_assignment_area['apply'] }}"
+            preset: interfaces_assignment
             items:
               - fields: "{{ opnsense_test_assignment }}"
                 state: absent
 
         - name: Look up the rule without its assignment
           routerops.opnsense.item:
-            path: "{{ opnsense_test_rule_area['path'] }}"
-            key: "{{ opnsense_test_rule_area['key'] }}"
-            lookup: "{{ opnsense_test_rule_area['lookup'] }}"
-            actions: "{{ opnsense_test_rule_area['actions'] }}"
+            preset: firewall_filter_rule
             items:
               - fields: "{{ opnsense_test_rule }}"
                 state: query
@@ -143,9 +101,7 @@
 
         - name: Look up the virtual IP without its assignment
           routerops.opnsense.item:
-            path: "{{ opnsense_test_vip_area['path'] }}"
-            key: "{{ opnsense_test_vip_area['key'] }}"
-            lookup: "{{ opnsense_test_vip_area['lookup'] }}"
+            preset: interfaces_vip
             items:
               - fields: "{{ opnsense_test_vip }}"
                 state: query
@@ -167,52 +123,35 @@
       always:
         - name: Remove the filter rule
           routerops.opnsense.item:
-            path: "{{ opnsense_test_rule_area['path'] }}"
-            key: "{{ opnsense_test_rule_area['key'] }}"
-            lookup: "{{ opnsense_test_rule_area['lookup'] }}"
-            actions: "{{ opnsense_test_rule_area['actions'] }}"
-            apply: "{{ opnsense_test_rule_area['apply'] }}"
+            preset: firewall_filter_rule
             items:
               - fields: "{{ opnsense_test_rule }}"
                 state: absent
 
         - name: Remove the virtual IP
           routerops.opnsense.item:
-            path: "{{ opnsense_test_vip_area['path'] }}"
-            key: "{{ opnsense_test_vip_area['key'] }}"
-            lookup: "{{ opnsense_test_vip_area['lookup'] }}"
-            secret_fields: "{{ opnsense_test_vip_area['secret_fields'] }}"
-            apply: "{{ opnsense_test_vip_area['apply'] }}"
+            preset: interfaces_vip
             items:
               - fields: "{{ opnsense_test_vip }}"
                 state: absent
 
         - name: Remove the assignment
           routerops.opnsense.item:
-            path: "{{ opnsense_test_assignment_area['path'] }}"
-            key: "{{ opnsense_test_assignment_area['key'] }}"
-            lookup: "{{ opnsense_test_assignment_area['lookup'] }}"
-            id_format: "{{ opnsense_test_assignment_area['id_format'] }}"
-            apply: "{{ opnsense_test_assignment_area['apply'] }}"
+            preset: interfaces_assignment
             items:
               - fields: "{{ opnsense_test_assignment }}"
                 state: absent
 
         - name: Remove the VLAN
           routerops.opnsense.item:
-            path: "{{ opnsense_test_vlan_area['path'] }}"
-            key: "{{ opnsense_test_vlan_area['key'] }}"
-            lookup: "{{ opnsense_test_vlan_area['lookup'] }}"
-            apply: "{{ opnsense_test_vlan_area['apply'] }}"
+            preset: interfaces_vlan
             items:
               - fields: "{{ opnsense_test_vlan }}"
                 state: absent
 
         - name: Look up the virtual IP after the cleanup
           routerops.opnsense.item:
-            path: "{{ opnsense_test_vip_area['path'] }}"
-            key: "{{ opnsense_test_vip_area['key'] }}"
-            lookup: "{{ opnsense_test_vip_area['lookup'] }}"
+            preset: interfaces_vip
             items:
               - fields: "{{ opnsense_test_vip }}"
                 state: query
@@ -220,10 +159,7 @@
 
         - name: Look up the assignment after the cleanup
           routerops.opnsense.item:
-            path: "{{ opnsense_test_assignment_area['path'] }}"
-            key: "{{ opnsense_test_assignment_area['key'] }}"
-            lookup: "{{ opnsense_test_assignment_area['lookup'] }}"
-            id_format: "{{ opnsense_test_assignment_area['id_format'] }}"
+            preset: interfaces_assignment
             items:
               - fields: "{{ opnsense_test_assignment }}"
                 state: query
@@ -231,9 +167,7 @@
 
         - name: Look up the VLAN after the cleanup
           routerops.opnsense.item:
-            path: "{{ opnsense_test_vlan_area['path'] }}"
-            key: "{{ opnsense_test_vlan_area['key'] }}"
-            lookup: "{{ opnsense_test_vlan_area['lookup'] }}"
+            preset: interfaces_vlan
             items:
               - fields: "{{ opnsense_test_vlan }}"
                 state: query

@@ -5,19 +5,7 @@
 - name: Test that the documented limits of OPNsense still hold
   hosts: localhost
   gather_facts: false
-  vars_files:
-    - ../../build/areas.yml
   module_defaults:
-    group/routerops.opnsense.opnsense:
-      path: "{{ opnsense_test_area['path'] }}"
-      key: "{{ opnsense_test_area['key'] }}"
-      lookup: "{{ opnsense_test_area['lookup'] }}"
-      actions: "{{ opnsense_test_area['actions'] | default({}) }}"
-      separators: "{{ opnsense_test_area['separators'] | default({}) }}"
-      secret_fields: "{{ opnsense_test_area['secret_fields'] | default([]) }}"
-      ordered_fields: "{{ opnsense_test_area['ordered_fields'] | default([]) }}"
-      always_send: "{{ opnsense_test_area['always_send'] | default([]) }}"
-      apply: "{{ opnsense_test_area['apply'] | default(none) }}"
     ansible.builtin.uri:
       url_username: "{{ lookup('ansible.builtin.env', 'OPNSENSE_API_KEY') }}"
       url_password: "{{ lookup('ansible.builtin.env', 'OPNSENSE_API_SECRET') }}"
@@ -70,29 +58,28 @@
 
         - name: Delete the user root
           routerops.opnsense.item:
+            preset: auth_user
             items:
               - fields:
                   name: root
                 state: absent
-          vars:
-            opnsense_test_area: "{{ opnsense_areas['auth_user'] }}"
           register: opnsense_test_root
           ignore_errors: true
 
         - name: Add a CA
           routerops.opnsense.item:
+            preset: trust_ca
             return_fields: [refid]
             items:
               - fields: "{{ opnsense_test_ca['fields'] }}"
                 write_only:
                   action: internal
                   commonname: routerops-limits-ca
-          vars:
-            opnsense_test_area: "{{ opnsense_areas['trust_ca'] }}"
           register: opnsense_test_ca_add
 
         - name: Add a certificate that the CA signs
           routerops.opnsense.item:
+            preset: trust_cert
             return_fields: [refid]
             items:
               - fields: "{{ opnsense_test_cert['fields'] | combine({'caref': opnsense_test_ca_add['outcomes'][0]['fields']['refid']}) }}"
@@ -100,17 +87,14 @@
                   action: internal
                   cert_type: server_cert
                   commonname: rt-limits-server
-          vars:
-            opnsense_test_area: "{{ opnsense_areas['trust_cert'] }}"
           register: opnsense_test_cert_add
 
         - name: Delete the CA while the certificate uses it
           routerops.opnsense.item:
+            preset: trust_ca
             items:
               - fields: "{{ opnsense_test_ca['fields'] }}"
                 state: absent
-          vars:
-            opnsense_test_area: "{{ opnsense_areas['trust_ca'] }}"
           register: opnsense_test_ca_delete
           ignore_errors: true
 
@@ -122,17 +106,17 @@
 
         - name: Add the static key
           routerops.opnsense.item:
-            apply: null
+            preset: openvpn_static_key
+            apply: ""
             items:
               - fields: "{{ opnsense_test_static_key | combine({'mode': 'crypt', 'key': opnsense_test_key_pair['json']['key']}) }}"
-          vars:
-            opnsense_test_area: "{{ opnsense_areas['openvpn_static_key'] }}"
           register: opnsense_test_key_add
           no_log: true
 
         - name: Add a disabled OpenVPN instance that uses the static key
           routerops.opnsense.item:
-            apply: null
+            preset: openvpn_instance
+            apply: ""
             items:
               - fields: >-
                   {{ opnsense_test_instance
@@ -140,17 +124,14 @@
                                 'tls_key': opnsense_test_key_add['outcomes'][0]['uuid']}) }}
                 write_only:
                   vpnid: ""
-          vars:
-            opnsense_test_area: "{{ opnsense_areas['openvpn_instance'] }}"
 
         - name: Delete the static key while the instance uses it
           routerops.opnsense.item:
-            apply: null
+            preset: openvpn_static_key
+            apply: ""
             items:
               - fields: "{{ opnsense_test_static_key }}"
                 state: absent
-          vars:
-            opnsense_test_area: "{{ opnsense_areas['openvpn_static_key'] }}"
           register: opnsense_test_key_delete
           ignore_errors: true
 
@@ -163,19 +144,17 @@
 
         - name: Add a pre-shared key while IPsec is disabled and stopped
           routerops.opnsense.item:
+            preset: ipsec_psk
             items:
               - fields: "{{ opnsense_test_psk }}"
-          vars:
-            opnsense_test_area: "{{ opnsense_areas['ipsec_psk'] }}"
           register: opnsense_test_ipsec_apply
           ignore_errors: true
 
         - name: Add a syslog destination without a transport
           routerops.opnsense.item:
+            preset: syslog_destination
             items:
               - fields: "{{ opnsense_test_destination }}"
-          vars:
-            opnsense_test_area: "{{ opnsense_areas['syslog_destination'] }}"
           register: opnsense_test_transport
           ignore_errors: true
 
@@ -222,25 +201,24 @@
       always:
         - name: Remove the test items
           routerops.opnsense.item:
-            apply: null
+            preset: "{{ item['preset'] }}"
+            apply: ""
             items:
               - fields: "{{ item['fields'] }}"
                 state: absent
           loop:
-            - area: "{{ opnsense_areas['openvpn_instance'] }}"
+            - preset: openvpn_instance
               fields: "{{ opnsense_test_instance }}"
-            - area: "{{ opnsense_areas['openvpn_static_key'] }}"
+            - preset: openvpn_static_key
               fields: "{{ opnsense_test_static_key }}"
-            - area: "{{ opnsense_areas['trust_cert'] }}"
+            - preset: trust_cert
               fields: "{{ opnsense_test_cert['fields'] }}"
-            - area: "{{ opnsense_areas['trust_ca'] }}"
+            - preset: trust_ca
               fields: "{{ opnsense_test_ca['fields'] }}"
-            - area: "{{ opnsense_areas['ipsec_psk'] }}"
+            - preset: ipsec_psk
               fields: "{{ opnsense_test_psk }}"
-            - area: "{{ opnsense_areas['syslog_destination'] }}"
+            - preset: syslog_destination
               fields: "{{ opnsense_test_destination }}"
           loop_control:
-            label: "{{ item['area']['title'] }}"
-          vars:
-            opnsense_test_area: "{{ item['area'] }}"
+            label: "{{ item['preset'] }}"
           no_log: true

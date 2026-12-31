@@ -8,15 +8,7 @@
     - ../../build/areas.yml
   module_defaults:
     routerops.opnsense.item:
-      path: "{{ opnsense_test_area['path'] }}"
-      key: "{{ opnsense_test_area['key'] }}"
-      lookup: "{{ opnsense_test_area['lookup'] }}"
-      actions: "{{ opnsense_test_area['actions'] | default({}) }}"
-      separators: "{{ opnsense_test_area['separators'] | default({}) }}"
-      secret_fields: "{{ opnsense_test_area['secret_fields'] | default([]) }}"
-      ordered_fields: "{{ opnsense_test_area['ordered_fields'] | default([]) }}"
-      always_send: "{{ opnsense_test_area['always_send'] | default([]) }}"
-      apply: "{{ opnsense_test_area['apply'] | default(none) }}"
+      preset: kea_dhcpv4_reservation
   vars:
     opnsense_test_area: "{{ opnsense_areas['kea_dhcpv4_reservation'] }}"
     opnsense_test_subnet_area: "{{ opnsense_areas['kea_dhcpv4_subnet'] }}"
@@ -76,13 +68,7 @@
       block:
         - name: Add the subnets the reservations use
           routerops.opnsense.item:
-            path: "{{ opnsense_test_subnet_area['path'] }}"
-            key: "{{ opnsense_test_subnet_area['key'] }}"
-            lookup: "{{ opnsense_test_subnet_area['lookup'] }}"
-            actions: "{{ opnsense_test_subnet_area['actions'] }}"
-            separators: "{{ opnsense_test_subnet_area['separators'] }}"
-            secret_fields: "{{ opnsense_test_subnet_area['secret_fields'] }}"
-            apply: "{{ opnsense_test_subnet_area['apply'] }}"
+            preset: kea_dhcpv4_subnet
             items: "{{ opnsense_test_subnets }}"
           register: opnsense_test_subnet_add
 
@@ -189,13 +175,7 @@
 
         - name: Remove the subnets
           routerops.opnsense.item:
-            path: "{{ opnsense_test_subnet_area['path'] }}"
-            key: "{{ opnsense_test_subnet_area['key'] }}"
-            lookup: "{{ opnsense_test_subnet_area['lookup'] }}"
-            actions: "{{ opnsense_test_subnet_area['actions'] }}"
-            separators: "{{ opnsense_test_subnet_area['separators'] }}"
-            secret_fields: "{{ opnsense_test_subnet_area['secret_fields'] }}"
-            apply: "{{ opnsense_test_subnet_area['apply'] }}"
+            preset: kea_dhcpv4_subnet
             items: "{{ opnsense_test_subnets | map('combine', {'state': 'absent'}) | list }}"
 
         - name: Look up the reservations after the cleanup
@@ -209,10 +189,7 @@
 
         - name: Look up the subnets after the cleanup
           routerops.opnsense.item:
-            path: "{{ opnsense_test_subnet_area['path'] }}"
-            key: "{{ opnsense_test_subnet_area['key'] }}"
-            lookup: "{{ opnsense_test_subnet_area['lookup'] }}"
-            actions: "{{ opnsense_test_subnet_area['actions'] }}"
+            preset: kea_dhcpv4_subnet
             items: "{{ opnsense_test_subnets | map('combine', {'state': 'query'}) | list }}"
           register: opnsense_test_subnets_left
 

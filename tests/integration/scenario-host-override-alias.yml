@@ -4,11 +4,7 @@
 - name: Test that deleting a host override deletes its aliases
   hosts: localhost
   gather_facts: false
-  vars_files:
-    - ../../build/areas.yml
   vars:
-    opnsense_test_host_area: "{{ opnsense_areas['unbound_host_override'] }}"
-    opnsense_test_alias_area: "{{ opnsense_areas['unbound_host_alias'] }}"
     opnsense_test_host:
       hostname: rt-scenario
       domain: routerops.test
@@ -25,55 +21,35 @@
       block:
         - name: Add the host override
           routerops.opnsense.item:
-            path: "{{ opnsense_test_host_area['path'] }}"
-            key: "{{ opnsense_test_host_area['key'] }}"
-            lookup: "{{ opnsense_test_host_area['lookup'] }}"
-            actions: "{{ opnsense_test_host_area['actions'] }}"
-            apply: "{{ opnsense_test_host_area['apply'] }}"
+            preset: unbound_host_override
             items:
               - fields: "{{ opnsense_test_host }}"
           register: opnsense_test_host_add
 
         - name: Add the alias on the host override
           routerops.opnsense.item:
-            path: "{{ opnsense_test_alias_area['path'] }}"
-            key: "{{ opnsense_test_alias_area['key'] }}"
-            lookup: "{{ opnsense_test_alias_area['lookup'] }}"
-            actions: "{{ opnsense_test_alias_area['actions'] }}"
-            apply: "{{ opnsense_test_alias_area['apply'] }}"
+            preset: unbound_host_alias
             items:
               - fields: "{{ opnsense_test_alias }}"
           register: opnsense_test_alias_add
 
         - name: Add the host override again
           routerops.opnsense.item:
-            path: "{{ opnsense_test_host_area['path'] }}"
-            key: "{{ opnsense_test_host_area['key'] }}"
-            lookup: "{{ opnsense_test_host_area['lookup'] }}"
-            actions: "{{ opnsense_test_host_area['actions'] }}"
-            apply: "{{ opnsense_test_host_area['apply'] }}"
+            preset: unbound_host_override
             items:
               - fields: "{{ opnsense_test_host }}"
           register: opnsense_test_host_again
 
         - name: Add the alias again
           routerops.opnsense.item:
-            path: "{{ opnsense_test_alias_area['path'] }}"
-            key: "{{ opnsense_test_alias_area['key'] }}"
-            lookup: "{{ opnsense_test_alias_area['lookup'] }}"
-            actions: "{{ opnsense_test_alias_area['actions'] }}"
-            apply: "{{ opnsense_test_alias_area['apply'] }}"
+            preset: unbound_host_alias
             items:
               - fields: "{{ opnsense_test_alias }}"
           register: opnsense_test_alias_again
 
         - name: Remove only the host override
           routerops.opnsense.item:
-            path: "{{ opnsense_test_host_area['path'] }}"
-            key: "{{ opnsense_test_host_area['key'] }}"
-            lookup: "{{ opnsense_test_host_area['lookup'] }}"
-            actions: "{{ opnsense_test_host_area['actions'] }}"
-            apply: "{{ opnsense_test_host_area['apply'] }}"
+            preset: unbound_host_override
             items:
               - fields: "{{ opnsense_test_host }}"
                 state: absent
@@ -81,10 +57,8 @@
 
         - name: Look up the alias by its host name after the host override is gone
           routerops.opnsense.item:
-            path: "{{ opnsense_test_alias_area['path'] }}"
-            key: "{{ opnsense_test_alias_area['key'] }}"
+            preset: unbound_host_alias
             lookup: [hostname]
-            actions: "{{ opnsense_test_alias_area['actions'] }}"
             items:
               - fields:
                   hostname: "{{ opnsense_test_alias['hostname'] }}"
@@ -102,11 +76,7 @@
       always:
         - name: Remove the alias
           routerops.opnsense.item:
-            path: "{{ opnsense_test_alias_area['path'] }}"
-            key: "{{ opnsense_test_alias_area['key'] }}"
-            lookup: "{{ opnsense_test_alias_area['lookup'] }}"
-            actions: "{{ opnsense_test_alias_area['actions'] }}"
-            apply: "{{ opnsense_test_alias_area['apply'] }}"
+            preset: unbound_host_alias
             items:
               - fields: "{{ opnsense_test_alias }}"
                 state: absent
@@ -114,21 +84,14 @@
 
         - name: Remove the host override
           routerops.opnsense.item:
-            path: "{{ opnsense_test_host_area['path'] }}"
-            key: "{{ opnsense_test_host_area['key'] }}"
-            lookup: "{{ opnsense_test_host_area['lookup'] }}"
-            actions: "{{ opnsense_test_host_area['actions'] }}"
-            apply: "{{ opnsense_test_host_area['apply'] }}"
+            preset: unbound_host_override
             items:
               - fields: "{{ opnsense_test_host }}"
                 state: absent
 
         - name: Look up the alias after the cleanup
           routerops.opnsense.item:
-            path: "{{ opnsense_test_alias_area['path'] }}"
-            key: "{{ opnsense_test_alias_area['key'] }}"
-            lookup: "{{ opnsense_test_alias_area['lookup'] }}"
-            actions: "{{ opnsense_test_alias_area['actions'] }}"
+            preset: unbound_host_alias
             items:
               - fields: "{{ opnsense_test_alias }}"
                 state: query
@@ -137,10 +100,7 @@
 
         - name: Look up the host override after the cleanup
           routerops.opnsense.item:
-            path: "{{ opnsense_test_host_area['path'] }}"
-            key: "{{ opnsense_test_host_area['key'] }}"
-            lookup: "{{ opnsense_test_host_area['lookup'] }}"
-            actions: "{{ opnsense_test_host_area['actions'] }}"
+            preset: unbound_host_override
             items:
               - fields: "{{ opnsense_test_host }}"
                 state: query
