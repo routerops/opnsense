@@ -717,3 +717,22 @@ def test_wanted_and_stored_secrets_are_hidden(run_module):
     assert result["invocation"]["module_args"]["items"]
     assert is_hidden(result, "EXAMPLE-new")
     assert is_hidden(result, "EXAMPLE-old")
+
+
+@pytest.mark.parametrize(
+    "extra, name",
+    [
+        ({"fields": {"name": "web", "descripton": "x"}}, "descripton"),
+        ({"fields": {"name": "new", "descripton": "x"}}, "descripton"),
+        ({"fields": {"name": "web"}, "write_only": {"pasword": "x"}}, "pasword"),
+    ],
+)
+def test_unknown_field_message_names_a_similar_field(run_module, extra, name):
+    result = run_module(item, args(extra), fake(), check_mode=True)
+    similar = {"descripton": "description", "pasword": "password"}[name]
+    assert result["msg"] == "field '%s' not found in 'alias'. Similar: %s" % (name, similar)
+
+
+def test_unknown_return_field_message_names_a_similar_field(run_module):
+    result = run_module(item, args(present(name="web"), return_fields=["enabeld"]), fake())
+    assert result["msg"] == "return field 'enabeld' not found in 'alias'. Similar: enabled"

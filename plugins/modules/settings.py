@@ -147,6 +147,7 @@ from ansible_collections.routerops.opnsense.plugins.module_utils._fields import 
     secret_values,
     stored_secret_values,
     to_api,
+    unknown_field,
 )
 
 DEFAULT_ACTIONS = {"get": "get", "set": "set"}
@@ -211,13 +212,13 @@ def main():
             try:
                 get_path(section, name)
             except KeyError:
-                module.fail_json(msg="field '%s' not found in '%s'" % (name, p["key"]))
+                module.fail_json(msg=unknown_field(name, p["key"], section))
         try:
             changes = field_diff(section, compared, ordered, separators, secrets=secrets)
             current = snapshot(section, compared, ordered, separators)
             hide_values(module, secret_values(flatten(current), secrets))
         except KeyError as e:
-            module.fail_json(msg="field '%s' not found in '%s'" % (e.args[0], p["key"]))
+            module.fail_json(msg=unknown_field(e.args[0], p["key"], section))
         except ValueError as e:
             module.fail_json(msg=str(e))
 
