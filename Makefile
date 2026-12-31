@@ -21,7 +21,7 @@ collection-tree: DEST = $(COLL)
 collection-tree-oldest: DEST = $(COLL_OLDEST)
 collection-tree collection-tree-oldest:
 	mkdir -p $(DEST)
-	rsync -a --delete --delete-excluded --exclude build --exclude .references --exclude .venv --exclude .venv-oldest --exclude /.git --exclude .superpowers --exclude .agents --exclude .claude --exclude mise.toml ./ $(DEST)/
+	rsync -a --delete --delete-excluded --exclude build --exclude .references --exclude .venv --exclude .venv-oldest --exclude /.git --exclude .superpowers --exclude .agents --exclude .claude --exclude mise.toml --exclude .env ./ $(DEST)/
 	cd $(DEST) && git init -q && git add -A
 
 lint: catalog
@@ -100,7 +100,7 @@ manual-sources:
 	bash tools/manual-checks.sh update $(MANUAL)
 
 package-versions:
-	@bash tools/package-versions.sh $(MANUAL)
+	@$(load-env); bash tools/package-versions.sh $(MANUAL)
 
 inventory-test:
 	@tmp=$$(mktemp -d); trap 'rm -r "$$tmp"' EXIT; \
@@ -133,14 +133,17 @@ docs-check: docs-generate
 check: collection-tree collection-tree-oldest catalog
 	@bash tools/run-checks.sh "sanity units" "sanity-oldest units-oldest" lint secrets changelog-lint licences $(TOOL_TESTS) docs-check
 
+# Reads .env. A value from the environment or the make command line wins.
+load-env = if [ -f .env ]; then given="$$(export -p | grep " OPNSENSE_")"; set -a; . ./.env; set +a; eval "$$given"; fi
+
 integration-env:
-	@if [ "$$OPNSENSE_INTEGRATION" != "1" ]; then echo "set OPNSENSE_INTEGRATION=1" >&2; exit 1; fi
-	@for v in OPNSENSE_URL OPNSENSE_API_KEY OPNSENSE_API_SECRET; do \
+	@$(load-env); if [ "$$OPNSENSE_INTEGRATION" != "1" ]; then echo "set OPNSENSE_INTEGRATION=1" >&2; exit 1; fi; \
+	for v in OPNSENSE_URL OPNSENSE_API_KEY OPNSENSE_API_SECRET; do \
 		if [ -z "$${!v}" ]; then echo "set $$v" >&2; exit 1; fi; \
 	done
 
 integration: integration-env collection-tree catalog
-	@rc=0; for f in $(foreach t,$(or $(TARGET),test-* scenario-*),tests/integration/$(t).yml); do \
+	@$(load-env); rc=0; for f in $(foreach t,$(or $(TARGET),test-* scenario-*),tests/integration/$(t).yml); do \
 		ANSIBLE_COLLECTIONS_PATH=$(CURDIR)/build $(BIN)/ansible-playbook "$$f" || { rc=1; [ -n "$(KEEP_GOING)" ] || break; }; \
 	done; exit $$rc
 
@@ -156,4 +159,4 @@ integration-changed:
 	$(MAKE) --no-print-directory $(INTEGRATION) TARGET="$$(echo "$$targets" | tr '\n' ' ')"
 
 fault: integration-env collection-tree catalog
-	@bash tools/fault-tests.sh $(BIN)/ansible-playbook $(foreach t,$(or $(TARGET),test-cron-job-item test-unbound-general-settings),tests/integration/$(t).yml)
+	@$(load-env); bash tools/fault-tests.sh $(BIN)/ansible-playbook $(foreach t,$(or $(TARGET),test-cron-job-item test-unbound-general-settings),tests/integration/$(t).yml)
