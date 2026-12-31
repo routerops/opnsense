@@ -18,6 +18,7 @@ yq -o=json '.opnsense_areas' "$1" | jq -r '
   def python(indent):
     if type == "object" then
       "{\n" + (to_entries | map(indent + "    " + (.key | tojson) + ": " + (.value | python(indent + "    ")) + ",\n") | add) + indent + "}"
+    elif type == "array" and length > 10 then "[\n" + (map(indent + "    " + tojson + ",\n") | add) + indent + "]"
     elif type == "array" then "[" + (map(tojson) | join(", ")) + "]"
     else tojson end;
   ["module", "path", "key", "lookup", "actions", "apply", "id_format", "always_send", "ordered_fields", "separators", "secret_fields",
