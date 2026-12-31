@@ -2,11 +2,11 @@
 
 [AGENTS.md](AGENTS.md) holds the rules for every contributor, and [docs/testing.md](docs/testing.md) describes the tests.
 
-1. Install Python 3.12 and 3.13, `yq` and `gitleaks` in the versions of `mise.toml` (`mise install` does this). Install `rsync` too. Then run `make venv` once.
+1. Install Python 3.12 and 3.13, `yq`, `jq` and `gitleaks` in the versions of `mise.toml` (`mise install` does this). Install `rsync` too. Then run `make venv` once.
 2. Run `make check` before every commit.
 3. Add a changelog fragment in `changelogs/fragments/` for every user-visible change.
-4. Run the [integration tests](docs/testing.md#run-the-tests) your change affects on a test firewall, never on a production router, and name them in the pull request. Name the ones that did not run too.
-5. Contributions are under the [Developer Certificate of Origin](https://developercertificate.org/), there is no CLA.
+4. Run the [integration tests](docs/testing.md#run-the-tests) your change affects on a test firewall, never on a production router, and fill in the "Integration tests" part of the pull request. Name the ones that did not run too.
+5. Sign off every commit with `git commit -s`. With that line you confirm the [Developer Certificate of Origin](https://developercertificate.org/). There is no CLA.
 6. Open a pull request to `main`. CI must be green before a merge, and pull requests are merged by rebase or squash.
 
 ## Add an entry to the area catalog
@@ -18,7 +18,7 @@ An area groups the item types and settings pages of one part of OPNsense. For ex
 3. Remove the entry's line from `meta/uncovered.yml`.
 4. Run `make fields ID=<id>`. It reads the fields from the model on GitHub.
 5. Copy the test of a similar entry to `tests/integration/test-<id>-<module>.yml`. In the file name, write `-` instead of `_` in the ID. See [Writing a test](docs/testing.md#writing-a-test).
-6. Run `make docs` and `make api-inventory`. `make api-inventory` needs `gh` and `jq`.
+6. Run `make docs` and `make api-inventory`. `make api-inventory` needs `gh`.
 7. Add a changelog fragment.
 8. Run `make check`, and `make integration` on a [test firewall](docs/testing.md#test-firewall).
 
