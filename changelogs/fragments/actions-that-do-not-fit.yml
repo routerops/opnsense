@@ -1,0 +1,3 @@
+---
+minor_changes:
+  - Documentation - ``docs/core.md`` and ``docs/plugins.md`` list the API actions that do not fit ``item`` or ``settings``.
