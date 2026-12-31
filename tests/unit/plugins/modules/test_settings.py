@@ -286,3 +286,28 @@ def test_settings_wanted_and_stored_secrets_are_hidden(run_module):
 def test_unknown_field_message_names_a_similar_field(run_module, extra):
     result = run_module(settings, dict(BASE_ARGS, **extra), fake())
     assert result["msg"] == "field 'listenprt' not found in 'general'. Similar: listenport"
+
+
+def test_preset_supplies_the_api_options(run_module):
+    client = fake(read={"unbound": {"general": {"txtsupport": "0"}}})
+    result = run_module(settings, dict(CONNECTION, preset="unbound_general", fields={"txtsupport": True}), client)
+    assert result["changed"] is True
+    assert client.calls == [
+        ("GET", "unbound/settings/get", None),
+        ("POST", "unbound/settings/set", {"unbound": {"general": {"txtsupport": "1"}}}),
+        ("POST", "unbound/service/reconfigureGeneral", None),
+    ]
+
+
+def test_preset_of_the_item_module_fails(run_module):
+    client = fake()
+    result = run_module(settings, dict(CONNECTION, preset="cron_job", fields={"enabled": True}), client)
+    assert result["msg"] == "preset 'cron_job' belongs to routerops.opnsense.item"
+    assert client.calls == []
+
+
+@pytest.mark.parametrize("missing", ["path", "key"])
+def test_path_and_key_are_required_without_a_preset(run_module, missing):
+    given = {name: value for name, value in dict(BASE_ARGS, fields={"cpu": True}).items() if name != missing}
+    result = run_module(settings, given, fake())
+    assert result["msg"] == "one of the following is required: preset, %s" % missing

@@ -9,6 +9,7 @@ import json
 import pytest
 
 from ansible_collections.routerops.opnsense.plugins.module_utils._client import OPNsenseError
+from ansible_collections.routerops.opnsense.plugins.module_utils._presets import PRESETS
 from ansible_collections.routerops.opnsense.plugins.modules import item
 
 from .conftest import FakeClient, is_hidden
@@ -736,3 +737,113 @@ def test_unknown_field_message_names_a_similar_field(run_module, extra, name):
 def test_unknown_return_field_message_names_a_similar_field(run_module):
     result = run_module(item, args(present(name="web"), return_fields=["enabeld"]), fake())
     assert result["msg"] == "return field 'enabeld' not found in 'alias'. Similar: enabled"
+
+
+OVERRIDE_ROW = {"uuid": U1, "domain": "example.test", "ip": "192.0.2.53", "ipset": "", "descr": "old"}
+OVERRIDE = {"fields": {"domain": "example.test", "ip": "192.0.2.53", "ipset": "", "descr": "new"}}
+
+
+def override_client():
+    fields = {name: value for name, value in OVERRIDE_ROW.items() if name != "uuid"}
+    return FakeClient(
+        None,
+        get_by_path={
+            "dnsmasq/settings/searchDomain?rowCount=-1": {"rows": [OVERRIDE_ROW]},
+            "dnsmasq/settings/getDomain/" + U1: {"domainoverride": fields},
+        },
+    )
+
+
+def preset_args(name, *entries, **extra):
+    return dict(CONNECTION, preset=name, items=list(entries), **extra)
+
+
+def post_paths(client):
+    return [path for method, path, payload in client.calls if method == "POST"]
+
+
+def test_preset_supplies_the_api_options(run_module):
+    client = override_client()
+    result = run_module(item, preset_args("dnsmasq_domain_override", OVERRIDE), client)
+    assert result["changed"] is True
+    assert result["outcomes"][0]["lookup"] == {"domain": "example.test", "ip": "192.0.2.53", "ipset": ""}
+    assert client.calls[-2:] == [
+        ("POST", "dnsmasq/settings/setDomain/" + U1, {"domainoverride": {"descr": "new"}}),
+        ("POST", "dnsmasq/service/reconfigure", None),
+    ]
+
+
+def test_task_options_win_over_the_preset(run_module):
+    client = override_client()
+    extra = {"actions": {"set": "setOther"}, "apply": "", "lookup": ["domain"]}
+    result = run_module(item, preset_args("dnsmasq_domain_override", OVERRIDE, **extra), client)
+    assert result["outcomes"][0]["lookup"] == {"domain": "example.test"}
+    assert post_paths(client) == ["dnsmasq/settings/setOther/" + U1]
+
+
+def test_preset_and_task_separators_are_merged(run_module):
+    client = fake()
+    entry = present(name="web", content=["192.0.2.2", "192.0.2.3"], description=["a", "b"])
+    run_module(item, preset_args("firewall_alias", entry, separators={"description": ";"}), client)
+    assert [c for c in client.calls if c[0] == "POST"][0][2] == {"alias": {"content": "192.0.2.2\n192.0.2.3", "description": "a;b"}}
+
+
+@pytest.mark.parametrize("extra", [{}, {"secret_fields": []}, {"secret_fields": ["description"]}])
+def test_task_cannot_unprotect_a_secret_of_the_preset(run_module, extra):
+    stored = alias("web")
+    stored["alias"]["password"] = "stored-secret-value"
+    entry = present(name="web", password="wanted-secret-value")
+    result = run_module(item, preset_args("firewall_alias", entry, return_fields=["password"], **extra), fake(items={U1: stored}))
+    result.pop("invocation", None)
+    assert result["changed"] is True
+    assert result["diff"]["before"] == {"name=web": {"password": "********"}}
+    assert result["diff"]["after"] == {"name=web": {"password": "********"}}
+    assert result["outcomes"][0]["fields"] == {"password": "********"}
+    assert is_hidden(result, "stored-secret-value") and is_hidden(result, "wanted-secret-value")
+
+
+@pytest.mark.parametrize(
+    "name, expected",
+    [
+        ("unbound_general", "preset 'unbound_general' belongs to routerops.opnsense.settings"),
+        ("firewall_alais", "unknown preset 'firewall_alais'. Similar: firewall_alias, firewall_alias_geoip"),
+        ("zzz", "unknown preset 'zzz'"),
+    ],
+)
+def test_unusable_preset_fails_before_any_request(run_module, name, expected):
+    client = fake()
+    result = run_module(item, preset_args(name, present(name="web")), client)
+    assert result["msg"].startswith(expected)
+    assert client.calls == []
+
+
+@pytest.mark.parametrize("missing", ["path", "key"])
+def test_path_and_key_are_required_without_a_preset(run_module, missing):
+    given = {name: value for name, value in args(present(name="web")).items() if name != missing}
+    result = run_module(item, given, fake())
+    assert result["msg"] == "one of the following is required: preset, %s" % missing
+
+
+def test_lookup_defaults_to_description_without_a_preset(run_module):
+    given = {name: value for name, value in args(present(description="Web")).items() if name != "lookup"}
+    result = run_module(item, given, fake())
+    assert result["outcomes"][0]["lookup"] == {"description": "Web"}
+
+
+@pytest.mark.parametrize(
+    "preset, status, hint",
+    [
+        ("acme_account", 404, "; the preset 'acme_account' needs the plugin os-acme-client"),
+        ("interfaces_assignment", 404, "; the preset 'interfaces_assignment' needs OPNsense 26.7.6 or newer"),
+        ("firewall_alias", 404, ""),
+        ("acme_account", 403, ""),
+    ],
+)
+def test_missing_endpoint_names_what_the_preset_needs(run_module, preset, status, hint):
+    class MissingEndpoint(FakeClient):
+        def get(self, path):
+            raise OPNsenseError("request failed", status=status)
+
+    fields = {name: "x" for name in PRESETS[preset]["lookup"] + PRESETS[preset].get("always_send", [])}
+    result = run_module(item, preset_args(preset, {"fields": fields}), MissingEndpoint(None))
+    assert result["msg"] == "request failed" + hint

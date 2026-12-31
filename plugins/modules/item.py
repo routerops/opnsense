@@ -27,15 +27,14 @@ extends_documentation_fragment:
   - routerops.opnsense.fields
 options:
   path:
-    description: Controller base path below C(/api/), for example C(firewall/alias).
+    description: Controller base path below C(/api/), for example C(firewall/alias). Required without O(preset).
     type: str
-    required: true
   key:
     description:
       - Item key in the get response and in write payloads, for example C(alias).
       - A dotted key addresses an item nested below the response's top level.
+      - Required without O(preset).
     type: str
-    required: true
   items:
     description:
       - The wanted items. Lookup values must be unique among them.
@@ -70,20 +69,20 @@ options:
     description:
       - Fields that identify an item. Several fields form a composite key. Each must be in every item's O(items[].fields).
       - A lookup value that matches more than one existing item fails the task.
+      - The default is C(description), or the value of O(preset).
     type: list
     elements: str
-    default: [description]
   actions:
     description:
       - Action names that differ from the defaults, by role. Roles are C(search), C(get), C(add), C(set) and C(del).
       - The defaults are C(search_item), C(get_item), C(add_item), C(set_item) and C(del_item).
+      - They are merged into the ones of O(preset).
       - Most areas need this. Dnsmasq hosts, for example, use C(searchHost), C(getHost), C(addHost), C(setHost) and C(delHost).
     type: dict
-    default: {}
   apply:
     description:
       - Action path below C(/api/) that applies the configuration after a write, for example C(firewall/alias/reconfigure).
-      - Omit it to skip applying.
+      - Omit it to skip applying. With O(preset), set it to an empty string to skip applying.
       - The module calls it only after it wrote something. After a failed apply, a rerun finds no difference and does not apply.
         Fix the cause and call the action yourself, for example with M(ansible.builtin.uri).
     type: str
@@ -103,9 +102,9 @@ options:
       - How the search names its items.
       - V(uuid) takes only rows whose C(uuid) is a UUID.
       - V(name) takes every row and suits areas keyed by name, such as interface assignment (C(lan), C(opt1)).
+      - The default is V(uuid), or the value of O(preset).
     type: str
     choices: [uuid, name]
-    default: uuid
     version_added: "1.0.0"
   update_write_only:
     description:
@@ -130,19 +129,17 @@ options:
       - Every present item must list these fields in O(items[].fields).
     type: list
     elements: str
-    default: []
     version_added: "1.0.0"
   ordered_fields:
     description: Multi-select fields whose order matters. Other lists compare regardless of order.
     type: list
     elements: str
-    default: []
   separators:
     description:
       - Separator per list field when it is not a comma, for example a newline for alias C(content).
       - Applies to every item. A name no item uses is ignored, so the option can come from C(module_defaults).
+      - They are merged into the ones of O(preset).
     type: dict
-    default: {}
 notes:
   - Success is the API's C(result) of C(saved) or C(deleted), never the HTTP status. A failed write shows the C(validations) returned by OPNsense.
   - The module never reorders items. Set C(sequence) where order matters, such as filter rules and NAT.
@@ -406,10 +403,13 @@ from ansible_collections.routerops.opnsense.plugins.module_utils._client import 
 )
 from ansible_collections.routerops.opnsense.plugins.module_utils._common import (
     CONNECTION_ARGSPEC,
+    REQUIRED_ONE_OF,
     client_from_params,
     get_path,
     hide_values,
     nest,
+    preset_needs,
+    with_preset,
 )
 from ansible_collections.routerops.opnsense.plugins.module_utils._fields import (
     check_names,
@@ -430,8 +430,9 @@ DEFAULT_ACTIONS = {"search": "search_item", "get": "get_item", "add": "add_item"
 
 ARGUMENT_SPEC = dict(
     CONNECTION_ARGSPEC,
-    path=dict(type="str", required=True),
-    key=dict(type="str", required=True, no_log=False),
+    preset=dict(type="str"),
+    path=dict(type="str"),
+    key=dict(type="str", no_log=False),
     items=dict(
         type="list",
         elements="dict",
@@ -442,27 +443,27 @@ ARGUMENT_SPEC = dict(
             state=dict(type="str", choices=["present", "absent", "query"], default="present"),
         ),
     ),
-    lookup=dict(type="list", elements="str", default=["description"]),
-    actions=dict(type="dict", default={}),
+    lookup=dict(type="list", elements="str"),
+    actions=dict(type="dict"),
     apply=dict(type="str"),
     purge=dict(type="bool", default=False),
-    id_format=dict(type="str", choices=["uuid", "name"], default="uuid"),
+    id_format=dict(type="str", choices=["uuid", "name"]),
     update_write_only=dict(type="str", choices=["on_create", "always"], default="on_create"),
-    always_send=dict(type="list", elements="str", default=[]),
-    secret_fields=dict(type="list", elements="str", default=[], no_log=False),
+    always_send=dict(type="list", elements="str"),
+    secret_fields=dict(type="list", elements="str", no_log=False),
     return_fields=dict(type="list", elements="str", default=[]),
-    ordered_fields=dict(type="list", elements="str", default=[]),
-    separators=dict(type="dict", default={}),
+    ordered_fields=dict(type="list", elements="str"),
+    separators=dict(type="dict"),
 )
 
 
 class Run:
     """One module run: look up the listed items, then add, update or delete them and apply once."""
-    def __init__(self, module, client):
-        """Keep the module, the client and the options, and start with nothing written."""
+    def __init__(self, module, params, client):
+        """Keep the module, the options and the client, and start with nothing written."""
         self.module = module
         self.client = client
-        p = module.params
+        self.params = p = params
         self.path = p["path"]
         self.key = p["key"]
         self.lookup = p["lookup"]
@@ -482,7 +483,7 @@ class Run:
         """Return the part of a failure message that names the items already saved, empty when there are none."""
         if not self.saved:
             return ""
-        return "; already saved but %s. Saved: %s" % (not_applied(self.module.params["apply"]), "; ".join(self.saved))
+        return "; already saved but %s. Saved: %s" % (not_applied(self.params["apply"]), "; ".join(self.saved))
 
     def fail(self, msg):
         """Fail the task with a message that names the items already saved, and report changed when there are any."""
@@ -540,9 +541,9 @@ class Run:
 
     def check_options(self, entries):
         """Fail on bad options before any request: unknown action roles, field overlaps, missing or duplicate lookup values."""
-        if self.by_name and self.module.params["purge"]:
+        if self.by_name and self.params["purge"]:
             self.fail("purge cannot be combined with id_format name")
-        unknown = sorted(set(self.module.params["actions"]) - set(DEFAULT_ACTIONS))
+        unknown = sorted(set(self.params["actions"]) - set(DEFAULT_ACTIONS))
         if unknown:
             self.fail("unknown action role '%s' in actions; roles are search, get, add, set, del" % "', '".join(unknown))
         for entry in entries:
@@ -557,7 +558,7 @@ class Run:
             missing = [name for name in self.lookup if name not in flatten(entry["fields"])]
             if missing:
                 self.fail("lookup field '%s' missing from the fields of an item" % "', '".join(missing))
-            unsent = [name for name in self.module.params["always_send"] if name not in flatten(entry["fields"])]
+            unsent = [name for name in self.params["always_send"] if name not in flatten(entry["fields"])]
             if unsent and entry["state"] == "present":
                 self.fail("always_send field '%s' missing from the fields of an item" % "', '".join(unsent))
         for i, entry in enumerate(entries):
@@ -617,11 +618,11 @@ class Run:
     def update(self, entry, uuid, label, changes):
         """Write the changed fields and write-only values of a matched item and return its action."""
         write_only = flatten(entry["write_only"])
-        if not changes and not (write_only and self.module.params["update_write_only"] == "always"):
+        if not changes and not (write_only and self.params["update_write_only"] == "always"):
             return "unchanged"
         flat = flatten(entry["fields"])
         values = {name: flat[name] for name in changes}
-        values.update({name: flat[name] for name in self.module.params["always_send"]})
+        values.update({name: flat[name] for name in self.params["always_send"]})
         values.update(write_only)
         if not self.module.check_mode:
             require_saved(self.client.post("%s/%s/%s" % (self.path, self.actions["set"], uuid), self.payload(values)))
@@ -661,7 +662,7 @@ class Run:
 
     def run(self):
         """Run the whole flow and return one outcome per listed item."""
-        p = self.module.params
+        p = self.params
         entries = p["items"]
         self.check_options(entries)
         search = self.client.get("%s/%s?rowCount=-1" % (self.path, self.actions["search"]))
@@ -737,12 +738,13 @@ class Run:
 
 def main():
     """Run the item module."""
-    module = AnsibleModule(argument_spec=ARGUMENT_SPEC, supports_check_mode=True)
-    run = Run(module, client_from_params(module.params))
+    module = AnsibleModule(argument_spec=ARGUMENT_SPEC, supports_check_mode=True, required_one_of=REQUIRED_ONE_OF)
+    params = with_preset(module, "item", {"lookup": ["description"], "always_send": [], "ordered_fields": [], "id_format": "uuid"})
+    run = Run(module, params, client_from_params(params))
     try:
         results = run.run()
     except OPNsenseError as e:
-        module.fail_json(msg=e.msg + run.saved_note(), validations=e.validations, changed=bool(run.saved))
+        module.fail_json(msg=e.msg + preset_needs(params, e) + run.saved_note(), validations=e.validations, changed=bool(run.saved))
     module.exit_json(changed=run.wrote, outcomes=results, purged=run.purged, diff=dict(before=run.before, after=run.after))
 
 

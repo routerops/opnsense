@@ -27,15 +27,14 @@ extends_documentation_fragment:
   - routerops.opnsense.fields
 options:
   path:
-    description: Controller base path below C(/api/), for example C(nodeexporter/general).
+    description: Controller base path below C(/api/), for example C(nodeexporter/general). Required without O(preset).
     type: str
-    required: true
   key:
     description:
       - JSON wrapper key of the settings in the C(get) response, for example C(general).
       - A dotted key such as C(unbound.general) addresses settings nested below the model's top level.
+      - Required without O(preset).
     type: str
-    required: true
   fields:
     description:
       - Wanted field values. Only these fields are compared and written.
@@ -43,13 +42,12 @@ options:
     type: dict
     required: true
   actions:
-    description: Action names that differ from the defaults C(get) and C(set).
+    description: Action names that differ from the defaults C(get) and C(set). They are merged into the ones of O(preset).
     type: dict
-    default: {}
   apply:
     description:
       - Action path below C(/api/) that applies the configuration after a write, for example C(nodeexporter/service/reconfigure).
-      - Omit it to skip applying.
+      - Omit it to skip applying. With O(preset), set it to an empty string to skip applying.
       - The module calls it only after it wrote something. After a failed apply, a rerun finds no difference and does not apply.
         Fix the cause and call the action yourself, for example with M(ansible.builtin.uri).
     type: str
@@ -72,11 +70,9 @@ options:
     description: Multi-select fields whose order matters. Other lists compare regardless of order.
     type: list
     elements: str
-    default: []
   separators:
-    description: Separator per list field when it is not a comma, for example a newline for alias C(content).
+    description: Separator per list field when it is not a comma, for example a newline for alias C(content). They are merged into the ones of O(preset).
     type: dict
-    default: {}
 notes:
   - Success is the API's C(result) of C(saved), never the HTTP status. A failed write shows the C(validations) returned by OPNsense.
   - Descriptions reject C(-). Numeric fields where C(0) is rejected take V(null) to unset.
@@ -132,10 +128,13 @@ from ansible_collections.routerops.opnsense.plugins.module_utils._client import 
 )
 from ansible_collections.routerops.opnsense.plugins.module_utils._common import (
     CONNECTION_ARGSPEC,
+    REQUIRED_ONE_OF,
     client_from_params,
     get_path,
     hide_values,
     nest,
+    preset_needs,
+    with_preset,
 )
 from ansible_collections.routerops.opnsense.plugins.module_utils._fields import (
     check_names,
@@ -167,23 +166,24 @@ def snapshot(current, wanted, ordered_fields, separators, prefix=""):
 
 ARGUMENT_SPEC = dict(
     CONNECTION_ARGSPEC,
-    path=dict(type="str", required=True),
-    key=dict(type="str", required=True, no_log=False),
+    preset=dict(type="str"),
+    path=dict(type="str"),
+    key=dict(type="str", no_log=False),
     fields=dict(type="dict", required=True),
-    actions=dict(type="dict", default={}),
+    actions=dict(type="dict"),
     apply=dict(type="str"),
     write_only=dict(type="dict", default={}, no_log=True),
     update_write_only=dict(type="str", choices=["on_create", "always"], default="on_create"),
-    ordered_fields=dict(type="list", elements="str", default=[]),
-    separators=dict(type="dict", default={}),
-    secret_fields=dict(type="list", elements="str", default=[], no_log=False),
+    ordered_fields=dict(type="list", elements="str"),
+    separators=dict(type="dict"),
+    secret_fields=dict(type="list", elements="str", no_log=False),
 )
 
 
 def main():
     """Compare the settings singleton with the wanted fields, write the differences and apply."""
-    module = AnsibleModule(argument_spec=ARGUMENT_SPEC, supports_check_mode=True)
-    p = module.params
+    module = AnsibleModule(argument_spec=ARGUMENT_SPEC, supports_check_mode=True, required_one_of=REQUIRED_ONE_OF)
+    p = with_preset(module, "settings", {"ordered_fields": []})
     actions = dict(DEFAULT_ACTIONS, **p["actions"])
     write_only = flatten(p["write_only"])
     compared = p["fields"]
@@ -195,7 +195,7 @@ def main():
     separators = p["separators"]
     ordered = tuple(p["ordered_fields"])
     try:
-        check_names(compared, write_only, ordered, separators)
+        check_names(compared, write_only, module.params["ordered_fields"] or [], module.params["separators"] or {})
     except ValueError as e:
         module.fail_json(msg=str(e))
 
@@ -232,7 +232,9 @@ def main():
             if p["apply"]:
                 require_ok(client.post(p["apply"]))
     except OPNsenseError as e:
-        msg = "%s; saved but %s" % (e.msg, not_applied(p["apply"])) if saved else e.msg
+        msg = e.msg + preset_needs(p, e)
+        if saved:
+            msg += "; saved but %s" % not_applied(p["apply"])
         module.fail_json(msg=msg, validations=e.validations, changed=saved)
 
     module.exit_json(
