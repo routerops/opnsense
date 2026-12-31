@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: routerops.opnsense contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Git checksums of the OPNsense sources behind a path that ends in Api"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^meta/manual-sources\.yml$''']
+regexes = ['''^[0-9a-f]{40}$''']
