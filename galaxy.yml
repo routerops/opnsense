@@ -18,6 +18,20 @@ tags:
 repository: https://github.com/routerops/opnsense
 issues: https://github.com/routerops/opnsense/issues
 build_ignore:
+  - .ansible
+  - .ansible-lint
+  - .editorconfig
+  - .env.dist
+  - .github
+  - .gitignore
+  - .gitleaks.toml
+  - .pre-commit-config.yaml
+  - AGENTS.md
+  - CLAUDE.md
+  - Makefile
+  - reference-repos.md
+  - renovate.json
+  - requirements-*.txt
   - build
   - .references
   - .venv
