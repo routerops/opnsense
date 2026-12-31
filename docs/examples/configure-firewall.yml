@@ -1,0 +1,50 @@
+# SPDX-FileCopyrightText: routerops.opnsense contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+---
+- name: Configure the firewall
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Add an alias for the web servers
+      routerops.opnsense.item:
+        preset: firewall_alias
+        items:
+          - fields:
+              name: example_web_servers
+              type: host
+              content: [192.0.2.21, 192.0.2.22]
+              description: Example web servers
+
+    - name: Allow HTTPS from the LAN to the web servers
+      routerops.opnsense.item:
+        preset: firewall_filter_rule
+        items:
+          - fields:
+              description: Example HTTPS to the web servers
+              interface: lan
+              protocol: TCP
+              source_net: lan
+              destination_net: example_web_servers
+              destination_port: "443"
+
+    - name: Add a DNS name for the first web server
+      routerops.opnsense.item:
+        preset: unbound_host_override
+        items:
+          - fields:
+              hostname: web
+              domain: example.test
+              rr: A
+              server: 192.0.2.21
+              description: Example web server
+
+    - name: Reserve a DHCP address for a printer
+      routerops.opnsense.item:
+        preset: dnsmasq_host
+        items:
+          - fields:
+              host: printer
+              domain: example.test
+              ip: 192.0.2.30
+              hwaddr: "02:00:00:00:00:30"
+              descr: Example printer
