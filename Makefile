@@ -9,7 +9,7 @@ COLL := build/ansible_collections/routerops/opnsense
 COLL_OLDEST := build/oldest/ansible_collections/routerops/opnsense
 BIN ?= $(CURDIR)/$(VENV)/bin
 
-.PHONY: venv catalog collection-tree collection-tree-oldest lint sanity units sanity-oldest units-oldest secrets changelog-lint licences fields fields-test api-inventory inventory-test coverage-check manual-checks manual-sources package-versions tool-tests opnsense-release docs docs-generate docs-check docs-examples check integration-env integration integration-changed fault
+.PHONY: venv catalog collection-tree collection-tree-oldest lint sanity units sanity-oldest units-oldest secrets changelog-lint licences fields fields-test api-inventory inventory-test coverage-check manual-checks manual-sources package-versions tool-tests opnsense-release docs docs-generate docs-check docs-examples changed-tests-test check integration-env integration integration-changed fault
 
 venv:
 	python3.13 -m venv --clear $(VENV)
@@ -67,7 +67,7 @@ fields-test:
 		test "$$(yq '[.. | select(tag == "!!str" and style != "double")] | length' $$f)" = 0 || { echo "fields-test: unquoted strings in $$f" >&2; exit 1; }; \
 	done
 
-TOOL_TESTS := fields-test inventory-test coverage-check manual-checks docs-examples
+TOOL_TESTS := fields-test inventory-test coverage-check manual-checks docs-examples changed-tests-test
 
 tool-tests: $(TOOL_TESTS)
 
@@ -131,6 +131,9 @@ docs: docs-generate
 docs-examples: catalog
 	@bash tools/check-doc-examples.sh $(CATALOG) meta/fields README.md docs/usage.md
 	@bash tools/tests/doc-examples/test.sh $(CATALOG)
+
+changed-tests-test: catalog
+	@bash tools/tests/changed-tests/test.sh $(CATALOG)
 
 docs-check: docs-generate
 	diff -r $(DOCS_OUT)/docs/areas docs/areas
