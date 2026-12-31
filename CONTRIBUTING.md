@@ -13,7 +13,7 @@
 
 An area groups the item types and settings pages of one part of OPNsense. For example, `meta/areas/firewall.yml` holds all firewall entries. The steps below add one entry. The commits in [pull request 30](https://github.com/routerops/opnsense/pull/30) are examples.
 
-1. Find the controller in [docs/core.md](docs/core.md) or [docs/plugins.md](docs/plugins.md). [Usage](docs/usage.md#use-an-api-without-an-area-page) says where to find `path`, `key`, `actions`, `lookup` and `apply`.
+1. Find the controller in [docs/core.md](docs/core.md) or [docs/plugins.md](docs/plugins.md). [Usage](docs/usage.md#use-an-api-without-a-preset) says where to find `path`, `key`, `actions`, `lookup` and `apply`.
 2. Add the entry to `meta/areas/<area>.yml`, with at least one example. Start from `meta/areas/routes.yml`. The table below explains the keys that are not module options. `opnsense_docs_spec` in `tools/generate-docs.yml` lists every key an entry can have.
 3. Remove the entry's line from `meta/uncovered.yml`.
 4. Run `make fields ID=<id>`. It reads the fields from the model on GitHub.
@@ -28,6 +28,7 @@ An area groups the item types and settings pages of one part of OPNsense. For ex
 | `model.file` | the model XML, relative to `src/opnsense/mvc/app/models/OPNsense/`. For a plugin, `plugin_dir` names its folder in `opnsense/plugins` |
 | `model.node` | the path to the item or the settings inside the XML, with dots between the names |
 | `privileges` | search for the API path in `ACL/ACL.xml` in the model's folder, then in `Core/ACL/ACL.xml`. Set `acl` to the folder where you found it and `pattern` to the matching pattern |
+| `secret_fields` | every field that holds a secret OPNsense returns. `make docs` fails when a field name ends like a secret, such as `password` or `token`, and is neither here nor in `write_only` |
 | `typical` | `true` puts the example into the module documentation too |
 
 For the licences, see [Licence](README.md#licence) in the README.
