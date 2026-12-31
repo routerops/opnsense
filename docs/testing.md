@@ -52,9 +52,9 @@ None of them resets the test firewall. Put your own Makefile targets, for exampl
 
 ## Which tests to run
 
-While you work, `make integration-changed` is enough. It runs the tests for the catalog entries and test playbooks that differ from `main`. If module code, a shared step or the tested OPNsense release changed, it runs every test.
+While you work, `make integration-changed` is enough. It runs the tests for the catalog entries and test playbooks that differ from `main`. After a change to module code (`plugins/modules/`, `plugins/module_utils/`), it also runs every scenario and a fixed selection of eight area tests that together use every catalog key that changes how the modules work. Such a run takes about 5 minutes instead of about 25 for every test (sum of measured playbook times). The selection is in `tools/changed-tests.sh`, and `make changed-tests-test` checks that it still uses every such key. If a shared step (`tests/integration/tasks/`) or the tested OPNsense release changed, `make integration-changed` runs every test.
 
-Reset the test firewall and run `make integration` before a release, for a new OPNsense release, and before you open a pull request that adds catalog entries.
+Reset the test firewall and run `make integration` before a release, for a new OPNsense release, and before you open a pull request that changes module code or adds catalog entries.
 
 ## Writing a test
 
