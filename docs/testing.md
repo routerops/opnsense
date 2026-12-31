@@ -39,7 +39,7 @@ The file is optional. A variable from your shell or from the command line wins o
 | Command | What it does |
 |---|---|
 | `make integration` | runs every test, or those in `TARGET` |
-| `make integration-changed` | runs only the tests your branch affects compared with `main` (`BASE=<branch>` compares with another branch) |
+| `make integration-changed` | runs only the tests your branch affects compared with `main` (`BASE=<branch>` compares with another branch). In a fork your `main` may be out of date, so fetch the original repository and use for example `BASE=upstream/main` |
 | `make fault` | checks that the shared test steps catch faults, see [Writing a test](#writing-a-test) |
 
 None of them resets the test firewall. Put your own Makefile targets, for example for a reset, in `integration.local.mk`, a gitignored file that the Makefile includes.
