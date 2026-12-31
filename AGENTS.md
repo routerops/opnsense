@@ -4,7 +4,7 @@ Single source of rules for every contributor and agent. `CLAUDE.md` imports this
 
 ## Gate
 
-`make venv` once, then `make check` before every commit: `ansible-lint` (production profile), `ansible-test sanity` and `ansible-test units` on the newest and the oldest supported ansible-core (`requirements-dev.txt`, `requirements-oldest.txt`), gitleaks, `antsibull-changelog lint`, `reuse lint`, the tests of the repository tools, `make coverage-check` (every API controller has a catalog entry or a reason), `make manual-checks` (no fact without a test is due for a new check) and `make docs-check` (the generated docs match the catalog, otherwise run `make docs`). `make integration` runs only against the dedicated test VM (`docs/testing.md`), never against a production router.
+`make venv` once, then `make check` before every commit: `ansible-lint` (production profile), `ansible-test sanity` and `ansible-test units` on the newest and the oldest supported ansible-core (`requirements-dev.txt`, `requirements-oldest.txt`), gitleaks, `antsibull-changelog lint`, `reuse lint`, the tests of the repository tools, `make coverage-check` (every API controller has a catalog entry or a reason), `make manual-checks` (no fact without a test is due for a new check) and `make docs-check` (the generated docs match the catalog, otherwise run `make docs`). The integration tests run only against a firewall that exists for tests (`docs/testing.md`), never against a production router.
 
 ## Rules
 
@@ -66,4 +66,4 @@ Every module, playbook and role follows Tier A (the official Ansible documentati
 
 ## Confirm first
 
-Never publish to Galaxy, push tags or run integration tests against anything but the dedicated test VM without a maintainer's confirmation.
+Never publish to Galaxy, push tags or run integration tests against anything but a test firewall without a maintainer's confirmation.

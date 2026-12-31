@@ -9,7 +9,7 @@ COLL := build/ansible_collections/routerops/opnsense
 COLL_OLDEST := build/oldest/ansible_collections/routerops/opnsense
 BIN ?= $(CURDIR)/$(VENV)/bin
 
-.PHONY: venv catalog collection-tree collection-tree-oldest lint sanity units sanity-oldest units-oldest secrets changelog-lint licences fields fields-test api-inventory inventory-test key-agent-test coverage-check manual-checks manual-sources package-versions tool-tests opnsense-release docs docs-generate docs-check check integration fault fault-run
+.PHONY: venv catalog collection-tree collection-tree-oldest lint sanity units sanity-oldest units-oldest secrets changelog-lint licences fields fields-test api-inventory inventory-test coverage-check manual-checks manual-sources package-versions tool-tests opnsense-release docs docs-generate docs-check check integration-env integration integration-changed fault
 
 venv:
 	python3.13 -m venv --clear $(VENV)
@@ -67,7 +67,7 @@ fields-test:
 		test "$$(yq '[.. | select(tag == "!!str" and style != "double")] | length' $$f)" = 0 || { echo "fields-test: unquoted strings in $$f" >&2; exit 1; }; \
 	done
 
-TOOL_TESTS := fields-test inventory-test key-agent-test coverage-check manual-checks
+TOOL_TESTS := fields-test inventory-test coverage-check manual-checks
 
 tool-tests: $(TOOL_TESTS)
 
@@ -88,7 +88,7 @@ opnsense-release:
 	$(MAKE) --no-print-directory api-inventory REF=$(VERSION)
 	$(MAKE) --no-print-directory manual-sources
 	@git --no-pager diff -- meta/fields
-	@echo "Read the model changes above, then run make integration-full before you commit: nothing is tested against $(VERSION) yet."
+	@echo "Read the model changes above, then run the integration tests before you commit: nothing is tested against $(VERSION) yet."
 
 MANUAL := meta/manual-checks.yml meta/manual-sources.yml $$(yq '.opnsense_tested' meta/release.yml)
 
@@ -107,9 +107,6 @@ inventory-test:
 	bash tools/render-inventory.sh $(INVENTORY)/src $(INVENTORY)/catalog.yml 26.7.9 "$$tmp" && \
 	diff -u $(INVENTORY)/expected/core.md "$$tmp/core.md" && diff -u $(INVENTORY)/expected/plugins.md "$$tmp/plugins.md"
 	@bash $(INVENTORY)/test-fetch.sh
-
-key-agent-test:
-	@bash tools/tests/key-agent/test.sh
 
 # Every writable API controller has a catalog entry or a reason in meta/uncovered.yml.
 coverage-check: catalog
@@ -136,92 +133,27 @@ docs-check: docs-generate
 check: collection-tree collection-tree-oldest catalog
 	@bash tools/run-checks.sh "sanity units" "sanity-oldest units-oldest" lint secrets changelog-lint licences $(TOOL_TESTS) docs-check
 
-integration: collection-tree catalog
+integration-env:
 	@if [ "$$OPNSENSE_INTEGRATION" != "1" ]; then echo "set OPNSENSE_INTEGRATION=1" >&2; exit 1; fi
 	@for v in OPNSENSE_URL OPNSENSE_API_KEY OPNSENSE_API_SECRET; do \
 		if [ -z "$${!v}" ]; then echo "set $$v" >&2; exit 1; fi; \
 	done
+
+integration: integration-env collection-tree catalog
 	@rc=0; for f in $(foreach t,$(or $(TARGET),test-* scenario-*),tests/integration/$(t).yml); do \
 		ANSIBLE_COLLECTIONS_PATH=$(CURDIR)/build $(BIN)/ansible-playbook "$$f" || { rc=1; [ -n "$(KEEP_GOING)" ] || break; }; \
 	done; exit $$rc
 
 -include integration.local.mk
-TUNNEL_PORT ?= 18443
-TUNNEL_CONTROL := $(HOME)/.ssh/routerops-%C
-# ssh under socat sets its stderr non-blocking, which would make ansible-playbook refuse to start.
-TUNNEL_LOG := build/tunnel.log
-BW_ITEM := routerops-opnsense-test
-BW_ADMIN_ITEM := routerops-opnsense-test-admin
-KEY_SOCKET := $(HOME)/.cache/routerops-opnsense/key.sock
-KEY_ADMIN_SOCKET := $(HOME)/.cache/routerops-opnsense/admin-key.sock
-
-.PHONY: integration-local integration-reset integration-gui integration-full integration-changed integration-unlock integration-lock
-
-# bw get matches parts of a name, so the item is looked up by its exact name first.
-bw-id = bw list items --search $(1) | jq -r '.[] | select(.name == "$(1)") | .id'
-
-# Loads one Bitwarden item into its own key agent: $(call load-key,<item>,<socket>,<name>).
-define load-key
-id="$$($(call bw-id,$(1)))"; [ -n "$$id" ] || { echo "no Bitwarden item $(1)" >&2; exit 1; }; \
-	key="$$(bw get username "$$id")" && secret="$$(bw get password "$$id")" || exit 1; \
-	printf '%s\n%s\n' "$$key" "$$secret" | nohup python3 tools/key-agent.py serve $(2) --ttl 43200 >/dev/null 2>&1 & \
-	for i in $$(seq 50); do python3 tools/key-agent.py get $(2) >/dev/null 2>&1 && up=1 && break; sleep 0.2; done; \
-	[ -n "$$up" ] || { echo "the key agent for the $(3) did not start" >&2; exit 1; }; up=; \
-	echo "$(3) of the test VM: loaded for 12 hours"
-endef
-
-integration-unlock:
-	@if [ -z "$$BW_SESSION" ]; then BW_SESSION="$$(bw unlock --raw)" && export BW_SESSION && trap 'bw lock >/dev/null' EXIT || exit 1; fi; \
-	bw sync >/dev/null || exit 1; \
-	$(call load-key,$(BW_ITEM),$(KEY_SOCKET),API key); \
-	if [ -n "$$($(call bw-id,$(BW_ADMIN_ITEM)))" ]; then \
-		$(call load-key,$(BW_ADMIN_ITEM),$(KEY_ADMIN_SOCKET),admin key); \
-	else echo "no Bitwarden item $(BW_ADMIN_ITEM), so no admin key is loaded"; fi
-
-integration-lock:
-	@python3 tools/key-agent.py stop $(KEY_SOCKET) || true
-	@python3 tools/key-agent.py stop $(KEY_ADMIN_SOCKET) || true
-
-integration-local:
-	@test -n "$(PROXMOX_HOST)" || { echo "set PROXMOX_HOST, for example in integration.local.mk" >&2; exit 1; }
-	@pair="$$(python3 tools/key-agent.py get $(KEY_SOCKET) 2>/dev/null)" || { echo "no API key loaded; run make integration-unlock in your own terminal" >&2; exit 1; }; \
-	key="$${pair%%$$'\n'*}"; secret="$${pair#*$$'\n'}"; \
-	if admin="$$(python3 tools/key-agent.py get $(KEY_ADMIN_SOCKET) 2>/dev/null)"; then \
-		export OPNSENSE_ADMIN_API_KEY="$${admin%%$$'\n'*}" OPNSENSE_ADMIN_API_SECRET="$${admin#*$$'\n'}"; fi; \
-	mkdir -p build; \
-	socat TCP-LISTEN:$(TUNNEL_PORT),bind=127.0.0.1,reuseaddr,fork EXEC:"ssh -o BatchMode=yes -o ControlMaster=auto -o ControlPath=$(TUNNEL_CONTROL) -o ControlPersist=60 root@$(PROXMOX_HOST) nc 10.250.1.1 443" </dev/null 2>>$(TUNNEL_LOG) & \
-	pid=$$!; trap 'kill $$pid 2>/dev/null; ssh -o ControlPath=$(TUNNEL_CONTROL) -O exit root@$(PROXMOX_HOST) 2>/dev/null' EXIT; \
-	for i in $$(seq 60); do curl -sk -o /dev/null https://127.0.0.1:$(TUNNEL_PORT)/ && up=1 && break; sleep 2; done; \
-	[ -n "$$up" ] || { echo "the test VM does not answer through the tunnel; see $(TUNNEL_LOG)" >&2; exit 1; }; \
-	OPNSENSE_INTEGRATION=1 OPNSENSE_URL=https://127.0.0.1:$(TUNNEL_PORT) OPNSENSE_VALIDATE_CERTS=false \
-	OPNSENSE_API_KEY="$$key" OPNSENSE_API_SECRET="$$secret" \
-	$(MAKE) --no-print-directory $(or $(RUN),integration) TARGET="$(TARGET)"
-
-integration-reset:
-	@test -n "$(PROXMOX_HOST)" || { echo "set PROXMOX_HOST, for example in integration.local.mk" >&2; exit 1; }
-	@ssh -o BatchMode=yes root@$(PROXMOX_HOST) 'qm rollback 9090 clean && qm start 9090'
-
-integration-full:
-	@$(MAKE) --no-print-directory integration-reset
-	@$(MAKE) --no-print-directory integration-local TARGET="$(TARGET)"
+# The target that runs the tests picked by integration-changed; integration.local.mk can set its own.
+INTEGRATION ?= integration
 
 # BASE is the branch to compare with.
 integration-changed:
 	@targets="$$(bash tools/changed-tests.sh $(or $(BASE),main))" || exit 1; \
 	[ -n "$$targets" ] || { echo "no integration test is affected"; exit 0; }; \
 	echo "affected:" $$(printf "'%s' " $$targets); \
-	$(MAKE) --no-print-directory integration-full TARGET="$$(echo "$$targets" | tr '\n' ' ')"
+	$(MAKE) --no-print-directory $(INTEGRATION) TARGET="$$(echo "$$targets" | tr '\n' ' ')"
 
-fault:
-	@$(MAKE) --no-print-directory integration-local RUN=fault-run TARGET="$(or $(TARGET),test-cron-job-item test-unbound-general-settings)"; rc=$$?; \
-	$(MAKE) --no-print-directory integration-reset; exit $$rc
-
-fault-run: collection-tree catalog
-	@bash tools/fault-tests.sh $(BIN)/ansible-playbook $(foreach t,$(TARGET),tests/integration/$(t).yml)
-
-integration-gui:
-	@test -n "$(PROXMOX_HOST)" || { echo "set PROXMOX_HOST, for example in integration.local.mk" >&2; exit 1; }
-	@echo "test VM GUI on https://127.0.0.1:$(TUNNEL_PORT)/ until Ctrl+C"
-	@(for i in $$(seq 30); do curl -sk -o /dev/null https://127.0.0.1:$(TUNNEL_PORT)/ && exec open https://127.0.0.1:$(TUNNEL_PORT)/; sleep 1; done) &
-	@trap 'ssh -o ControlPath=$(TUNNEL_CONTROL) -O exit root@$(PROXMOX_HOST) 2>/dev/null' EXIT; \
-	socat TCP-LISTEN:$(TUNNEL_PORT),bind=127.0.0.1,reuseaddr,fork EXEC:"ssh -q -o BatchMode=yes -o ControlMaster=auto -o ControlPath=$(TUNNEL_CONTROL) -o ControlPersist=60 root@$(PROXMOX_HOST) nc 10.250.1.1 443"
+fault: integration-env collection-tree catalog
+	@bash tools/fault-tests.sh $(BIN)/ansible-playbook $(foreach t,$(or $(TARGET),test-cron-job-item test-unbound-general-settings),tests/integration/$(t).yml)
