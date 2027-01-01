@@ -6,7 +6,9 @@ The integration tests of every item type run against OPNsense 26.7.11.
 | Area | Item type | Module | Preset | Path | Plugin | Minimum OPNsense |
 |---|---|---|---|---|---|---|
 | [acme](acme.md) | [ACME account](acme.md#acme-account) | `item` | `acme_account` | `acmeclient/accounts` | `os-acme-client` | - |
+| [acme](acme.md) | [ACME automation](acme.md#acme-automation) | `item` | `acme_automation` | `acmeclient/actions` | `os-acme-client` | - |
 | [acme](acme.md) | [ACME certificate](acme.md#acme-certificate) | `item` | `acme_certificate` | `acmeclient/certificates` | `os-acme-client` | - |
+| [acme](acme.md) | [ACME general](acme.md#acme-general) | `settings` | `acme_general` | `acmeclient/settings` | `os-acme-client` | - |
 | [acme](acme.md) | [ACME validation](acme.md#acme-validation) | `item` | `acme_validation` | `acmeclient/validations` | `os-acme-client` | - |
 | [auth](auth.md) | [Auth group](auth.md#auth-group) | `item` | `auth_group` | `auth/group` | - | - |
 | [auth](auth.md) | [Auth user](auth.md#auth-user) | `item` | `auth_user` | `auth/user` | - | - |

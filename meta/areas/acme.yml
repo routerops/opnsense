@@ -288,3 +288,83 @@ opnsense_areas:
           - fields:
               name: rt-example.routerops.test
             state: absent
+  acme_automation:
+    area: acme
+    title: ACME automation
+    module: item
+    path: acmeclient/actions
+    key: action
+    lookup: [name]
+    actions:
+      search: search
+      get: get
+      add: add
+      set: update
+      del: del
+    secret_fields:
+      - acme_synology_dsm_password
+      - acme_synology_dsm_deviceid
+      - acme_synology_dsm_otpcode
+      - acme_fritzbox_password
+      - acme_panos_password
+      - acme_proxmoxve_tokenkey
+      - acme_proxmoxbs_tokenkey
+      - acme_ruckus_pass
+      - acme_truenas_apikey
+      - acme_truenas_ws_apikey
+      - acme_truenas_websocat_apikey
+      - acme_truenasws_apikey
+      - acme_vault_token
+      - acme_zyxel_gs1900_password
+    apply: acmeclient/service/reconfigure
+    model:
+      plugin_dir: security/acme-client
+      file: AcmeClient/AcmeClient.xml
+      node: actions.action
+    privileges:
+      - name: page-services-acmeclient
+        title: "Services: ACME Client"
+        pattern: api/acmeclient/*
+        acl: AcmeClient
+    plugin: os-acme-client
+    note: >-
+      An automation runs after OPNsense issued or renewed a certificate that names it in `restartActions`, which takes the uuid of the automation.
+      The API returns the passwords and tokens.
+    examples:
+      - name: Restart the web interface after a renewal
+        items:
+          - fields:
+              name: routerops example
+              type: configd_restart_gui
+              description: routerops example
+      - name: Remove an automation
+        items:
+          - fields:
+              name: routerops example
+            state: absent
+  acme_general:
+    area: acme
+    title: ACME general
+    module: settings
+    path: acmeclient/settings
+    key: acmeclient.settings
+    apply: acmeclient/service/reconfigure
+    model:
+      plugin_dir: security/acme-client
+      file: AcmeClient/AcmeClient.xml
+      node: settings
+    privileges:
+      - name: page-services-acmeclient
+        title: "Services: ACME Client"
+        pattern: api/acmeclient/*
+        acl: AcmeClient
+    plugin: os-acme-client
+    note: >-
+      Automatic renewal needs a cron job, and saving `enabled` and `autoRenewal` does not create it.
+      A POST to `acmeclient/settings/fetchCronIntegration` creates the cron job, or removes it after you turn off one of the two.
+      OPNsense stores the uuid of the cron job in `UpdateCron`, so never send that field.
+    examples:
+      - name: Enable the ACME client with automatic renewal
+        fields:
+          enabled: true
+          autoRenewal: true

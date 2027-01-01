@@ -46,7 +46,7 @@ Find your area in the table below and open its page. The page has the presets, t
 <!-- BEGIN areas: generated from meta/areas/ by make docs -->
 | Area | Item types |
 |---|---|
-| [acme](docs/areas/acme.md) | [ACME account](docs/areas/acme.md#acme-account), [ACME certificate](docs/areas/acme.md#acme-certificate), [ACME validation](docs/areas/acme.md#acme-validation) |
+| [acme](docs/areas/acme.md) | [ACME account](docs/areas/acme.md#acme-account), [ACME automation](docs/areas/acme.md#acme-automation), [ACME certificate](docs/areas/acme.md#acme-certificate), [ACME general](docs/areas/acme.md#acme-general), [ACME validation](docs/areas/acme.md#acme-validation) |
 | [auth](docs/areas/auth.md) | [Auth group](docs/areas/auth.md#auth-group), [Auth user](docs/areas/auth.md#auth-user) |
 | [cron](docs/areas/cron.md) | [Cron job](docs/areas/cron.md#cron-job) |
 | [dnsmasq](docs/areas/dnsmasq.md) | [Dnsmasq domain override](docs/areas/dnsmasq.md#dnsmasq-domain-override), [Dnsmasq general](docs/areas/dnsmasq.md#dnsmasq-general), [Dnsmasq host](docs/areas/dnsmasq.md#dnsmasq-host), [Dnsmasq DHCP option](docs/areas/dnsmasq.md#dnsmasq-dhcp-option), [Dnsmasq DHCP range](docs/areas/dnsmasq.md#dnsmasq-dhcp-range) |
