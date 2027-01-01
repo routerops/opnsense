@@ -279,7 +279,13 @@
         quiet: true
       vars:
         opnsense_docs_no_secret_types: [BooleanField, IntegerField, OptionField, ModelRelationField]
-        opnsense_docs_public_fields: [pubkey, poolopts_sourcehashkey]
+        opnsense_docs_public_fields:
+          - pubkey
+          - poolopts_sourcehashkey
+          - sftp_host_key
+          - sftp_filename_key
+          - sftp_chmod_key
+          - remote_ssh_host_key
         opnsense_docs_unprotected: >-
           {{ (lookup('ansible.builtin.file', opnsense_docs_root ~ '/meta/fields/' ~ item['key'] ~ '.yml') | from_yaml)['fields']
              | rejectattr('type', 'in', opnsense_docs_no_secret_types) | map(attribute='name')

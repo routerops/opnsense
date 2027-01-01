@@ -1,0 +1,62 @@
+# SPDX-FileCopyrightText: routerops.opnsense contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+---
+- name: Test the settings module against the ACME general settings
+  hosts: localhost
+  gather_facts: false
+  vars_files:
+    - ../../build/areas.yml
+  module_defaults:
+    group/routerops.opnsense.opnsense:
+      preset: acme_general
+  vars:
+    opnsense_test_area: "{{ opnsense_areas['acme_general'] }}"
+    opnsense_test_fields:
+      enabled: true
+      autoRenewal: true
+      restartTimeout: 600
+    opnsense_test_change:
+      enabled: "{{ not opnsense_test_original['settings']['enabled'] }}"
+      restartTimeout: "{{ opnsense_test_original['settings']['restartTimeout'] | int + 1 }}"
+  tasks:
+    - name: Read the original settings
+      ansible.builtin.include_tasks: tasks/settings-read.yml
+
+    - name: Run the ACME general tests
+      block:
+        - name: Change the settings
+          ansible.builtin.include_tasks: tasks/settings-change.yml
+
+        - name: Set a restart timeout that is too short
+          routerops.opnsense.settings:
+            fields:
+              restartTimeout: 5
+          register: opnsense_test_invalid
+          ignore_errors: true
+
+        - name: Assert that OPNsense rejected the timeout
+          ansible.builtin.assert:
+            that:
+              - opnsense_test_invalid['failed']
+              - not opnsense_test_invalid['changed']
+              - "'acmeclient.settings.restartTimeout' in opnsense_test_invalid['validations']"
+
+        - name: Run the catalog examples
+          ansible.builtin.include_tasks: tasks/settings-examples.yml
+
+        - name: Compare the cron job of the enabled ACME client with an empty one
+          routerops.opnsense.settings:
+            fields:
+              enabled: true
+              autoRenewal: true
+              UpdateCron: ""
+          check_mode: true
+          register: opnsense_test_cron
+
+        - name: Assert that saving the settings created no cron job
+          ansible.builtin.assert:
+            that:
+              - not opnsense_test_cron['changed']
+      always:
+        - name: Restore the settings
+          ansible.builtin.include_tasks: tasks/settings-restore.yml

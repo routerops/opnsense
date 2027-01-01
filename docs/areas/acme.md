@@ -64,6 +64,145 @@ You need these values only to [override a part of the preset](../usage.md#overri
 | `secret_fields` | `key`, `eab_hmac` | fields the module hides in its output |
 | `apply` | `acmeclient/service/reconfigure` | the API call that applies the change. The module calls it once, and only after it changed something |
 
+## ACME automation
+
+Module: `routerops.opnsense.item`, preset: `acme_automation`. The API user needs the privilege "Services: ACME Client" (`page-services-acmeclient`). Install the plugin `os-acme-client`. [Usage](../usage.md) shows how to connect.
+
+```yaml
+- name: Restart the web interface after a renewal
+  routerops.opnsense.item:
+    preset: acme_automation
+    items:
+      - fields:
+          name: "routerops example"
+          type: "configd_restart_gui"
+          description: "routerops example"
+
+- name: Remove an automation
+  routerops.opnsense.item:
+    preset: acme_automation
+    items:
+      - fields:
+          name: "routerops example"
+        state: "absent"
+```
+
+Put your own values under `items`. One task can hold several items.
+
+The module finds an existing item by `name`. The value must be unique. If you change it, the module adds a second item and does not rename the first.
+
+### Good to know
+
+An automation runs after OPNsense issued or renewed a certificate that names it in `restartActions`, which takes the uuid of the automation. The API returns the passwords and tokens.
+
+### Fields
+
+For a new item, set the fields marked "yes". OPNsense fills in the default for all other fields. The list comes from `actions.action` in [`AcmeClient.xml`](https://github.com/opnsense/plugins/blob/26.7.11/security/acme-client/src/opnsense/mvc/app/models/OPNsense/AcmeClient/AcmeClient.xml).
+
+| Field | You must set | Default | Values | Type |
+|---|---|---|---|---|
+| `id` | |  |  | UniqueIdField |
+| `enabled` | | `1` |  | BooleanField |
+| `name` | yes |  |  | TextField |
+| `description` | |  |  | TextField |
+| `type` | yes |  | `configd_restart_gui`, `configd_restart_haproxy`, `configd_restart_nginx`, `configd_reload_caddy`, `configd_upload_sftp`, `configd_remote_ssh`, `acme_fritzbox`, `acme_panos`, `acme_proxmoxbs`, `acme_proxmoxve`, `acme_ruckus`, `acme_vault`, `acme_synology_dsm`, `acme_truenas`, `acme_truenas_ws`, `acme_truenas_websocat`, `acme_zyxel_gs1900`, `acme_unifi`, `acme_jetkvm`, `configd_generic` | OptionField |
+| `sftp_host` | |  |  | TextField |
+| `sftp_host_key` | |  |  | TextField |
+| `sftp_port` | | `22` |  | IntegerField |
+| `sftp_user` | |  |  | TextField |
+| `sftp_identity_type` | |  | `ecdsa`, `rsa`, `ed25519` | OptionField |
+| `sftp_remote_path` | |  |  | TextField |
+| `sftp_chgrp` | |  |  | TextField |
+| `sftp_chmod` | |  |  | TextField |
+| `sftp_chmod_key` | |  |  | TextField |
+| `sftp_modtime` | | `0` |  | BooleanField |
+| `sftp_filename_cert` | |  |  | TextField |
+| `sftp_filename_key` | |  |  | TextField |
+| `sftp_filename_ca` | |  |  | TextField |
+| `sftp_filename_fullchain` | |  |  | TextField |
+| `remote_ssh_host` | |  |  | TextField |
+| `remote_ssh_host_key` | |  |  | TextField |
+| `remote_ssh_port` | | `22` |  | IntegerField |
+| `remote_ssh_user` | |  |  | TextField |
+| `remote_ssh_identity_type` | |  | `ecdsa`, `rsa`, `ed25519` | OptionField |
+| `remote_ssh_command` | |  |  | TextField |
+| `configd` | |  |  | ConfigdActionsField |
+| `configd_generic_command` | |  |  | ConfigdActionsField |
+| `acme_synology_dsm_hostname` | |  |  | HostnameField |
+| `acme_synology_dsm_port` | | `5000` |  | PortField |
+| `acme_synology_dsm_scheme` | | `http` | `http`, `https` | OptionField |
+| `acme_synology_dsm_username` | |  |  | TextField |
+| `acme_synology_dsm_password` (secret) | |  |  | TextField |
+| `acme_synology_dsm_create` | | `1` |  | BooleanField |
+| `acme_synology_dsm_deviceid` (secret) | |  |  | TextField |
+| `acme_synology_dsm_devicename` | |  |  | TextField |
+| `acme_synology_dsm_otpcode` (secret) | |  |  | TextField |
+| `acme_fritzbox_url` | |  |  | TextField |
+| `acme_fritzbox_username` | |  |  | TextField |
+| `acme_fritzbox_password` (secret) | |  |  | TextField |
+| `acme_panos_username` | |  |  | TextField |
+| `acme_panos_password` (secret) | |  |  | TextField |
+| `acme_panos_host` | |  |  | TextField |
+| `acme_proxmoxve_user` | | `root` |  | TextField |
+| `acme_proxmoxve_server` | |  |  | TextField |
+| `acme_proxmoxve_port` | | `8006` |  | PortField |
+| `acme_proxmoxve_nodename` | |  |  | TextField |
+| `acme_proxmoxve_realm` | | `pam` |  | TextField |
+| `acme_proxmoxve_tokenid` | | `acme` |  | TextField |
+| `acme_proxmoxve_tokenkey` (secret) | |  |  | TextField |
+| `acme_proxmoxbs_user` | | `root` |  | TextField |
+| `acme_proxmoxbs_server` | |  |  | TextField |
+| `acme_proxmoxbs_port` | | `8007` |  | PortField |
+| `acme_proxmoxbs_nodename` | | `localhost` |  | TextField |
+| `acme_proxmoxbs_realm` | | `pam` |  | TextField |
+| `acme_proxmoxbs_tokenid` | | `acme` |  | TextField |
+| `acme_proxmoxbs_tokenkey` (secret) | |  |  | TextField |
+| `acme_ruckus_host` | |  |  | HostnameField |
+| `acme_ruckus_user` | |  |  | TextField |
+| `acme_ruckus_pass` (secret) | |  |  | TextField |
+| `acme_truenas_apikey` (secret) | |  |  | TextField |
+| `acme_truenas_hostname` | | `localhost` |  | HostnameField |
+| `acme_truenas_scheme` | | `http` | `http`, `https` | OptionField |
+| `acme_truenas_ws_apikey` (secret) | |  |  | TextField |
+| `acme_truenas_ws_hostname` | | `localhost` |  | HostnameField |
+| `acme_truenas_ws_protocol` | | `ws` | `ws`, `wss` | OptionField |
+| `acme_truenas_websocat_apikey` (secret) | |  |  | TextField |
+| `acme_truenas_websocat_hostname` | | `localhost` |  | HostnameField |
+| `acme_truenas_websocat_protocol` | | `ws` | `ws`, `wss` | OptionField |
+| `acme_truenas_websocat_port` | | `80` |  | IntegerField |
+| `acme_truenas_websocat_update_ftp` | | `no` | `no`, `yes` | OptionField |
+| `acme_truenas_websocat_update_apps` | | `no` | `no`, `yes` | OptionField |
+| `acme_truenasws_apikey` (secret) | |  |  | TextField |
+| `acme_truenasws_hostname` | | `localhost` |  | HostnameField |
+| `acme_truenasws_protocol` | | `ws` | `ws`, `wss` | OptionField |
+| `acme_unifi_keystore` | | `/usr/local/share/java/unifi/data/keystore` |  | TextField |
+| `acme_vault_url` | |  |  | TextField |
+| `acme_vault_prefix` | | `acme` |  | TextField |
+| `acme_vault_token` (secret) | |  |  | TextField |
+| `acme_vault_kvv2` | | `1` |  | BooleanField |
+| `acme_zyxel_gs1900_host` | |  |  | HostnameField |
+| `acme_zyxel_gs1900_user` | | `admin` |  | TextField |
+| `acme_zyxel_gs1900_password` (secret) | |  |  | TextField |
+| `acme_zyxel_gs1900_insecure` | | `0` |  | BooleanField |
+| `acme_zyxel_gs1900_reboot` | | `0` |  | BooleanField |
+| `acme_jetkvm_host` | |  |  | HostnameField |
+| `acme_jetkvm_user` | | `root` |  | TextField |
+| `acme_jetkvm_port` | | `22` |  | PortField |
+| `acme_jetkvm_reboot` | | `1` |  | BooleanField |
+
+### What the preset sets
+
+You need these values only to [override a part of the preset](../usage.md#override-a-part-of-a-preset).
+
+| Option | Value | What it does |
+|---|---|---|
+| `path` | `acmeclient/actions` | the API controller |
+| `key` | `action` | the name under which its answers hold the data |
+| `lookup` | `name` | how the module finds an existing item |
+| `actions` | search: `search`, get: `get`, add: `add`, set: `update`, del: `del` | the API action names |
+| `secret_fields` | the 14 fields marked "(secret)" above | fields the module hides in its output |
+| `apply` | `acmeclient/service/reconfigure` | the API call that applies the change. The module calls it once, and only after it changed something |
+
 ## ACME certificate
 
 Module: `routerops.opnsense.item`, preset: `acme_certificate`. The API user needs the privilege "Services: ACME Client" (`page-services-acmeclient`). Install the plugin `os-acme-client`. [Usage](../usage.md) shows how to connect.
@@ -134,6 +273,56 @@ You need these values only to [override a part of the preset](../usage.md#overri
 | `key` | `certificate` | the name under which its answers hold the data |
 | `lookup` | `name` | how the module finds an existing item |
 | `actions` | search: `search`, get: `get`, add: `add`, set: `update`, del: `del` | the API action names |
+| `apply` | `acmeclient/service/reconfigure` | the API call that applies the change. The module calls it once, and only after it changed something |
+
+## ACME general
+
+Module: `routerops.opnsense.settings`, preset: `acme_general`. The API user needs the privilege "Services: ACME Client" (`page-services-acmeclient`). Install the plugin `os-acme-client`. [Usage](../usage.md) shows how to connect.
+
+```yaml
+- name: Enable the ACME client with automatic renewal
+  routerops.opnsense.settings:
+    preset: acme_general
+    fields:
+      enabled: true
+      autoRenewal: true
+```
+
+Put your own values under `fields`, and list only the fields you want to manage.
+
+### Good to know
+
+Automatic renewal needs a cron job, and saving `enabled` and `autoRenewal` does not create it. A POST to `acmeclient/settings/fetchCronIntegration` creates the cron job, or removes it after you turn off one of the two. OPNsense stores the uuid of the cron job in `UpdateCron`, so never send that field.
+
+### Fields
+
+Fields you leave out keep their value. The list comes from `settings` in [`AcmeClient.xml`](https://github.com/opnsense/plugins/blob/26.7.11/security/acme-client/src/opnsense/mvc/app/models/OPNsense/AcmeClient/AcmeClient.xml).
+
+| Field | Default | Values | Type |
+|---|---|---|---|
+| `enabled` | `0` |  | BooleanField |
+| `autoRenewal` | `1` |  | BooleanField |
+| `UpdateCron` |  |  | ModelRelationField |
+| `environment` | `prod` | `prod`, `stg` | OptionField |
+| `challengePort` | `43580` |  | PortField |
+| `TLSchallengePort` | `43581` |  | PortField |
+| `restartTimeout` | `600` |  | IntegerField |
+| `haproxyIntegration` | `0` |  | BooleanField |
+| `haproxyAclRef` |  |  | ModelRelationField |
+| `haproxyActionRef` |  |  | ModelRelationField |
+| `haproxyServerRef` |  |  | ModelRelationField |
+| `haproxyBackendRef` |  |  | ModelRelationField |
+| `logLevel` | `normal` | `normal`, `extended`, `debug`, `debug2`, `debug3` | OptionField |
+| `showIntro` | `1` |  | BooleanField |
+
+### What the preset sets
+
+You need these values only to [override a part of the preset](../usage.md#override-a-part-of-a-preset).
+
+| Option | Value | What it does |
+|---|---|---|
+| `path` | `acmeclient/settings` | the API controller |
+| `key` | `acmeclient.settings` | the name under which its answers hold the data |
 | `apply` | `acmeclient/service/reconfigure` | the API call that applies the change. The module calls it once, and only after it changed something |
 
 ## ACME validation

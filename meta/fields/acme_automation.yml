@@ -1,0 +1,609 @@
+# SPDX-FileCopyrightText: routerops.opnsense contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Generated from the OPNsense model XML by make fields; do not edit.
+---
+fields:
+  - name: "id"
+    type: "UniqueIdField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "enabled"
+    type: "BooleanField"
+    required: true
+    default: "1"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "name"
+    type: "TextField"
+    required: true
+    multiple: false
+    volatile: false
+    options: []
+  - name: "description"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "type"
+    type: "OptionField"
+    required: true
+    multiple: false
+    volatile: false
+    options:
+      - "configd_restart_gui"
+      - "configd_restart_haproxy"
+      - "configd_restart_nginx"
+      - "configd_reload_caddy"
+      - "configd_upload_sftp"
+      - "configd_remote_ssh"
+      - "acme_fritzbox"
+      - "acme_panos"
+      - "acme_proxmoxbs"
+      - "acme_proxmoxve"
+      - "acme_ruckus"
+      - "acme_vault"
+      - "acme_synology_dsm"
+      - "acme_truenas"
+      - "acme_truenas_ws"
+      - "acme_truenas_websocat"
+      - "acme_zyxel_gs1900"
+      - "acme_unifi"
+      - "acme_jetkvm"
+      - "configd_generic"
+  - name: "sftp_host"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "sftp_host_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "sftp_port"
+    type: "IntegerField"
+    required: false
+    default: "22"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "sftp_user"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "sftp_identity_type"
+    type: "OptionField"
+    required: false
+    multiple: false
+    volatile: false
+    options:
+      - "ecdsa"
+      - "rsa"
+      - "ed25519"
+  - name: "sftp_remote_path"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "sftp_chgrp"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "sftp_chmod"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "sftp_chmod_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "sftp_modtime"
+    type: "BooleanField"
+    required: false
+    default: "0"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "sftp_filename_cert"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "sftp_filename_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "sftp_filename_ca"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "sftp_filename_fullchain"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "remote_ssh_host"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "remote_ssh_host_key"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "remote_ssh_port"
+    type: "IntegerField"
+    required: false
+    default: "22"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "remote_ssh_user"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "remote_ssh_identity_type"
+    type: "OptionField"
+    required: false
+    multiple: false
+    volatile: false
+    options:
+      - "ecdsa"
+      - "rsa"
+      - "ed25519"
+  - name: "remote_ssh_command"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "configd"
+    type: "ConfigdActionsField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "configd_generic_command"
+    type: "ConfigdActionsField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_synology_dsm_hostname"
+    type: "HostnameField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_synology_dsm_port"
+    type: "PortField"
+    required: false
+    default: "5000"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_synology_dsm_scheme"
+    type: "OptionField"
+    required: false
+    default: "http"
+    multiple: false
+    volatile: false
+    options:
+      - "http"
+      - "https"
+  - name: "acme_synology_dsm_username"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_synology_dsm_password"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_synology_dsm_create"
+    type: "BooleanField"
+    required: false
+    default: "1"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_synology_dsm_deviceid"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_synology_dsm_devicename"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_synology_dsm_otpcode"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_fritzbox_url"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_fritzbox_username"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_fritzbox_password"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_panos_username"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_panos_password"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_panos_host"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_proxmoxve_user"
+    type: "TextField"
+    required: false
+    default: "root"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_proxmoxve_server"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_proxmoxve_port"
+    type: "PortField"
+    required: false
+    default: "8006"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_proxmoxve_nodename"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_proxmoxve_realm"
+    type: "TextField"
+    required: false
+    default: "pam"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_proxmoxve_tokenid"
+    type: "TextField"
+    required: false
+    default: "acme"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_proxmoxve_tokenkey"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_proxmoxbs_user"
+    type: "TextField"
+    required: false
+    default: "root"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_proxmoxbs_server"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_proxmoxbs_port"
+    type: "PortField"
+    required: false
+    default: "8007"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_proxmoxbs_nodename"
+    type: "TextField"
+    required: false
+    default: "localhost"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_proxmoxbs_realm"
+    type: "TextField"
+    required: false
+    default: "pam"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_proxmoxbs_tokenid"
+    type: "TextField"
+    required: false
+    default: "acme"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_proxmoxbs_tokenkey"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_ruckus_host"
+    type: "HostnameField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_ruckus_user"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_ruckus_pass"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_truenas_apikey"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_truenas_hostname"
+    type: "HostnameField"
+    required: false
+    default: "localhost"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_truenas_scheme"
+    type: "OptionField"
+    required: false
+    default: "http"
+    multiple: false
+    volatile: false
+    options:
+      - "http"
+      - "https"
+  - name: "acme_truenas_ws_apikey"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_truenas_ws_hostname"
+    type: "HostnameField"
+    required: false
+    default: "localhost"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_truenas_ws_protocol"
+    type: "OptionField"
+    required: false
+    default: "ws"
+    multiple: false
+    volatile: false
+    options:
+      - "ws"
+      - "wss"
+  - name: "acme_truenas_websocat_apikey"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_truenas_websocat_hostname"
+    type: "HostnameField"
+    required: false
+    default: "localhost"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_truenas_websocat_protocol"
+    type: "OptionField"
+    required: false
+    default: "ws"
+    multiple: false
+    volatile: false
+    options:
+      - "ws"
+      - "wss"
+  - name: "acme_truenas_websocat_port"
+    type: "IntegerField"
+    required: false
+    default: "80"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_truenas_websocat_update_ftp"
+    type: "OptionField"
+    required: false
+    default: "no"
+    multiple: false
+    volatile: false
+    options:
+      - "no"
+      - "yes"
+  - name: "acme_truenas_websocat_update_apps"
+    type: "OptionField"
+    required: false
+    default: "no"
+    multiple: false
+    volatile: false
+    options:
+      - "no"
+      - "yes"
+  - name: "acme_truenasws_apikey"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_truenasws_hostname"
+    type: "HostnameField"
+    required: false
+    default: "localhost"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_truenasws_protocol"
+    type: "OptionField"
+    required: false
+    default: "ws"
+    multiple: false
+    volatile: false
+    options:
+      - "ws"
+      - "wss"
+  - name: "acme_unifi_keystore"
+    type: "TextField"
+    required: false
+    default: "/usr/local/share/java/unifi/data/keystore"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_vault_url"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_vault_prefix"
+    type: "TextField"
+    required: false
+    default: "acme"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_vault_token"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_vault_kvv2"
+    type: "BooleanField"
+    required: false
+    default: "1"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_zyxel_gs1900_host"
+    type: "HostnameField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_zyxel_gs1900_user"
+    type: "TextField"
+    required: false
+    default: "admin"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_zyxel_gs1900_password"
+    type: "TextField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_zyxel_gs1900_insecure"
+    type: "BooleanField"
+    required: false
+    default: "0"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_zyxel_gs1900_reboot"
+    type: "BooleanField"
+    required: false
+    default: "0"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_jetkvm_host"
+    type: "HostnameField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_jetkvm_user"
+    type: "TextField"
+    required: false
+    default: "root"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_jetkvm_port"
+    type: "PortField"
+    required: false
+    default: "22"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "acme_jetkvm_reboot"
+    type: "BooleanField"
+    required: false
+    default: "1"
+    multiple: false
+    volatile: false
+    options: []

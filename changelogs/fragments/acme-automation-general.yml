@@ -1,0 +1,5 @@
+---
+minor_changes:
+  - >-
+    Documentation - area catalog entries, field tables and integration tests for ACME automations and the ACME
+    general settings, also usable as presets ``acme_automation`` and ``acme_general``.

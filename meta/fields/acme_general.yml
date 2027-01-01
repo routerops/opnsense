@@ -1,0 +1,105 @@
+# SPDX-FileCopyrightText: routerops.opnsense contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Generated from the OPNsense model XML by make fields; do not edit.
+---
+fields:
+  - name: "enabled"
+    type: "BooleanField"
+    required: true
+    default: "0"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "autoRenewal"
+    type: "BooleanField"
+    required: true
+    default: "1"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "UpdateCron"
+    type: "ModelRelationField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "environment"
+    type: "OptionField"
+    required: false
+    default: "prod"
+    multiple: false
+    volatile: false
+    options:
+      - "prod"
+      - "stg"
+  - name: "challengePort"
+    type: "PortField"
+    required: true
+    default: "43580"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "TLSchallengePort"
+    type: "PortField"
+    required: true
+    default: "43581"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "restartTimeout"
+    type: "IntegerField"
+    required: true
+    default: "600"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "haproxyIntegration"
+    type: "BooleanField"
+    required: false
+    default: "0"
+    multiple: false
+    volatile: false
+    options: []
+  - name: "haproxyAclRef"
+    type: "ModelRelationField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "haproxyActionRef"
+    type: "ModelRelationField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "haproxyServerRef"
+    type: "ModelRelationField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "haproxyBackendRef"
+    type: "ModelRelationField"
+    required: false
+    multiple: false
+    volatile: false
+    options: []
+  - name: "logLevel"
+    type: "OptionField"
+    required: true
+    default: "normal"
+    multiple: false
+    volatile: false
+    options:
+      - "normal"
+      - "extended"
+      - "debug"
+      - "debug2"
+      - "debug3"
+  - name: "showIntro"
+    type: "BooleanField"
+    required: true
+    default: "1"
+    multiple: false
+    volatile: false
+    options: []
