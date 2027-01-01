@@ -1,0 +1,12 @@
+<form>
+    <tab id="general-tab" description="General">
+        <field>
+            <id>general.remote.login_word</id>
+            <type>password</type>
+        </field>
+        <field>
+            <id>general.remote.host</id>
+            <type>text</type>
+        </field>
+    </tab>
+</form>

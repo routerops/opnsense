@@ -20,6 +20,8 @@ for file in "$meta"/areas/*.yml; do
     [ "$(yq 'keys | join(",")' "$file")" = opnsense_areas ] || fail "$file must hold only opnsense_areas"
     other=$(AREA=$area yq '.opnsense_areas[] | select(.area != strenv(AREA)) | .area' "$file" | head -1)
     [ -z "$other" ] || fail "$file holds an entry of the area '$other'"
+    todo=$(awk '/(^|[^A-Za-z])TODO([^A-Za-z]|$)/ && !found { print FNR; found = 1 }' "$file")
+    [ -z "$todo" ] || fail "$file:$todo still has a TODO"
     # Read from the text, because yq keeps only the last of two equal keys.
     sed -n 's/^  \([^ #][^:]*\):$/\1/p' "$file" >> "$tmp/ids"
 done

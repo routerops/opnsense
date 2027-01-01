@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: routerops.opnsense contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Draft of catalog entries for oddsso/settings, read from the OPNsense source. Check every value, rename the IDs, and remove the entries you do not need.
+# The draft never includes always_send, api_fields, id_format, min_version, ordered_fields, separators or note. The list of secret fields can be incomplete.
+---
+opnsense_areas:
+  oddsso_general:
+    area: oddsso
+    title: "TODO a short name for the settings"
+    module: settings
+    path: oddsso/settings
+    key: general
+    apply: "TODO no apply action found. Look in the other controllers. If a change is active as soon as it is saved, remove this line"
+    model:
+      plugin_dir: net/odd
+      file: Odd/Simple.xml
+    privileges: "TODO no privilege covers api/oddsso/settings/*, search the ACL.xml files"
+    plugin: os-odd-name
+    examples: "TODO a list with at least one example"

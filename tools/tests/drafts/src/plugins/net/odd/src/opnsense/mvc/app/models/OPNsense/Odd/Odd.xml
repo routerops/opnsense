@@ -1,0 +1,14 @@
+<model>
+    <mount>//OPNsense/odd</mount>
+    <items>
+        <accounts>
+            <account type="ArrayField">
+                <name type="TextField">
+                    <Required>Y</Required>
+                </name>
+                <password type="UpdateOnlyTextField"/>
+                <login_word type="TextField"/>
+            </account>
+        </accounts>
+    </items>
+</model>

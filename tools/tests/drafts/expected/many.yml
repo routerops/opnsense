@@ -1,0 +1,84 @@
+# SPDX-FileCopyrightText: routerops.opnsense contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Draft of catalog entries for many/settings, read from the OPNsense source. Check every value, rename the IDs, and remove the entries you do not need.
+# The draft never includes always_send, api_fields, id_format, min_version, ordered_fields, separators or note. The list of secret fields can be incomplete.
+# Left out builder (hosts.host) because it has no set and no del action.
+---
+opnsense_areas:
+  many_host:
+    area: many
+    title: "TODO a short name for the item type"
+    module: item
+    path: many/settings
+    key: host
+    lookup: "TODO a list of the fields that identify an item (required fields: hostname)"
+    actions:
+      search: searchHost
+      get: getHost
+      add: addHost
+      set: setHost
+      del: delHost
+    secret_fields: "TODO a list, or write_only for fields OPNsense never returns. Fields that look secret: apiToken"
+    apply: "TODO one of many/service/reconfigure, many/service/reconfigureGeneral"
+    model:
+      file: Many/Many.xml
+      node: hosts.host
+    # TODO keep only the privilege of the page that edits this
+    privileges:
+      - name: page-many-one
+        title: "Many: \"One\""
+        pattern: api/many/settings/*
+        acl: Core
+      - name: page-many-two
+        title: "Many: Two"
+        pattern: api/many/*
+        acl: Core
+    examples: "TODO a list with at least one example (required fields: hostname)"
+  many_alias:
+    area: many
+    title: "TODO a short name for the item type"
+    module: item
+    path: many/settings
+    key: alias
+    lookup: "TODO a list of the fields that identify an item (no field is required)"
+    actions:
+      search: searchAliases
+      get: getAlias
+      add: "TODO addAlias makes no matching model call, check what it returns"
+      set: "TODO setAlias makes no matching model call, check what it returns"
+      del: "TODO no del action found"
+    apply: "TODO one of many/service/reconfigure, many/service/reconfigureGeneral"
+    model:
+      file: Many/Many.xml
+      node: aliases.alias
+    # TODO keep only the privilege of the page that edits this
+    privileges:
+      - name: page-many-one
+        title: "Many: \"One\""
+        pattern: api/many/settings/*
+        acl: Core
+      - name: page-many-two
+        title: "Many: Two"
+        pattern: api/many/*
+        acl: Core
+    examples: "TODO a list with at least one example (no field is required)"
+  many_general:
+    area: many
+    title: "TODO a short name for the settings"
+    module: settings
+    path: many/settings
+    key: "TODO one of many.general, many.aliases. Put the part after the dot in model.node"
+    apply: "TODO one of many/service/reconfigure, many/service/reconfigureGeneral"
+    model:
+      file: Many/Many.xml
+    # TODO keep only the privilege of the page that edits this
+    privileges:
+      - name: page-many-one
+        title: "Many: \"One\""
+        pattern: api/many/settings/*
+        acl: Core
+      - name: page-many-two
+        title: "Many: Two"
+        pattern: api/many/*
+        acl: Core
+    examples: "TODO a list with at least one example"

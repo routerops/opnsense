@@ -1,0 +1,15 @@
+<model>
+    <mount>//OPNsense/Plain/thing</mount>
+    <items>
+        <thing type="ArrayField">
+            <deviceId type="IntegerField">
+                <Required>Y</Required>
+            </deviceId>
+            <mode type="OptionField">
+                <Required>Y</Required>
+                <Default>a</Default>
+            </mode>
+            <description type="DescriptionField"/>
+        </thing>
+    </items>
+</model>
