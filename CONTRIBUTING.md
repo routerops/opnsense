@@ -17,7 +17,7 @@ An area groups the item types and settings pages of one part of OPNsense. For ex
 2. Run `make draft API=<path>`, for example `make draft API=interfaces/loopback_settings`. For a plugin, add `PLUGIN_DIR=<category>/<name>`. The command needs `gh` and writes a draft to `build/drafts/`. Check the values against the source, replace every `TODO` and move the entry to `meta/areas/<area>.yml`. `make catalog` fails as long as a `TODO` is left. For a finished entry, see `meta/areas/routes.yml`. The table below explains the keys that are not module options. All possible keys of an entry are listed in `opnsense_docs_spec` in `tools/generate-docs.yml`.
 3. Remove the entry's line from `meta/uncovered.yml`.
 4. Run `make fields ID=<id>`. It reads the fields from the model on GitHub.
-5. Copy the test of a similar entry to `tests/integration/test-<id>-<module>.yml`. In the file name, write `-` instead of `_` in the ID. See [Writing a test](docs/testing.md#writing-a-test).
+5. Run `make draft-test ID=<id>`. It writes the start of the test to `tests/integration/`. Fill in the values and add test cases specific to this entry. See [Writing a test](docs/testing.md#writing-a-test).
 6. Run `make docs` and `make api-inventory`. `make api-inventory` needs `gh`.
 7. Add a changelog fragment.
 8. Run `make check`, and `make integration` on a [test firewall](docs/testing.md#test-firewall).
