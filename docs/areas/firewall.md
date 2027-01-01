@@ -264,7 +264,7 @@ You need these values only to [override a part of the preset](../usage.md#overri
 
 ## Firewall filter rule
 
-Module: `routerops.opnsense.item`, preset: `firewall_filter_rule`. The API user needs the privilege "Firewall: Rules [new]" (`page-filter-api`). [Usage](../usage.md) shows how to connect.
+Module: `routerops.opnsense.item`, preset: `firewall_filter_rule`. The API user needs the privilege "Firewall: Rules" (`page-filter-api`). [Usage](../usage.md) shows how to connect.
 
 ```yaml
 - name: Allow HTTPS to the firewall from LAN

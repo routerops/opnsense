@@ -165,7 +165,7 @@ opnsense_areas:
       node: rules.rule
     privileges:
       - name: page-filter-api
-        title: "Firewall: Rules [new]"
+        title: "Firewall: Rules"
         pattern: api/firewall/filter/*
         acl: Firewall
     note: >-
@@ -253,7 +253,7 @@ opnsense_areas:
       - name: page-firewall-nat-npt
         title: "Firewall: NAT: NPTv6"
         pattern: api/firewall/npt/*
-        acl: Core
+        acl: Firewall
     note: >-
       `source_net` and `destination_net` need the same prefix length. Omit `destination_net` only with `trackif`.
       OPNsense stores a prefix as written, so a different notation of the same prefix counts as a change.
