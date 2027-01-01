@@ -9,7 +9,7 @@ COLL := build/ansible_collections/routerops/opnsense
 COLL_OLDEST := build/oldest/ansible_collections/routerops/opnsense
 BIN ?= $(CURDIR)/$(VENV)/bin
 
-.PHONY: venv catalog collection-tree collection-tree-oldest lint sanity units sanity-oldest units-oldest secrets changelog-lint licences fields fields-test api-inventory inventory-test coverage-check manual-checks manual-sources package-versions tool-tests draft drafts-check opnsense-release docs docs-generate docs-check docs-examples changed-tests-test check integration-env integration integration-changed fault
+.PHONY: venv catalog collection-tree collection-tree-oldest lint sanity units sanity-oldest units-oldest secrets changelog-lint licences fields fields-test api-inventory inventory-test coverage-check manual-checks manual-sources package-versions tool-tests draft draft-test drafts-check opnsense-release docs docs-generate docs-check docs-examples changed-tests-test check integration-env integration integration-changed fault
 
 venv:
 	python3.13 -m venv --clear $(VENV)
@@ -83,8 +83,12 @@ api-inventory: catalog
 draft: catalog
 	@bash tools/draft-entry.sh "$$(yq '.opnsense_tested' meta/release.yml)" $(CATALOG) build/drafts "$(API)" "$(PLUGIN_DIR)"
 
-drafts-check:
-	@bash tools/tests/drafts/test.sh
+# Writes the start of an integration test for a catalog entry.
+draft-test: catalog
+	@bash tools/draft-test.sh $(CATALOG) meta/fields tests/integration "$(ID)"
+
+drafts-check: collection-tree
+	@bash tools/tests/drafts/test.sh $(BIN)/ansible-playbook
 
 opnsense-release:
 	@[[ "$(VERSION)" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$$ ]] || { echo "usage: make opnsense-release VERSION=26.7.11" >&2; exit 1; }

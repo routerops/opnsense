@@ -87,8 +87,14 @@ jobs:
         uses: jdx/mise-action@186c1e6956aee58542de6e7351b962c1cfdb5f59 # v5.9.0
         with:
           install_args: yq
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install ansible-core
+        run: pip install "$(grep '^ansible-core==' requirements-dev.txt)"
       - name: Test the tools
-        run: make tool-tests
+        run: make tool-tests BIN="$(dirname "$(command -v ansible-playbook)")"
 
   ci:
     if: always()

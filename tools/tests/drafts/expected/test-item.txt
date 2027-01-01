@@ -1,0 +1,52 @@
+# SPDX-FileCopyrightText: routerops.opnsense contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+---
+- name: Test the item module with the preset plain_thing
+  hosts: localhost
+  gather_facts: false
+  vars_files:
+    - ../../build/areas.yml
+  module_defaults:
+    group/routerops.opnsense.opnsense:
+      preset: plain_thing
+  vars:
+    opnsense_test_area: "{{ opnsense_areas['plain_thing'] }}"
+    opnsense_test_one: >-
+      {{ undef(hint='the fields of the first item, including the lookup fields (description). Required without a default: deviceId
+      (IntegerField)') }}
+    opnsense_test_two: >-
+      {{ undef(hint='the fields of a second item, with other values for description') }}
+    opnsense_test_change: >-
+      {{ undef(hint='the fields to change on the first item, without description') }}
+    opnsense_test_wrong: >-
+      {{ undef(hint='a field with a value OPNsense rejects') }}
+  tasks:
+    - name: Run the plain_thing tests
+      block:
+        - name: Add the items
+          ansible.builtin.include_tasks: tasks/item-add.yml
+
+        - name: Update the first item
+          ansible.builtin.include_tasks: tasks/item-update.yml
+
+        - name: Delete the items
+          ansible.builtin.include_tasks: tasks/item-delete.yml
+
+        - name: Add an item with an invalid value
+          routerops.opnsense.item:
+            items:
+              - fields: "{{ opnsense_test_one | combine(opnsense_test_wrong) }}"
+          register: opnsense_test_invalid
+          ignore_errors: true
+
+        - name: Assert that OPNsense rejected the value
+          ansible.builtin.assert:
+            that:
+              - opnsense_test_invalid['failed']
+              - opnsense_test_invalid['validations'] is defined
+
+        - name: Run the catalog examples
+          ansible.builtin.include_tasks: tasks/item-examples.yml
+      always:
+        - name: Clean up
+          ansible.builtin.include_tasks: tasks/item-cleanup.yml

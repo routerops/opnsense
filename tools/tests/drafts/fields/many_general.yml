@@ -1,0 +1,4 @@
+fields:
+  - name: "enabled"
+    type: "BooleanField"
+    required: false

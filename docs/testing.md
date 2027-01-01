@@ -58,6 +58,8 @@ Reset the test firewall and run `make integration` before a release, for a new O
 
 ## Writing a test
 
+`make draft-test ID=<id>` writes the start of a test for a catalog entry, with the shared steps and one case with an invalid value. Every value you need to fill in is an `undef()` with a hint. The test fails with that hint until you replace it. Remove any shared steps that do not fit the entry.
+
 The steps that every item test has in common live in `tests/integration/tasks/`: `item-add.yml`, `item-update.yml`, `item-delete.yml`, `item-examples.yml` and `item-cleanup.yml`. The header of each file names the variables it reads. A test sets its `preset` in `module_defaults`, defines `opnsense_test_area`, `opnsense_test_one`, `opnsense_test_two` and `opnsense_test_change`, includes the files that fit, and adds the cases only its item type has. `test-unbound-forward-item.yml` is a good example to copy.
 
 The settings tests share `settings-read.yml`, `settings-change.yml`, `settings-examples.yml` and `settings-restore.yml`. A settings test sets its `preset` the same way and defines `opnsense_test_area`, `opnsense_test_fields` (the fields to read and restore) and `opnsense_test_change` (values that differ from the original ones). Put `settings-restore.yml` in `always`, so that a failing test restores the original values too. `test-unbound-general-settings.yml` is a good example to copy.

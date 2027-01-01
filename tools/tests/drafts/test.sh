@@ -1,9 +1,10 @@
 # shellcheck shell=bash
-# Checks tools/render-draft.sh against expected drafts, tools/draft-entry.sh with offline stand-ins, and the TODO check of tools/merge-catalog.sh.
-# Usage: bash tools/tests/drafts/test.sh, from the repository root (make drafts-check).
+# Checks tools/render-draft.sh and tools/draft-test.sh against expected drafts, tools/draft-entry.sh with offline stand-ins, and the TODO check of tools/merge-catalog.sh.
+# Usage: bash tools/tests/drafts/test.sh <ansible-playbook>, from the repository root (make drafts-check).
 set -euo pipefail
 
 fixtures=tools/tests/drafts
+playbook=$1
 tmp=$(mktemp -d)
 trap 'rm -r "$tmp"' EXIT
 fail() {
@@ -59,6 +60,26 @@ bash tools/draft-entry.sh 26.7.11 "$fixtures/catalog.yml" "$tmp/drafts" odd/acco
 diff -u "$fixtures/expected/odd-accounts.yml" "$tmp/drafts/odd-accounts.yml" || fail "draft-entry wrote a different draft"
 if bash tools/draft-entry.sh 26.7.11 "$fixtures/catalog.yml" "$tmp/drafts" odd/accounts net/odd > "$tmp/log" 2>&1; then fail "an existing draft was overwritten"; fi
 grep -qF 'exists' "$tmp/log" || fail "the message about an existing draft is missing"
+
+# The drafted tests. Left unfilled, they fail with the hint of the first missing value.
+integration=$tmp/tests/integration
+for id in plain_thing many_general; do
+    bash tools/draft-test.sh "$fixtures/catalog.yml" "$fixtures/fields" "$integration" "$id" > /dev/null || fail "no test for $id"
+done
+diff -u "$fixtures/expected/test-item.txt" "$integration/test-plain-thing-item.yml" || fail "wrong item test"
+diff -u "$fixtures/expected/test-settings.txt" "$integration/test-many-general-settings.yml" || fail "wrong settings test"
+if bash tools/draft-test.sh "$fixtures/catalog.yml" "$fixtures/fields" "$integration" plain_thing > "$tmp/log" 2>&1; then fail "an existing test was overwritten"; fi
+grep -qF 'exists' "$tmp/log" || fail "the message about an existing test is missing"
+if bash tools/draft-test.sh "$fixtures/catalog.yml" "$fixtures/fields" "$integration" no_entry > "$tmp/log" 2>&1; then fail "an unknown entry was accepted"; fi
+grep -qF "no catalog entry 'no_entry'" "$tmp/log" || fail "the message about an unknown entry is missing"
+cp -R tests/integration/tasks "$integration/"
+mkdir "$tmp/build"
+cp "$fixtures/catalog.yml" "$tmp/build/areas.yml"
+for unfilled in 'plain-thing-item:the fields of the first item' 'many-general-settings:the fields to read and restore'; do
+    if OPNSENSE_URL=https://127.0.0.1:1 OPNSENSE_API_KEY=x OPNSENSE_API_SECRET=x ANSIBLE_COLLECTIONS_PATH=$PWD/build \
+        "$playbook" "$integration/test-${unfilled%%:*}.yml" > "$tmp/log" 2>&1; then fail "an unfilled test passed"; fi
+    grep -qF "${unfilled#*:}" "$tmp/log" || { cat "$tmp/log" >&2; fail "the unfilled test failed without its hint"; }
+done
 
 # A leftover TODO in a catalog file stops the merge, both in a value and in a comment.
 mkdir -p "$tmp/meta/areas"

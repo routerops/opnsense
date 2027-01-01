@@ -1,0 +1,11 @@
+fields:
+  - name: "deviceId"
+    type: "IntegerField"
+    required: true
+  - name: "mode"
+    type: "OptionField"
+    required: true
+    default: "a"
+  - name: "description"
+    type: "DescriptionField"
+    required: false

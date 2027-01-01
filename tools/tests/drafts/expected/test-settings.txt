@@ -1,0 +1,47 @@
+# SPDX-FileCopyrightText: routerops.opnsense contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+---
+- name: Test the settings module with the preset many_general
+  hosts: localhost
+  gather_facts: false
+  vars_files:
+    - ../../build/areas.yml
+  module_defaults:
+    group/routerops.opnsense.opnsense:
+      preset: many_general
+  vars:
+    opnsense_test_area: "{{ opnsense_areas['many_general'] }}"
+    opnsense_test_fields: >-
+      {{ undef(hint='the fields to read and restore. Include all fields from the examples and from opnsense_test_change, with any
+      value') }}
+    opnsense_test_change: >-
+      {{ undef(hint='the fields to change, with values that differ from the original ones in opnsense_test_original') }}
+    opnsense_test_wrong: >-
+      {{ undef(hint='a field with a value OPNsense rejects') }}
+  tasks:
+    - name: Read the original settings
+      ansible.builtin.include_tasks: tasks/settings-read.yml
+
+    - name: Run the many_general tests
+      block:
+        - name: Change the settings
+          ansible.builtin.include_tasks: tasks/settings-change.yml
+
+        - name: Set an invalid value
+          routerops.opnsense.settings:
+            fields: "{{ opnsense_test_wrong }}"
+          register: opnsense_test_invalid
+          ignore_errors: true
+
+        - name: Assert that OPNsense rejected the value
+          ansible.builtin.assert:
+            that:
+              - opnsense_test_invalid['failed']
+              - not opnsense_test_invalid['changed']
+              - opnsense_test_invalid['validations'] is defined
+
+        - name: Run the catalog examples
+          ansible.builtin.include_tasks: tasks/settings-examples.yml
+      always:
+        - name: Restore the settings
+          ansible.builtin.include_tasks: tasks/settings-restore.yml
