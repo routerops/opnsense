@@ -1,0 +1,15 @@
+<acl>
+    <page-plain-thing>
+        <name>Plain: Things</name>
+        <patterns>
+            <pattern>ui/plain/thing</pattern>
+            <pattern>api/plain/thing_settings/*</pattern>
+        </patterns>
+    </page-plain-thing>
+    <page-plain-status>
+        <name>Plain: Status</name>
+        <patterns>
+            <pattern>api/plain/thing_settings/get_status</pattern>
+        </patterns>
+    </page-plain-status>
+</acl>

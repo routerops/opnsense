@@ -14,7 +14,7 @@
 An area groups the item types and settings pages of one part of OPNsense. For example, `meta/areas/firewall.yml` holds all firewall entries. The steps below add one entry. The commits in [pull request 30](https://github.com/routerops/opnsense/pull/30) are examples.
 
 1. Find the controller in [docs/core.md](docs/core.md) or [docs/plugins.md](docs/plugins.md). [Usage](docs/usage.md#use-an-api-without-a-preset) says where to find `path`, `key`, `actions`, `lookup` and `apply`.
-2. Add the entry to `meta/areas/<area>.yml`, with at least one example. Start from `meta/areas/routes.yml`. The table below explains the keys that are not module options. `opnsense_docs_spec` in `tools/generate-docs.yml` lists every key an entry can have.
+2. Run `make draft API=<path>`, for example `make draft API=interfaces/loopback_settings`. For a plugin, add `PLUGIN_DIR=<category>/<name>`. The command needs `gh` and writes a draft to `build/drafts/`. Check the values against the source, replace every `TODO` and move the entry to `meta/areas/<area>.yml`. `make catalog` fails as long as a `TODO` is left. For a finished entry, see `meta/areas/routes.yml`. The table below explains the keys that are not module options. All possible keys of an entry are listed in `opnsense_docs_spec` in `tools/generate-docs.yml`.
 3. Remove the entry's line from `meta/uncovered.yml`.
 4. Run `make fields ID=<id>`. It reads the fields from the model on GitHub.
 5. Copy the test of a similar entry to `tests/integration/test-<id>-<module>.yml`. In the file name, write `-` instead of `_` in the ID. See [Writing a test](docs/testing.md#writing-a-test).

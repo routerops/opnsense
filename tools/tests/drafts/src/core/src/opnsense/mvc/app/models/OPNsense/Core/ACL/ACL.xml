@@ -1,0 +1,20 @@
+<acl>
+    <page-all>
+        <name>All pages</name>
+        <patterns>
+            <pattern>*</pattern>
+        </patterns>
+    </page-all>
+    <page-many-one>
+        <name>Many: "One"</name>
+        <patterns>
+            <pattern>api/many/settings/*</pattern>
+        </patterns>
+    </page-many-one>
+    <page-many-two>
+        <name>Many: Two</name>
+        <patterns>
+            <pattern>api/many/*</pattern>
+        </patterns>
+    </page-many-two>
+</acl>

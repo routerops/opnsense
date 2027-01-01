@@ -1,0 +1,2 @@
+PLUGIN_NAME=		odd-name
+PLUGIN_VERSION=		1.0

@@ -1,0 +1,6 @@
+<model>
+    <mount>//OPNsense/oddsimple</mount>
+    <items>
+        <enabled type="BooleanField"/>
+    </items>
+</model>

@@ -1,0 +1,23 @@
+<model>
+    <mount>//OPNsense/many</mount>
+    <items>
+        <general>
+            <enabled type="BooleanField"/>
+        </general>
+        <hosts>
+            <host type="ArrayField">
+                <hostname type="HostnameField">
+                    <Required>Y</Required>
+                </hostname>
+                <apiToken type="TextField"/>
+                <use_password type="BooleanField"/>
+            </host>
+        </hosts>
+        <aliases>
+            <default type="TextField"/>
+            <alias type="ArrayField">
+                <name type="TextField"/>
+            </alias>
+        </aliases>
+    </items>
+</model>

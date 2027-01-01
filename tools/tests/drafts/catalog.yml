@@ -1,0 +1,14 @@
+opnsense_areas:
+  plain_thing:
+    module: item
+    lookup: [description]
+    examples: []
+  many_general:
+    module: settings
+    examples: []
+  strange_old:
+    area: strange
+    path: odd/old
+    module: item
+    lookup: [name]
+    examples: []

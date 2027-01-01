@@ -1,0 +1,11 @@
+<model>
+    <mount>//OPNsense/oddgeneral</mount>
+    <items>
+        <enabled type="BooleanField"/>
+        <remote>
+            <login_word type="TextField"/>
+            <apiToken type="TextField"/>
+            <host type="TextField"/>
+        </remote>
+    </items>
+</model>

@@ -1,0 +1,33 @@
+# SPDX-FileCopyrightText: routerops.opnsense contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Draft of catalog entries for odd/accounts, read from the OPNsense source. Check every value, rename the IDs, and remove the entries you do not need.
+# The draft never includes always_send, api_fields, id_format, min_version, ordered_fields, separators or note. The list of secret fields can be incomplete.
+---
+opnsense_areas:
+  strange_account:
+    area: strange
+    title: "TODO a short name for the item type"
+    module: item
+    path: odd/accounts
+    key: account
+    lookup: "TODO a list of the fields that identify an item (required fields: name)"
+    actions:
+      search: search
+      get: get
+      add: add
+      set: update
+      del: del
+    secret_fields: "TODO a list, or write_only for fields OPNsense never returns. Fields that look secret: password, login_word"
+    # TODO check that the web page for this API applies changes this way. If not, remove apply
+    apply: odd/service/reconfigure
+    model:
+      plugin_dir: net/odd
+      file: Odd/Odd.xml
+      node: accounts.account
+    privileges:
+      - name: page-services-odd
+        title: "Services: Odd"
+        pattern: api/odd/*
+        acl: Odd
+    plugin: os-odd-name
+    examples: "TODO a list with at least one example (required fields: name)"

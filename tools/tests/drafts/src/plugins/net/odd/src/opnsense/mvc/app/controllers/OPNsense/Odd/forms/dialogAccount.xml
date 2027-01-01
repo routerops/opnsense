@@ -1,0 +1,10 @@
+<form>
+    <field>
+        <id>account.name</id>
+        <type>text</type>
+    </field>
+    <field>
+        <id>account.login_word</id>
+        <type>password</type>
+    </field>
+</form>

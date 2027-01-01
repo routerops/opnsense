@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: routerops.opnsense contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Draft of catalog entries for plain/thing_settings, read from the OPNsense source. Check every value, rename the IDs, and remove the entries you do not need.
+# The draft never includes always_send, api_fields, id_format, min_version, ordered_fields, separators or note. The list of secret fields can be incomplete.
+---
+opnsense_areas:
+  plain_thing:
+    area: plain
+    title: "TODO a short name for the item type"
+    module: item
+    path: plain/thing_settings
+    key: thing
+    lookup: "TODO a list of the fields that identify an item (required fields: deviceId)"
+    apply: plain/thing_settings/reconfigure
+    model:
+      file: Plain/Thing.xml
+      node: thing
+    privileges:
+      - name: page-plain-thing
+        title: "Plain: Things"
+        pattern: api/plain/thing_settings/*
+        acl: Plain
+    examples: "TODO a list with at least one example (required fields: deviceId)"
