@@ -34,7 +34,7 @@ draft odd-accounts.yml odd/accounts net/odd
 draft odd-general.yml odd/general net/odd
 draft odd-sso.yml oddsso/settings net/odd
 refuse 'PLUGIN_DIR' odd/accounts
-refuse 'no model' many/service
+refuse 'sets no internalModelClass' many/service
 refuse 'usage' plain
 
 # Serves the fixture tree instead of GitHub.

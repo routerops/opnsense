@@ -125,7 +125,7 @@ controller=$(controller_file "$path")
 [ -n "$controller" ] || fail "no controller for $path in ${plugin_dir:-opnsense/core}. For a plugin, set PLUGIN_DIR to its folder, see docs/plugins.md"
 read_controller "$controller" > "$tmp/controller.json"
 class=$(jq -r .class "$tmp/controller.json")
-[ -n "$class" ] || fail "$path has no model, so item and settings cannot use it"
+[ -n "$class" ] || fail "$path sets no internalModelClass, so this tool cannot read it. Check the controller yourself to see if the API fits"
 [[ $class == OPNsense/* ]] || fail "the model $class of $path is outside the OPNsense folder, which model.file of a catalog entry cannot name"
 model=${class#OPNsense/}.xml
 xml=$app/models/OPNsense/$model
